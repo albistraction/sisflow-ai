@@ -160,6 +160,23 @@ public class Ticket {
     @Column(name = "closed_at")
     private OffsetDateTime closedAt;
 
+    /** Linked item in an external tracker (Azure DevOps): kept in sync both ways. */
+    @Column(name = "external_source", length = 20) private String externalSource;
+    @Column(name = "external_id", length = 100) private String externalId;
+    @Column(name = "external_url", length = 1000) private String externalUrl;
+    @Column(name = "external_connection_id") private UUID externalConnectionId;
+    @Column(name = "external_state", length = 100) private String externalState;
+    @Column(name = "external_synced_at") private OffsetDateTime externalSyncedAt;
+
+    /** Status when loaded, to detect moves that must be sent to the external tracker. */
+    @Transient @com.fasterxml.jackson.annotation.JsonIgnore @ToString.Exclude @EqualsAndHashCode.Exclude
+    private UUID loadedStatusId;
+    /** Set by the sync itself so pulled changes are not pushed back. */
+    @Transient @com.fasterxml.jackson.annotation.JsonIgnore @ToString.Exclude @EqualsAndHashCode.Exclude
+    private boolean externalSyncing;
+
+    @PostLoad void onLoad() { loadedStatusId = status == null ? null : status.getId(); }
+
     public enum Priority {
         low, medium, high, critical
     }
@@ -173,5 +190,11 @@ public class Ticket {
     public enum Severity { SEV1, SEV2, SEV3, SEV4 }
     public enum Impact { EXTENSIVE, SIGNIFICANT, MODERATE, MINOR }
 
-    @PreUpdate void onUpdate() { updatedAt = OffsetDateTime.now(); }
+    @PreUpdate void onUpdate() {
+        updatedAt = OffsetDateTime.now();
+        UUID now = status == null ? null : status.getId();
+        if (externalConnectionId != null && !externalSyncing && now != null && !now.equals(loadedStatusId))
+            TicketEvents.statusChanged(id, now);
+        loadedStatusId = now;
+    }
 }

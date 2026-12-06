@@ -12,6 +12,7 @@ export interface AdoConnectionView {
   id: string; name: string; organizationUrl: string; projectName: string; defaultRepository?: string; defaultTargetBranch: string;
   activeState: string; reviewState?: string; doneState?: string; defaultQuery?: string; enabled: boolean; verified: boolean;
   lastError?: string; lastCheckedAt?: string; projectId?: string;
+  syncEnabled: boolean; syncQuery?: string; lastSyncedAt?: string; syncError?: string; syncStats?: string;
 }
 export type RepoProvider = "GITHUB" | "GITHUB_ENTERPRISE" | "AZURE_REPOS" | "GITLAB";
 export interface GitAccountView {
@@ -102,6 +103,7 @@ export const aiApi = {
   adoConnections: () => j<AdoConnectionView[]>(api.get("/ai/ado/connections")),
   saveAdo: (id: string | undefined, body: Record<string, unknown>) =>
     j<AdoConnectionView>(id ? api.put(`/ai/ado/connections/${id}`, body) : api.post("/ai/ado/connections", body)),
+  syncAdo: (id: string) => j<AdoConnectionView>(api.post(`/ai/ado/connections/${id}/sync`)),
   testAdo: (id: string) => j<AdoConnectionView>(api.post(`/ai/ado/connections/${id}/test`)),
   deleteAdo: (id: string) => j<void>(api.delete(`/ai/ado/connections/${id}`)),
   adoWorkItems: (id: string, wiql?: string) =>

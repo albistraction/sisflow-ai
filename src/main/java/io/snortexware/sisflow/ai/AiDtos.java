@@ -36,15 +36,19 @@ public final class AiDtos {
                                            @Size(max = 80) String reviewState,
                                            @Size(max = 80) String doneState,
                                            @Size(max = 4000) String defaultQuery,
-                                           UUID projectId) {}
+                                           UUID projectId,
+                                           Boolean syncEnabled,
+                                           @Size(max = 4000) String syncQuery) {}
     public record AdoConnectionView(UUID id, String name, String organizationUrl, String projectName, String defaultRepository,
                                     String defaultTargetBranch, String activeState, String reviewState, String doneState,
                                     String defaultQuery, boolean enabled, boolean verified, String lastError,
-                                    OffsetDateTime lastCheckedAt, OffsetDateTime createdAt, UUID projectId) {
+                                    OffsetDateTime lastCheckedAt, OffsetDateTime createdAt, UUID projectId,
+                                    boolean syncEnabled, String syncQuery, OffsetDateTime lastSyncedAt, String syncError, String syncStats) {
         static AdoConnectionView of(AdoConnection c) {
             return new AdoConnectionView(c.getId(), c.getName(), c.getOrganizationUrl(), c.getProjectName(), c.getDefaultRepository(),
                     c.getDefaultTargetBranch(), c.getActiveState(), c.getReviewState(), c.getDoneState(), c.getDefaultQuery(),
-                    c.isEnabled(), c.isVerified(), c.getLastError(), c.getLastCheckedAt(), c.getCreatedAt(), c.getProjectId());
+                    c.isEnabled(), c.isVerified(), c.getLastError(), c.getLastCheckedAt(), c.getCreatedAt(), c.getProjectId(),
+                    c.isSyncEnabled(), c.getSyncQuery(), c.getLastSyncedAt(), c.getSyncError(), c.getSyncStats());
         }
     }
 

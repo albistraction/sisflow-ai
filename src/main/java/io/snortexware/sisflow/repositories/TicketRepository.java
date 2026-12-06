@@ -13,6 +13,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface TicketRepository extends JpaRepository<Ticket, UUID> {
+    List<Ticket> findByExternalConnectionId(UUID connectionId);
+    Optional<Ticket> findByExternalConnectionIdAndExternalId(UUID connectionId, String externalId);
     List<Ticket> findByCustomerId(UUID customerId);
     List<Ticket> findByAssignedToId(UUID userId);
     List<Ticket> findByStatus(TicketStatusConfig status);

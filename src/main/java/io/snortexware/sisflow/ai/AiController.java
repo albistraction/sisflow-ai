@@ -29,11 +29,14 @@ public class AiController {
     private final GitAccountService gitAccounts;
     private final RepositoryService repositories;
     private final io.snortexware.sisflow.repositories.CustomerRepository customers;
+    private final AdoBoardSyncService adoSync;
 
     public AiController(TenantContext tenant, AuthorizationService authorization, AgentTokenService tokenService,
                         AgentTokenRepository tokenRepository, AdoConnectionService adoConnections,
                         AgentWorkflowService workflows, AgentRunService runs, GitAccountService gitAccounts,
-                        RepositoryService repositories, io.snortexware.sisflow.repositories.CustomerRepository customers) {
+                        RepositoryService repositories, io.snortexware.sisflow.repositories.CustomerRepository customers,
+                        AdoBoardSyncService adoSync) {
+        this.adoSync = adoSync;
         this.gitAccounts = gitAccounts;
         this.repositories = repositories;
         this.customers = customers;
@@ -88,17 +91,24 @@ public class AiController {
 
     @PostMapping("/ado/connections")
     public ResponseEntity<AiDtos.AdoConnectionView> createAdo(@Valid @RequestBody AiDtos.SaveAdoConnectionRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(AiDtos.AdoConnectionView.of(adoConnections.save(tenantId(), null, req)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(AiDtos.AdoConnectionView.of(adoConnections.save(tenantId(), userId(), null, req)));
     }
 
     @PutMapping("/ado/connections/{id}")
     public AiDtos.AdoConnectionView updateAdo(@PathVariable UUID id, @Valid @RequestBody AiDtos.SaveAdoConnectionRequest req) {
-        return AiDtos.AdoConnectionView.of(adoConnections.save(tenantId(), id, req));
+        return AiDtos.AdoConnectionView.of(adoConnections.save(tenantId(), userId(), id, req));
     }
 
     @PostMapping("/ado/connections/{id}/test")
     public AiDtos.AdoConnectionView testAdo(@PathVariable UUID id) {
         return AiDtos.AdoConnectionView.of(adoConnections.test(adoConnections.get(tenantId(), id)));
+    }
+
+    /** Brings the connection's work items to the board now (also runs every 2 minutes when sync is on). */
+    @PostMapping("/ado/connections/{id}/sync")
+    public AiDtos.AdoConnectionView syncAdo(@PathVariable UUID id) {
+        adoSync.sync(tenantId(), id);
+        return AiDtos.AdoConnectionView.of(adoConnections.get(tenantId(), id));
     }
 
     @DeleteMapping("/ado/connections/{id}")

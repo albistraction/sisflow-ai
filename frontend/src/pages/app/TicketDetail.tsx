@@ -43,7 +43,8 @@ import { useToast } from "@/hooks/use-toast";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { useTicketStatuses } from "@/hooks/use-ticket-statuses";
 import { WorkItemPlanning } from "@/components/WorkItemPlanning";
-import { TicketAiRuns, TicketGitLink, TicketPlayButton } from "@/components/ai/TicketAiPanel";
+import { TicketAiRuns } from "@/components/ai/TicketAiPanel";
+import { WorkItemDetails, WorkItemHeader } from "@/components/workitems/WorkItemForm";
 
 const priorityClass: Record<Priority, string> = {
   low: "bg-muted text-muted-foreground border-border",
@@ -368,13 +369,14 @@ function TicketNotes({ ticket, ticketId, qc, toast }: {
 }
 
 // ── TicketOverview with inline edit ──────────────────────────────────────────
-function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = false }: {
+function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = false, onClose }: {
   ticket: Ticket;
   ticketId: string;
   qc: QueryClient;
   toast: ReturnType<typeof useToast>["toast"];
   onTransfer: () => void;
   autoEdit?: boolean;
+  onClose?: () => void;
 }) {
   const { statuses, getStatusLabel, getStatusClass } = useTicketStatuses();
   const [editing, setEditing] = useState(autoEdit);
@@ -397,6 +399,7 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
       qc.invalidateQueries({ queryKey: ["tickets"] });
       toast({ title: "Ticket atualizado!" });
       setEditing(false);
+      onClose?.();
     },
     onError: (e: Error) => toast({ title: "Erro", description: e.message, variant: "destructive" }),
   });
@@ -518,7 +521,7 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
               </div>
             </div>
             <div className="flex gap-2 pt-2">
-              <Button variant="outline" onClick={() => setEditing(false)}>Cancelar</Button>
+              <Button variant="outline" onClick={() => { setEditing(false); onClose?.(); }}>Cancelar</Button>
               <Button onClick={() => updateMutation.mutate()} disabled={!title || !customerId || !slaId || !!codeError || updateMutation.isPending}>
                 {updateMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
               </Button>
@@ -604,6 +607,7 @@ export default function TicketDetail() {
 
   // ── Transfer dialog ──────────────────────────────────────────────────────────
   const [transferOpen, setTransferOpen] = useState(false);
+  const [editAll, setEditAll] = useState(autoEdit);
   const [targetAgentId, setTargetAgentId] = useState("");
   const [transferReason, setTransferReason] = useState("");
 
@@ -734,57 +738,22 @@ export default function TicketDetail() {
   const totalHours = timeEntries?.reduce((sum, e) => sum + e.hours, 0) ?? 0;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <div>
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/app/tickets")}
-          className="gap-2 mb-3 -ml-2 text-muted-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" /> Voltar para Tickets
-        </Button>
-        <div className="flex items-center gap-3">
-          {ticket.code && (
-            <span className="font-mono text-sm text-muted-foreground bg-secondary/60 px-2 py-0.5 rounded">
-              #{ticket.code}
-            </span>
-          )}
-          <h1 className="text-3xl font-bold font-serif-display">{ticket.title}</h1>
-          <div className="ml-auto"><TicketPlayButton ticketId={ticket.id} title={ticket.title} /></div>
-        </div>
-        <TicketGitLink ticketId={ticket.id} branch={ticket.sourceBranch} pullRequestUrl={ticket.githubPullRequestUrl} />
-      </div>
+    <div className="mx-auto max-w-[1400px] space-y-3">
+      <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="-ml-2 h-7 gap-1.5 text-xs text-muted-foreground">
+        <ArrowLeft className="h-3.5 w-3.5" /> Voltar
+      </Button>
+      <WorkItemHeader ticket={ticket} onTransfer={() => setTransferOpen(true)} onEditAll={() => setEditAll(true)} />
 
-      {/* Tabs */}
-      <Tabs defaultValue="overview">
-        <TabsList className="mb-4 flex-wrap h-auto gap-1">
-          <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-          <TabsTrigger value="planning">Planning</TabsTrigger>
-          <TabsTrigger value="chat">Chat</TabsTrigger>
-          <TabsTrigger value="time">Tempo</TabsTrigger>
-          <TabsTrigger value="notes">Notas</TabsTrigger>
-          <TabsTrigger value="attachments">Anexos</TabsTrigger>
-          <TabsTrigger value="homologation">Homologação</TabsTrigger>
-          <TabsTrigger value="docs">Docs</TabsTrigger>
-          <TabsTrigger value="audit">Auditoria</TabsTrigger>
-          <TabsTrigger value="ai">IA</TabsTrigger>
+      <Tabs defaultValue="details">
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-0 rounded-none border-b bg-transparent p-0">
+          {[["details", "Detalhes"], ["planning", "Planning"], ["time", "Tempo"], ["notes", "Notas"], ["attachments", "Anexos"], ["homologation", "Homologação"], ["docs", "Docs"], ["audit", "Histórico"], ["ai", "IA"]].map(([v, l]) => (
+            <TabsTrigger key={v} value={v} className="-mb-px rounded-none border-b-2 border-transparent px-3 py-2 text-sm data-[state=active]:border-[#0078d4] data-[state=active]:bg-transparent data-[state=active]:shadow-none">{l}</TabsTrigger>
+          ))}
         </TabsList>
         <TabsContent value="ai"><TicketAiRuns ticketId={ticket.id} /></TabsContent>
 
-        {/* ── Overview ── */}
-        <TabsContent value="overview">
-          <TicketOverview ticket={ticket} ticketId={id!} qc={qc} toast={toast} onTransfer={() => setTransferOpen(true)} autoEdit={autoEdit} />
-        </TabsContent>
-
-        <TabsContent value="planning">
-          <WorkItemPlanning ticket={ticket} />
-        </TabsContent>
-
-        {/* ── Chat ── */}
-        <TabsContent value="chat">
-          <Card className="border-border/60 bg-card/50">
-            <CardContent className="p-4 space-y-4">
+        <TabsContent value="details" className="pt-2">
+          <WorkItemDetails ticket={ticket} discussion={<div className="space-y-4">
               {/* Message list */}
               <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
                 {interactionsLoading && (
@@ -853,8 +822,11 @@ export default function TicketDetail() {
                   </Button>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+          </div>} />
+        </TabsContent>
+
+        <TabsContent value="planning">
+          <WorkItemPlanning ticket={ticket} />
         </TabsContent>
 
         {/* ── Time ── */}
@@ -1087,6 +1059,12 @@ export default function TicketDetail() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={editAll} onOpenChange={setEditAll}>
+        <DialogContent className="max-w-3xl border-border/60 p-0">
+          <TicketOverview ticket={ticket} ticketId={id!} qc={qc} toast={toast} onTransfer={() => { setEditAll(false); setTransferOpen(true); }} autoEdit onClose={() => setEditAll(false)} />
+        </DialogContent>
+      </Dialog>
 
       {/* Transfer Dialog */}
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>

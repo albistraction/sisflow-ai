@@ -29,6 +29,13 @@ public class AdoConnection {
     @Column(nullable = false) private boolean verified;
     @Column(name = "last_error") private String lastError;
     @Column(name = "last_checked_at") private OffsetDateTime lastCheckedAt;
+    /** Board sync: ADO work items matched by syncQuery (or the default query) become SisFlow items in projectId. */
+    @Column(name = "sync_enabled", nullable = false) private boolean syncEnabled;
+    @Column(name = "sync_query", columnDefinition = "TEXT") private String syncQuery;
+    @Column(name = "sync_user_id") private UUID syncUserId;
+    @Column(name = "last_synced_at") private OffsetDateTime lastSyncedAt;
+    @Column(name = "sync_error", length = 1000) private String syncError;
+    @Column(name = "sync_stats") private String syncStats;
     @Column(name = "created_at", updatable = false) private OffsetDateTime createdAt;
     @Column(name = "updated_at") private OffsetDateTime updatedAt;
 

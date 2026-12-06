@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BarChart3, BookOpen, Bot, MonitorSmartphone, SlidersHorizontal, Boxes, ChevronDown, CircleDot, Clock3, Columns3,
+  BarChart3, BookOpen, Bot, Check, MonitorSmartphone, SlidersHorizontal, Boxes, ChevronDown, CircleDot, Clock3, Columns3,
   FolderGit2, GitBranch, Headphones, LayoutDashboard, ListTodo, ListTree,
   Rocket, Settings2, Shield, Tags, Timer, Users, UsersRound, Workflow,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { api } from "@/lib/api";
+import { useCurrentProject } from "@/lib/currentProject";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
@@ -149,7 +151,8 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const { data: projects = [] } = useQuery({ queryKey: ["projects"], queryFn: api.listProjects, staleTime: 60_000 });
-  const firstProject = projects.find((project) => project.status === "active") ?? projects[0];
+  const [currentProjectId, setCurrentProject] = useCurrentProject();
+  const currentProject = projects.find((project) => project.id === currentProjectId);
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -161,16 +164,36 @@ export function AppSidebar() {
           {!collapsed && <span className="text-[15px] font-bold tracking-tight text-white">SisFlow</span>}
         </Link>
         {!collapsed && (
-          <Link to="/app/projects" className="m-2 mt-0 flex items-center gap-2 rounded-md border border-sidebar-border bg-sidebar-accent/60 px-2.5 py-2 hover:bg-sidebar-accent">
-            <span className="grid h-7 w-7 place-items-center rounded bg-primary/20 text-xs font-bold text-sidebar-primary">
-              {(firstProject?.projectKey ?? "SF").slice(0, 2).toUpperCase()}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11px] text-sidebar-foreground/60">Projeto atual</span>
-              <span className="block truncate text-xs font-semibold text-white">{firstProject?.name ?? "Todos os projetos"}</span>
-            </span>
-            <ChevronDown className="h-3.5 w-3.5 text-sidebar-foreground/60" />
-          </Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="m-2 mt-0 flex w-[calc(100%-1rem)] items-center gap-2 rounded-md border border-sidebar-border bg-sidebar-accent/60 px-2.5 py-2 text-left hover:bg-sidebar-accent">
+                <span className="grid h-7 w-7 place-items-center rounded bg-primary/20 text-xs font-bold text-sidebar-primary">
+                  {(currentProject?.projectKey ?? "SF").slice(0, 2).toUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[11px] text-sidebar-foreground/60">Projeto atual</span>
+                  <span className="block truncate text-xs font-semibold text-white">{currentProject?.name ?? "Todos os projetos"}</span>
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-sidebar-foreground/60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="max-h-[70vh] w-64 overflow-y-auto">
+              <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Filtra board, itens, backlog e sprints</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => setCurrentProject("all")} className="gap-2">
+                <Check className={`h-3.5 w-3.5 ${!currentProject ? "opacity-100" : "opacity-0"}`} />Todos os projetos
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {projects.filter((p) => p.status !== "archived").map((p) => (
+                <DropdownMenuItem key={p.id} onClick={() => setCurrentProject(p.id)} className="gap-2">
+                  <Check className={`h-3.5 w-3.5 shrink-0 ${currentProject?.id === p.id ? "opacity-100" : "opacity-0"}`} />
+                  <span className="w-20 shrink-0 truncate font-mono text-[11px] text-muted-foreground">{p.projectKey}</span>
+                  <span className="truncate">{p.name}</span>
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild><Link to="/app/projects">Gerenciar projetos</Link></DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </SidebarHeader>
 

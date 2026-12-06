@@ -34,7 +34,10 @@ public class AdoConnectionService {
     }
 
     @Transactional(noRollbackFor = AdoClient.AdoException.class)
-    public AdoConnection save(UUID tenantId, UUID id, AiDtos.SaveAdoConnectionRequest req) {
+    public AdoConnection save(UUID tenantId, UUID id, AiDtos.SaveAdoConnectionRequest req) { return save(tenantId, null, id, req); }
+
+    @Transactional(noRollbackFor = AdoClient.AdoException.class)
+    public AdoConnection save(UUID tenantId, UUID userId, UUID id, AiDtos.SaveAdoConnectionRequest req) {
         AdoConnection c = id == null ? AdoConnection.builder().tenantId(tenantId).enabled(true).build() : get(tenantId, id);
         if (id == null && (req.personalAccessToken() == null || req.personalAccessToken().isBlank()))
             throw AiException.badRequest("ADO_PAT_REQUIRED");
@@ -51,6 +54,16 @@ public class AdoConnectionService {
         c.setDefaultQuery(blank(req.defaultQuery()));
         if (req.projectId() != null && projects.findByIdAndTenantId(req.projectId(), tenantId).isEmpty()) throw AiException.notFound("PROJECT");
         c.setProjectId(req.projectId());
+        if (req.syncEnabled() != null) {
+            if (req.syncEnabled() && req.projectId() == null) throw AiException.badRequest("ADO_SYNC_PROJECT_REQUIRED");
+            if (req.syncEnabled() && (!c.isSyncEnabled() || c.getSyncUserId() == null) && userId != null) c.setSyncUserId(userId);
+            c.setSyncEnabled(req.syncEnabled());
+        }
+        if (req.syncQuery() != null) {
+            String q = blank(req.syncQuery());
+            if (q != null && !q.toUpperCase().startsWith("SELECT")) throw AiException.badRequest("ADO_QUERY_INVALID");
+            c.setSyncQuery(q);
+        }
         if (connections.findByTenantIdOrderByCreatedAtDesc(tenantId).stream()
                 .anyMatch(o -> o.getName().equalsIgnoreCase(c.getName()) && !o.getId().equals(c.getId())))
             throw AiException.conflict("ADO_CONNECTION_NAME_TAKEN");

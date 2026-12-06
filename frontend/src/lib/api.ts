@@ -224,6 +224,7 @@ export interface Ticket {
   archivedAt?: string;
   sourceBranch?: string;
   githubPullRequestUrl?: string;
+  externalSource?: string; externalId?: string; externalUrl?: string; externalState?: string; externalSyncedAt?: string;
   updatedAt?: string;
   project?: Project;
   team?: Team;

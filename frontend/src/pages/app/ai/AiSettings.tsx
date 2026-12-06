@@ -106,7 +106,7 @@ function TokensTab() {
 
 // ── Azure DevOps ──────────────────────────────────────────────────────────
 
-const emptyAdo = { name: "", organizationUrl: "https://dev.azure.com/", projectName: "", personalAccessToken: "", defaultRepository: "", defaultTargetBranch: "main", activeState: "Active", reviewState: "", doneState: "", defaultQuery: "", projectId: "" };
+const emptyAdo = { name: "", organizationUrl: "https://dev.azure.com/", projectName: "", personalAccessToken: "", defaultRepository: "", defaultTargetBranch: "main", activeState: "Active", reviewState: "", doneState: "", defaultQuery: "", projectId: "", syncEnabled: false as boolean, syncQuery: "" };
 
 function AdoTab() {
   const qc = useQueryClient();
@@ -120,7 +120,12 @@ function AdoTab() {
   const test = useMutation({ mutationFn: aiApi.testAdo, onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-ado"] }) });
   const remove = useMutation({ mutationFn: aiApi.deleteAdo, onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-ado"] }) });
   const edit = (c: AdoConnectionView) => setEditing({ id: c.id, form: { ...emptyAdo, ...Object.fromEntries(Object.entries(c).filter(([k]) => k in emptyAdo).map(([k, v]) => [k, v ?? ""])), personalAccessToken: "" } as typeof emptyAdo });
-  const set = (k: keyof typeof emptyAdo, v: string) => setEditing((e) => e && { ...e, form: { ...e.form, [k]: v } });
+  const set = (k: keyof typeof emptyAdo, v: string | boolean) => setEditing((e) => e && { ...e, form: { ...e.form, [k]: v } });
+  const sync = useMutation({
+    mutationFn: aiApi.syncAdo,
+    onSuccess: (c) => { qc.invalidateQueries({ queryKey: ["ai-ado"] }); qc.invalidateQueries({ queryKey: ["board-query"] }); toast.success(`Sincronizado: ${c.syncStats ?? "ok"}`); },
+    onError: (e) => { qc.invalidateQueries({ queryKey: ["ai-ado"] }); toast.error(errorMessage(e)); },
+  });
   const f = editing?.form;
   const { data: projects = [] } = useQuery({ queryKey: ["ai-projects"], queryFn: aiApi.projects });
 
@@ -132,8 +137,11 @@ function AdoTab() {
         {connections.map((c) => (
           <div key={c.id} className="sf-panel flex items-center gap-4 p-4">
             <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><p className="font-semibold">{c.name}</p><Badge variant={c.verified ? "secondary" : "destructive"}>{c.verified ? <><CheckCircle2 className="mr-1 h-3 w-3" />Conectado</> : errorMessage(c.lastError ?? "Atenção")}</Badge></div>
-              <p className="truncate text-xs text-muted-foreground">{c.organizationUrl}/{c.projectName} · cards → {projects.find((p) => p.id === c.projectId)?.name ?? <span className="text-amber-700">escolha o projeto do SisFlow</span>} · estados: {c.activeState} / {c.reviewState || "-"} / {c.doneState || "-"}</p></div>
-            <AdminOnly><Button variant="outline" size="sm" onClick={() => test.mutate(c.id)}><RefreshCw className={`mr-1 h-3.5 w-3.5 ${test.isPending ? "animate-spin" : ""}`} />Testar</Button><Button variant="outline" size="sm" onClick={() => edit(c)}>Editar</Button><Button variant="ghost" size="icon" onClick={() => remove.mutate(c.id)}><Trash2 className="h-4 w-4" /></Button></AdminOnly>
+              <p className="truncate text-xs text-muted-foreground">{c.organizationUrl}/{c.projectName} · cards → {projects.find((p) => p.id === c.projectId)?.name ?? <span className="text-amber-700">escolha o projeto do SisFlow</span>} · estados: {c.activeState} / {c.reviewState || "-"} / {c.doneState || "-"}</p>
+              <p className="mt-0.5 text-xs">{c.syncEnabled
+                ? <span className={c.syncError ? "text-red-700" : "text-emerald-700"}>Board sincronizado{c.lastSyncedAt ? ` · última vez ${new Date(c.lastSyncedAt).toLocaleString("pt-BR")}` : " · aguardando a primeira sincronização"}{c.syncStats ? ` · ${c.syncStats}` : ""}{c.syncError ? ` · erro: ${errorMessage(c.syncError)}` : ""}</span>
+                : <span className="text-muted-foreground">Board não sincronizado (ative em Editar)</span>}</p></div>
+            <AdminOnly><Button variant="outline" size="sm" onClick={() => test.mutate(c.id)}><RefreshCw className={`mr-1 h-3.5 w-3.5 ${test.isPending ? "animate-spin" : ""}`} />Testar</Button>{c.syncEnabled && <Button variant="outline" size="sm" disabled={sync.isPending} onClick={() => sync.mutate(c.id)}><RefreshCw className={`mr-1 h-3.5 w-3.5 ${sync.isPending && sync.variables === c.id ? "animate-spin" : ""}`} />Sincronizar</Button>}<Button variant="outline" size="sm" onClick={() => edit(c)}>Editar</Button><Button variant="ghost" size="icon" onClick={() => remove.mutate(c.id)}><Trash2 className="h-4 w-4" /></Button></AdminOnly>
           </div>
         ))}
         {!connections.length && <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">Nenhuma organização conectada.</div>}
@@ -155,6 +163,19 @@ function AdoTab() {
             </details>
             <div className="grid grid-cols-3 gap-3"><F label="{active}"><Input value={f.activeState} onChange={(e) => set("activeState", e.target.value)} /></F><F label="{review}"><Input value={f.reviewState} onChange={(e) => set("reviewState", e.target.value)} placeholder="Resolved" /></F><F label="{done}"><Input value={f.doneState} onChange={(e) => set("doneState", e.target.value)} placeholder="Closed" /></F></div>
             <F label="Consulta WIQL da lista (opcional)"><Textarea rows={3} className="font-mono text-xs" value={f.defaultQuery} onChange={(e) => set("defaultQuery", e.target.value)} placeholder="SELECT [System.Id] FROM WorkItems WHERE [System.AssignedTo] = @me AND [System.State] = 'New'" /></F>
+            <div className="space-y-2 rounded-md border p-3">
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1" checked={!!f.syncEnabled} onChange={(e) => set("syncEnabled", e.target.checked)} />
+                <span><span className="font-medium">Sincronizar com o board</span><span className="block text-xs text-muted-foreground">
+                  Os work items da consulta abaixo viram itens do projeto do SisFlow escolhido e são atualizados a cada 2 minutos.
+                  Mover o card no board muda o estado no ADO (mesmo nome de estado, ou a categoria equivalente).</span></span>
+              </label>
+              {f.syncEnabled && !f.projectId && <p className="text-xs text-amber-700">Escolha o projeto do SisFlow acima para sincronizar.</p>}
+              {f.syncEnabled && <F label="Consulta WIQL da sincronização (vazio = a consulta da lista, ou itens abertos atribuídos a você)">
+                <Textarea rows={3} className="font-mono text-xs" value={f.syncQuery} onChange={(e) => set("syncQuery", e.target.value)}
+                  placeholder="SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.AreaPath] UNDER 'ERP - Senior\Meu time' AND [System.State] <> 'Closed'" />
+              </F>}
+            </div>
             <Button className="w-full" disabled={!f.name || !f.projectName || save.isPending} onClick={() => save.mutate()}>{save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Salvar e testar</Button>
           </div>}
         </DialogContent>

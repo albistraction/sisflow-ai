@@ -1,3 +1,4 @@
+import { inProject, useCurrentProject } from "@/lib/currentProject";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, Sprint } from "@/lib/api";
@@ -10,7 +11,9 @@ import { CalendarDays, Play, Plus, CheckCircle2 } from "lucide-react";
 
 export default function Sprints() {
   const client = useQueryClient(); const [open, setOpen] = useState(false); const [name, setName] = useState(""); const [goal, setGoal] = useState("");
-  const { data: sprints = [] } = useQuery({ queryKey: ["sprints"], queryFn: api.listSprints });
+  const [currentProject] = useCurrentProject();
+  const { data: allSprints = [] } = useQuery({ queryKey: ["sprints"], queryFn: api.listSprints });
+  const sprints = allSprints.filter((s) => !s.project || inProject(currentProject, s.project.id));
   const create = useMutation({ mutationFn: () => api.createSprint({ name, goal }), onSuccess: () => { client.invalidateQueries({ queryKey: ["sprints"] }); setOpen(false); setName(""); setGoal(""); } });
   const change = useMutation({ mutationFn: ({ id, state }: { id: string; state: Sprint["state"] }) => api.changeSprintState(id, state), onSuccess: () => client.invalidateQueries({ queryKey: ["sprints"] }) });
   return <div className="mx-auto max-w-5xl space-y-5"><div className="flex items-end justify-between"><div><h1 className="text-2xl font-semibold">Sprints</h1><p className="text-sm text-muted-foreground">Set a short goal, focus, learn, repeat.</p></div>

@@ -101,6 +101,64 @@ public class AdoClient {
         return items;
     }
 
+    /** Full item for the board sync. */
+    public record SyncItem(long id, int rev, String type, String title, String state, String assignedToName, String assignedToEmail,
+                           String description, String acceptanceCriteria, String reproSteps, Integer priority, Double storyPoints,
+                           String changedDate, String url) {}
+    /** A state of a work item type and its category: Proposed, InProgress, Resolved, Completed or Removed. */
+    public record StateInfo(String name, String category) {}
+
+    /** Ids matched by a WIQL query (at most {@code top}). */
+    public List<Long> queryIds(AdoConnection c, String wiql, int top) {
+        ObjectNode body = mapper.createObjectNode().put("query", wiql);
+        JsonNode result = send(c, "POST", projectUrl(c) + "/_apis/wit/wiql?$top=" + Math.min(Math.max(top, 1), 2000) + "&" + API,
+                body.toString(), "application/json");
+        List<Long> ids = new ArrayList<>();
+        for (JsonNode wi : result.path("workItems")) ids.add(wi.path("id").asLong());
+        return ids;
+    }
+
+    /** Details of the given items (missing or deleted ids are skipped). */
+    public List<SyncItem> syncItems(AdoConnection c, Collection<Long> ids) {
+        List<Long> all = new ArrayList<>(new LinkedHashSet<>(ids));
+        List<SyncItem> items = new ArrayList<>();
+        for (int i = 0; i < all.size(); i += 200) {
+            ObjectNode req = mapper.createObjectNode();
+            ArrayNode idArray = req.putArray("ids");
+            all.subList(i, Math.min(all.size(), i + 200)).forEach(idArray::add);
+            req.put("errorPolicy", "omit");
+            ArrayNode fields = req.putArray("fields");
+            List.of("System.Id", "System.Rev", "System.WorkItemType", "System.Title", "System.State", "System.AssignedTo",
+                    "System.Description", "Microsoft.VSTS.Common.AcceptanceCriteria", "Microsoft.VSTS.TCM.ReproSteps",
+                    "Microsoft.VSTS.Common.Priority", "Microsoft.VSTS.Scheduling.StoryPoints", "System.ChangedDate").forEach(fields::add);
+            JsonNode res = send(c, "POST", projectUrl(c) + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
+            for (JsonNode wi : res.path("value")) {
+                if (wi.isNull() || !wi.has("fields")) continue;
+                JsonNode f = wi.path("fields");
+                JsonNode a = f.path("System.AssignedTo");
+                long id = wi.path("id").asLong();
+                items.add(new SyncItem(id, wi.path("rev").asInt(f.path("System.Rev").asInt()), text(f, "System.WorkItemType"),
+                        text(f, "System.Title"), text(f, "System.State"),
+                        a.isObject() ? a.path("displayName").asText(null) : a.asText(null),
+                        a.isObject() ? a.path("uniqueName").asText(null) : null,
+                        text(f, "System.Description"), text(f, "Microsoft.VSTS.Common.AcceptanceCriteria"),
+                        text(f, "Microsoft.VSTS.TCM.ReproSteps"),
+                        f.has("Microsoft.VSTS.Common.Priority") ? f.path("Microsoft.VSTS.Common.Priority").asInt() : null,
+                        f.has("Microsoft.VSTS.Scheduling.StoryPoints") ? f.path("Microsoft.VSTS.Scheduling.StoryPoints").asDouble() : null,
+                        text(f, "System.ChangedDate"), projectUrl(c) + "/_workitems/edit/" + id));
+            }
+        }
+        return items;
+    }
+
+    /** States of a work item type, in workflow order. */
+    public List<StateInfo> states(AdoConnection c, String workItemType) {
+        JsonNode res = send(c, "GET", projectUrl(c) + "/_apis/wit/workitemtypes/" + enc(workItemType) + "/states?" + API, null, null);
+        List<StateInfo> out = new ArrayList<>();
+        for (JsonNode s : res.path("value")) out.add(new StateInfo(s.path("name").asText(), s.path("category").asText("")));
+        return out;
+    }
+
     public void addComment(AdoConnection c, long workItemId, String markdown) {
         ObjectNode body = mapper.createObjectNode().put("text", markdownToHtml(markdown));
         send(c, "POST", projectUrl(c) + "/_apis/wit/workItems/" + workItemId + "/comments?api-version=7.1-preview.4",

@@ -1,3 +1,4 @@
+import { inProject, useCurrentProject } from "@/lib/currentProject";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,9 @@ import { useNavigate } from "react-router-dom";
 
 export default function Backlog() {
   const navigate = useNavigate();
-  const { data: items = [] } = useQuery({ queryKey: ["tickets"], queryFn: api.listTickets });
+  const [currentProject] = useCurrentProject();
+  const { data: allItems = [] } = useQuery({ queryKey: ["tickets"], queryFn: api.listTickets });
+  const items = allItems.filter((item) => inProject(currentProject, item.project?.id));
   const backlog = items.filter((item) => !item.sprint || item.sprint.state === "PLANNED");
   return <div className="mx-auto max-w-5xl space-y-5">
     <div className="flex items-end justify-between"><div><h1 className="text-2xl font-semibold">Backlog</h1><p className="text-sm text-muted-foreground">Prioritize the next most valuable work.</p></div><Button size="sm" onClick={() => navigate("/app/tickets/new")}><Plus className="mr-2 h-4 w-4" />New item</Button></div>

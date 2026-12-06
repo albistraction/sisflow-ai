@@ -1,3 +1,4 @@
+import { inProject, useCurrentProject } from "@/lib/currentProject";
 import { useQuery } from "@tanstack/react-query";
 import { api, Priority, TicketStatus } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,9 @@ const statusLabel: Record<TicketStatus, string> = {
 export default function Tickets() {
   const navigate = useNavigate();
 
-  const { data, isLoading, error } = useQuery({ queryKey: ["tickets"], queryFn: api.listTickets });
+  const [currentProject] = useCurrentProject();
+  const { data: allTickets, isLoading, error } = useQuery({ queryKey: ["tickets"], queryFn: api.listTickets });
+  const data = allTickets?.filter((t) => inProject(currentProject, t.project?.id));
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: api.getMe });
 
   return (
