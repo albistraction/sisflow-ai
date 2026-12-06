@@ -211,6 +211,40 @@ public class AgentRunService {
         return copy;
     }
 
+    /**
+     * "Pedir ajuste": a new run that keeps working on the same branch/worktree and Claude session with one instruction,
+     * then commits and pushes (the open PR updates by itself).
+     */
+    @Transactional
+    public AgentRun followUp(UUID tenantId, UUID userId, UUID id, String instruction, boolean commitAndPush) {
+        AgentRun old = get(tenantId, id);
+        requireOwnerOrModerator(old, userId);
+        if (!old.getStatus().isTerminal()) throw AiException.conflict("RUN_STILL_ACTIVE");
+        JsonNode previous = workflowService.readTree(old.getWorkflowSnapshot());
+        com.fasterxml.jackson.databind.node.ObjectNode wf = mapper.createObjectNode();
+        for (String k : List.of("permissionMode", "allowedTools", "model", "systemPrompt", "mcpServers", "githubMcp"))
+            if (previous != null && previous.hasNonNull(k)) wf.set(k, previous.get(k));
+        com.fasterxml.jackson.databind.node.ArrayNode steps = wf.putArray("steps");
+        steps.addObject().put("type", "AGENT").put("name", "Ajuste solicitado").put("prompt", instruction.trim());
+        if (commitAndPush) {
+            steps.addObject().put("type", "GIT_COMMIT").put("name", "Commit").put("message", "{key}: ajuste solicitado no SisFlow");
+            steps.addObject().put("type", "GIT_PUSH").put("name", "Push");
+        }
+        AgentRun copy = runs.save(AgentRun.builder().tenantId(tenantId).startedBy(userId).workflowId(old.getWorkflowId())
+                .workflowName("Ajuste: " + old.getWorkflowName()).workflowSnapshot(wf.toString()).source(old.getSource())
+                .ticketId(old.getTicketId()).adoConnectionId(old.getAdoConnectionId()).adoWorkItemId(old.getAdoWorkItemId())
+                .itemKey(old.getItemKey()).title(old.getTitle()).taskContext(old.getTaskContext())
+                .extraInstructions(old.getExtraInstructions()).repository(old.getRepository()).baseBranch(old.getBaseBranch())
+                .repositoryId(old.getRepositoryId() != null ? old.getRepositoryId() : lateRepository(old).map(r -> r.getId()).orElse(null))
+                .customerId(old.getCustomerId()).branchName(old.getBranchName()).status(AgentRun.Status.QUEUED)
+                .retryOfRunId(old.getId()).continueWorkspace(true)
+                .workspaceKey(old.getWorkspaceKey() != null ? old.getWorkspaceKey() : old.getId().toString())
+                .agentSessionId(old.getAgentSessionId()).pullRequestUrl(old.getPullRequestUrl()).resultSummary(old.getResultSummary())
+                .build());
+        log(copy.getId(), null, "INFO", "STATUS", "Ajuste pedido sobre o run " + old.getId() + ":\n\n" + instruction.trim());
+        return copy;
+    }
+
     /** Repository for a run created without one (before repositories existed): the card's / ADO connection's project default. */
     private Optional<io.snortexware.sisflow.entities.ScmIntegration> lateRepository(AgentRun run) {
         UUID projectId = null;
@@ -497,7 +531,8 @@ public class AgentRunService {
         node.put("runUrl", runUrl(run));
         node.put("workspaceKey", run.getWorkspaceKey() != null ? run.getWorkspaceKey() : run.getId().toString());
         node.put("resumeFromStep", run.getResumeFromStep());
-        if (run.getResumeFromStep() > 0 && run.getAgentSessionId() != null) node.put("agentSessionId", run.getAgentSessionId());
+        node.put("continueWorkspace", run.isContinueWorkspace());
+        if ((run.getResumeFromStep() > 0 || run.isContinueWorkspace()) && run.getAgentSessionId() != null) node.put("agentSessionId", run.getAgentSessionId());
         JsonNode workflow = workflowService.readTree(run.getWorkflowSnapshot());
         node.set("workflow", workflow);
         if (run.getRepositoryId() != null) {
@@ -515,10 +550,7 @@ public class AgentRunService {
                 r.put("pullRequestVia", repositories.pullRequestVia(repo, run.getTenantId(), run.getStartedBy()));
                 // Token saved in SisFlow (Git accounts) of the runner token's owner: the runner logs gh and git in with it,
                 // so the machine needs no gh login. Never another user's secret.
-                if (token != null && repo.getProvider() != io.snortexware.sisflow.entities.ScmIntegration.Provider.AZURE_REPOS) {
-                    gitAccounts.forHost(run.getTenantId(), token.getUserId(), repo.getHost()).filter(GitAccountService::serverUsable)
-                            .ifPresent(a -> node.putObject("gitCredential").put("host", a.getHost()).put("token", gitAccounts.decryptToken(a)));
-                }
+                gitCredential(run, token).ifPresent(c -> node.putObject("gitCredential").put("host", c.get("host")).put("token", c.get("token")));
                 // GitHub MCP for the agent: only with the claiming user's own stored token (never another user's secret).
                 boolean wantsMcp = workflow != null && workflow.path("githubMcp").asBoolean(false);
                 if (wantsMcp && token != null && repo.getProvider() != io.snortexware.sisflow.entities.ScmIntegration.Provider.AZURE_REPOS) {
@@ -538,6 +570,16 @@ public class AgentRunService {
                     });
         }
         return node;
+    }
+
+    /** host + token of the runner token owner's Git account for the run's repository (never another user's secret). */
+    public Optional<Map<String, String>> gitCredential(AgentRun run, AgentToken token) {
+        if (token == null || run.getRepositoryId() == null) return Optional.empty();
+        return repositories.find(run.getTenantId(), run.getRepositoryId())
+                .filter(repo -> repo.getProvider() != io.snortexware.sisflow.entities.ScmIntegration.Provider.AZURE_REPOS)
+                .flatMap(repo -> gitAccounts.forHost(run.getTenantId(), token.getUserId(), repo.getHost()))
+                .filter(GitAccountService::serverUsable)
+                .map(a -> Map.of("host", a.getHost(), "token", gitAccounts.decryptToken(a)));
     }
 
     List<String> stepNames(AgentRun run) {

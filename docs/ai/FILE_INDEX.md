@@ -6,9 +6,13 @@
 |---|---|
 | `frontend/src/App.css` | Project source or configuration file. |
 | `frontend/src/App.tsx` | Project source or configuration file. |
+| `frontend/src/components/ai/DiffView.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/PlayDialog.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/ai/RemoteAccessButton.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/ai/RemoteAccessSettings.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RepositoriesPanel.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RunBits.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/ai/RunWorkspace.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/TicketAiPanel.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/AppLayout.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/AppSidebar.tsx` | Reusable product component or application shell. |
@@ -84,6 +88,7 @@
 | `frontend/src/main.tsx` | Project source or configuration file. |
 | `frontend/src/pages/app/ai/AiPipeline.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/app/ai/AiRunDetail.tsx` | Route page: composes product workflows and server state. |
+| `frontend/src/pages/app/ai/AiRunners.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/app/ai/AiSettings.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/app/Backlog.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/app/Board.tsx` | Route page: composes product workflows and server state. |
@@ -194,6 +199,8 @@
 | `src/main/java/io/snortexware/sisflow/ai/AgentRun.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunEvent.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunEventRepository.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/AgentRunner.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/AgentRunnerRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentToken.java` | Project source or configuration file. |
@@ -210,7 +217,11 @@
 | `src/main/java/io/snortexware/sisflow/ai/GitAccountRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/GitAccountService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/GitHubClient.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RemoteAccessSettings.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RemoteAccessSettingsRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RemoteRepo.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RepoRef.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RepositoryService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommand.java` | Project source or configuration file. |
@@ -491,4 +502,4 @@
 | `src/test/java/io/snortexware/sisflow/services/JenkinsRemoteClientTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **486**.
+Total indexed source files: **497**.

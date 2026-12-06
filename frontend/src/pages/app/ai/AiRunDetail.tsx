@@ -8,6 +8,9 @@ import { aiApi, ACTIVE_STATUSES, errorMessage, type RunEvent } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { RunStatusBadge } from "@/components/ai/RunBits";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RemoteAccessButton } from "@/components/ai/RemoteAccessButton";
+import { FollowUpButton, RunChanges, RunFiles } from "@/components/ai/RunWorkspace";
 
 export default function AiRunDetail() {
   const { id = "" } = useParams();
@@ -20,6 +23,11 @@ export default function AiRunDetail() {
   const [events, setEvents] = useState<RunEvent[]>([]);
   const lastId = useRef(0);
   const [showDebug, setShowDebug] = useState(false);
+  const [tab, setTab] = useState("activity");
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const [filesSeen, setFilesSeen] = useState(false);
+  useEffect(() => { if (tab === "files") setFilesSeen(true); }, [tab]);
+  const { data: runner } = useQuery({ queryKey: ["ai-run-runner", id], queryFn: () => aiApi.runnerOf(id), refetchInterval: 30_000, enabled: !!id });
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setEvents([]); lastId.current = 0; }, [id]);
@@ -71,7 +79,9 @@ export default function AiRunDetail() {
             {run.sourceUrl && <a href={run.sourceUrl} target={run.source === "ADO" ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1 underline">Abrir card<ExternalLink className="h-3 w-3" /></a>}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <RemoteAccessButton runner={runner} />
+          {!isActive && run.branchName && <FollowUpButton run={run} />}
           {run.pullRequestUrl && <Button asChild size="sm" variant="outline"><a href={run.pullRequestUrl} target="_blank" rel="noreferrer"><GitPullRequest className="mr-2 h-4 w-4 text-emerald-600" />Ver PR</a></Button>}
           {run.status === "WAITING_APPROVAL" && <Button size="sm" onClick={() => approve.mutate()} disabled={approve.isPending}><Check className="mr-2 h-4 w-4" />Aprovar e continuar</Button>}
           {isActive && <Button size="sm" variant="outline" onClick={() => cancel.mutate()} disabled={cancel.isPending}><Square className="mr-2 h-4 w-4" />Cancelar</Button>}
@@ -107,11 +117,17 @@ export default function AiRunDetail() {
           {run.errorMessage && <p className="mt-4 rounded-md bg-red-50 p-2 text-xs text-red-700">{run.errorMessage}</p>}
         </aside>
 
-        <section className="sf-panel min-w-0">
-          <header className="flex items-center justify-between border-b px-4 py-2.5">
-            <h2 className="text-sm font-semibold">Atividade</h2>
-            <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={showDebug} onChange={(e) => setShowDebug(e.target.checked)} />Mostrar ferramentas e git</label>
+        <Tabs value={tab} onValueChange={setTab} className="sf-panel min-w-0">
+          <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
+            <TabsList className="h-8">
+              <TabsTrigger value="activity" className="text-xs">Atividade</TabsTrigger>
+              <TabsTrigger value="changes" className="text-xs">Alterações</TabsTrigger>
+              <TabsTrigger value="files" className="text-xs">Arquivos</TabsTrigger>
+            </TabsList>
+            {runner && <span className={`text-xs ${runner.online ? "text-emerald-700" : "text-muted-foreground"}`}>● {runner.name} {runner.online ? "online" : "offline"}</span>}
+            {tab === "activity" && <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={showDebug} onChange={(e) => setShowDebug(e.target.checked)} />Mostrar ferramentas e git</label>}
           </header>
+          <TabsContent value="activity" className="mt-0">
           <div className="max-h-[65vh] space-y-2 overflow-auto p-4 text-sm">
             {visible.map((e) => <EventLine key={e.id} event={e} />)}
             {!visible.length && <p className="text-muted-foreground">Aguardando atividade…</p>}
@@ -121,7 +137,14 @@ export default function AiRunDetail() {
           {run.resultSummary && !isActive && (
             <div className="border-t p-4"><h3 className="mb-2 text-sm font-semibold">Resumo</h3><div className="prose prose-sm max-w-none dark:prose-invert"><ReactMarkdown>{run.resultSummary}</ReactMarkdown></div></div>
           )}
-        </section>
+          </TabsContent>
+          <TabsContent value="changes" className="mt-0">
+            <RunChanges run={run} runner={runner} onOpenFile={(p) => { setOpenPath(p); setTab("files"); }} />
+          </TabsContent>
+          <TabsContent value="files" className="mt-0" forceMount hidden={tab !== "files"}>
+            {filesSeen ? <RunFiles run={run} runner={runner} openPath={openPath} /> : null}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

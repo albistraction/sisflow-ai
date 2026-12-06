@@ -1,0 +1,46 @@
+# Private RustDesk server for SisFlow "Acessar máquina".
+#   RUSTDESK_DOMAIN=rustdesk.suaempresa.com docker compose up -d
+# Needs a VM with a public IP (TCP 21115-21117 + UDP 21116 open; 80/443 for HTTPS). Railway is not suitable (no UDP).
+# Guide: docs/REMOTE_ACCESS.md
+services:
+  hbbs:
+    image: rustdesk/rustdesk-server:latest
+    command: hbbs
+    restart: unless-stopped
+    volumes: ["./data:/root"]
+    ports:
+      - "21115:21115"
+      - "21116:21116"
+      - "21116:21116/udp"
+    depends_on: [hbbr]
+
+  hbbr:
+    image: rustdesk/rustdesk-server:latest
+    command: hbbr
+    restart: unless-stopped
+    volumes: ["./data:/root"]
+    ports:
+      - "21117:21117"
+
+  # HTTPS + WebSocket (wss) for browser clients: /ws/id -> hbbs:21118, /ws/relay -> hbbr:21119,
+  # everything else -> the web client (see Caddyfile).
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      RUSTDESK_DOMAIN: ${RUSTDESK_DOMAIN:?Defina RUSTDESK_DOMAIN}
+      WEBCLIENT_UPSTREAM: ${WEBCLIENT_UPSTREAM:-webclient:80}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [hbbs, hbbr]
+
+  # Browser client. RustDesk Server Pro ships its own (/web) — then point WEBCLIENT_UPSTREAM at it.
+  # With the open-source server, use a web client build you trust (e.g. a community image) serving HTTP on port 80.
+  # webclient:
+  #   image: <imagem-do-web-client>
+  #   restart: unless-stopped
+
+volumes:
+  caddy_data:

@@ -47,6 +47,7 @@ const PermissionsManagement = lazy(() => import("./pages/app/PermissionsManageme
 const AiPipeline = lazy(() => import("./pages/app/ai/AiPipeline.tsx"));
 const AiRunDetail = lazy(() => import("./pages/app/ai/AiRunDetail.tsx"));
 const AiSettings = lazy(() => import("./pages/app/ai/AiSettings.tsx"));
+const AiRunners = lazy(() => import("./pages/app/ai/AiRunners.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -110,6 +111,7 @@ const App = () => (
             <Route path="ai" element={<AiPipeline />} />
             <Route path="ai/runs/:id" element={<AiRunDetail />} />
             <Route path="ai/settings" element={<AiSettings />} />
+            <Route path="ai/machines" element={<AiRunners />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes></Suspense>

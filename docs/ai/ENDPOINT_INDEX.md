@@ -15,27 +15,30 @@
 | GET | `/health` | `health` | HealthController | Public | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/interfaces/http/HealthController.java:25` |
 | GET | `/health` | `health` | HealthController | Public | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/interfaces/http/HealthController.java:18` |
 | GET | `/notifications/stream` | `stream` | NotificationController | JWT + tenant + object/function policy | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/interfaces/http/NotificationController.java:31` |
-| GET | `/agent/v1/me` | `me` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:46` |
-| POST | `/agent/v1/runs/claim` | `claim` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:60` |
-| GET | `/agent/v1/runs` | `myRuns` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:69` |
-| POST | `/agent/v1/runs` | `start` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:77` |
-| GET | `/agent/v1/workflows` | `workflows` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:83` |
-| GET | `/agent/v1/ado/connections` | `adoConnections` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:92` |
-| GET | `/agent/v1/ado/connections/{id}/work-items` | `adoWorkItems` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:101` |
-| GET | `/agent/v1/runs/{id}` | `run` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:107` |
-| POST | `/agent/v1/repos/scan` | `scan` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:116` |
-| GET | `/agent/v1/repos` | `repos` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:122` |
-| POST | `/agent/v1/commands/claim` | `claimCommand` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:132` |
-| POST | `/agent/v1/commands/{id}/result` | `commandResult` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:146` |
-| POST | `/agent/v1/runs/{id}/heartbeat` | `heartbeat` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:152` |
-| POST | `/agent/v1/runs/{id}/events` | `events` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:158` |
-| POST | `/agent/v1/runs/{id}/steps/{index}` | `step` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:164` |
-| POST | `/agent/v1/runs/{id}/approval` | `approval` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:171` |
-| POST | `/agent/v1/runs/{id}/comment` | `comment` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:177` |
-| POST | `/agent/v1/runs/{id}/state` | `state` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:183` |
-| POST | `/agent/v1/runs/{id}/pull-request` | `pullRequest` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:189` |
-| POST | `/agent/v1/runs/{id}/result` | `result` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:194` |
-| POST | `/agent/v1/runs/{id}/complete` | `complete` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:200` |
+| GET | `/agent/v1/me` | `me` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:48` |
+| POST | `/agent/v1/runs/claim` | `claim` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:62` |
+| GET | `/agent/v1/runs` | `myRuns` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:71` |
+| POST | `/agent/v1/runs` | `start` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:79` |
+| GET | `/agent/v1/workflows` | `workflows` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:85` |
+| GET | `/agent/v1/ado/connections` | `adoConnections` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:94` |
+| GET | `/agent/v1/ado/connections/{id}/work-items` | `adoWorkItems` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:103` |
+| GET | `/agent/v1/runs/{id}` | `run` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:109` |
+| POST | `/agent/v1/repos/scan` | `scan` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:118` |
+| GET | `/agent/v1/repos` | `repos` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:124` |
+| POST | `/agent/v1/commands/claim` | `claimCommand` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:134` |
+| POST | `/agent/v1/runner/hello` | `hello` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:156` |
+| POST | `/agent/v1/runs/{id}/diff` | `diff` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:163` |
+| GET | `/agent/v1/remote-access` | `remoteAccess` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:169` |
+| POST | `/agent/v1/commands/{id}/result` | `commandResult` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:174` |
+| POST | `/agent/v1/runs/{id}/heartbeat` | `heartbeat` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:180` |
+| POST | `/agent/v1/runs/{id}/events` | `events` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:186` |
+| POST | `/agent/v1/runs/{id}/steps/{index}` | `step` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:192` |
+| POST | `/agent/v1/runs/{id}/approval` | `approval` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:199` |
+| POST | `/agent/v1/runs/{id}/comment` | `comment` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:205` |
+| POST | `/agent/v1/runs/{id}/state` | `state` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:211` |
+| POST | `/agent/v1/runs/{id}/pull-request` | `pullRequest` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:217` |
+| POST | `/agent/v1/runs/{id}/result` | `result` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:222` |
+| POST | `/agent/v1/runs/{id}/complete` | `complete` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:228` |
 | GET | `/ai/tokens` | `tokens` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:54` |
 | POST | `/ai/tokens` | `createToken` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:65` |
 | DELETE | `/ai/tokens/{id}` | `revokeToken` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:74` |
@@ -73,6 +76,14 @@
 | POST | `/ai/runs/{id}/cancel` | `cancel` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:257` |
 | POST | `/ai/runs/{id}/approve` | `approve` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:260` |
 | POST | `/ai/runs/{id}/retry` | `retry` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:263` |
+| GET | `/ai/runners` | `runners` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:31` |
+| GET | `/ai/runs/{id}/runner` | `runnerOf` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:34` |
+| GET | `/ai/remote-access` | `remoteAccess` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:39` |
+| PUT | `/ai/remote-access` | `saveRemoteAccess` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:42` |
+| POST | `/ai/runs/{id}/workspace/{op}` | `workspace` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:48` |
+| GET | `/ai/workspace-commands/{id}` | `command` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:63` |
+| GET | `/ai/runs/{id}/diff` | `diff` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:67` |
+| POST | `/ai/runs/{id}/followup` | `followUp` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:73` |
 | GET | `/agent-groups` | `list` | AgentGroupController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/controllers/AgentGroupController.java:30` |
 | POST | `/agent-groups` | `create` | AgentGroupController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/controllers/AgentGroupController.java:36` |
 | PUT | `/agent-groups/{id}` | `update` | AgentGroupController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/controllers/AgentGroupController.java:43` |
@@ -268,4 +279,4 @@
 | POST | `/work-items/{ticketId}/relations` | `create` | WorkItemRelationController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/controllers/WorkItemRelationController.java:25` |
 | DELETE | `/work-items/{ticketId}/relations/{relationId}` | `delete` | WorkItemRelationController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/controllers/WorkItemRelationController.java:36` |
 
-Total indexed endpoints: **263**.
+Total indexed endpoints: **274**.

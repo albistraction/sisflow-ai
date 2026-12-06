@@ -60,6 +60,10 @@ Opção **MCP do GitHub** (`githubMcp`): o runner adiciona `@modelcontextprotoco
 
 Configurações do workflow: `permissionMode` (`acceptEdits`, `auto`, `plan`, `dontAsk`, `bypassPermissions`), `allowedTools` (passado a `--allowedTools`; headless não consegue pedir permissão), `model`, `branchPattern` (`ai/{key}-{slug}`), `systemPrompt` e `mcpServers` (formato do Claude Code, mesclado com o MCP `sisflow`).
 
+## Workspace remoto e acesso à máquina
+
+Cada run tem as abas **Atividade**, **Alterações** (diff salvo pelo runner, atualizável ao vivo) e **Arquivos** (pastas e arquivos do worktree na máquina do runner, com edição, salvar e commit + push). **Pedir ajuste** cria um run de continuação na mesma branch, worktree e sessão do Claude. **Acessar máquina** abre o RustDesk do runner pelo servidor privado do tenant (embutido, nova aba ou app). A página **Máquinas** lista os runners com status e o run atual. Guia completo e montagem do servidor RustDesk: `docs/REMOTE_ACCESS.md` (migration `V032__ai_remote_workspace.sql`).
+
 ## Segurança
 
 - Token do runner `sfa_…`: aleatório (256 bits), guardado só como SHA-256, revogável, opcionalmente com expiração.

@@ -61,9 +61,39 @@ export interface StartRunInput {
   baseBranch?: string; extraInstructions?: string;
 }
 
+// ── Remote workspace / machines ────────────────────────────────────────────
+export interface RunnerView {
+  id: string; name: string; hostname?: string; os?: string; version?: string; rustdeskId?: string; online: boolean; lastSeenAt?: string;
+  tokenName: string; customerName?: string; ownerName?: string; mine: boolean; activeRunId?: string; activeRunKey?: string; activeRunTitle?: string;
+}
+export interface RemoteAccess {
+  idServer?: string; relayServer?: string; apiServer?: string; publicKey?: string; webClientUrl?: string; linkTemplate?: string;
+  configString?: string; configured: boolean;
+}
+export type WorkspaceOp = "tree" | "file" | "diff" | "write" | "commit";
+export interface CommandView { id: string; type: string; status: "PENDING" | "CLAIMED" | "DONE" | "FAILED" | "EXPIRED"; result?: unknown; error?: string }
+export interface TreeEntry { name: string; path: string; type: "dir" | "file"; size?: number | null; status?: "A" | "M" | "D" | null }
+export interface TreeResult { live: boolean; path: string; entries: TreeEntry[] }
+export interface FileResult { path: string; size: number; content?: string; binary?: boolean; tooLarge?: boolean; live?: boolean }
+export interface DiffFile { path: string; status: "A" | "M" | "D" | string; additions?: number; deletions?: number; binary?: boolean }
+export interface DiffSnapshot {
+  base?: string; branch?: string; head?: string; live?: boolean; uncommitted?: number; files: DiffFile[]; patch: string; truncated?: boolean;
+  capturedAt?: string;
+}
+
 const j = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
 
 export const aiApi = {
+  runners: () => j<RunnerView[]>(api.get("/ai/runners")),
+  runnerOf: (runId: string) => j<RunnerView | "">(api.get(`/ai/runs/${runId}/runner`)).then((r) => (r ? r : null)),
+  remoteAccess: () => j<RemoteAccess>(api.get("/ai/remote-access")),
+  saveRemoteAccess: (body: Partial<RemoteAccess>) => j<RemoteAccess>(api.put("/ai/remote-access", body)),
+  workspaceStart: (runId: string, op: WorkspaceOp, body?: { path?: string; content?: string; message?: string; push?: boolean }) =>
+    j<CommandView>(api.post(`/ai/runs/${runId}/workspace/${op}`, body ?? {})),
+  screenStart: (runnerId: string, sdp: string) => j<CommandView>(api.post(`/ai/runners/${runnerId}/screen`, { sdp })),
+  workspaceCommand: (id: string) => j<CommandView>(api.get(`/ai/workspace-commands/${id}`)),
+  runDiff: (runId: string) => j<DiffSnapshot | "">(api.get(`/ai/runs/${runId}/diff`)).then((d) => (d ? d : null)),
+  followUp: (runId: string, body: { instruction: string; commitAndPush?: boolean }) => j<RunView>(api.post(`/ai/runs/${runId}/followup`, body)),
   tokens: () => j<AgentTokenView[]>(api.get("/ai/tokens")),
   createToken: (body: { name: string; tenantWide?: boolean; expiresInDays?: number; customerId?: string }) =>
     j<{ token: AgentTokenView; plaintext: string }>(api.post("/ai/tokens", body)),
@@ -163,6 +193,47 @@ export async function settle(first: RemoteResult, onPending?: () => void): Promi
   return r;
 }
 
+/** Asks the run's runner for something in its worktree and waits for the answer (the machine must be online). */
+export async function workspaceCall<T>(runId: string, op: WorkspaceOp, body?: { path?: string; content?: string; message?: string; push?: boolean }): Promise<T> {
+  let c = await aiApi.workspaceStart(runId, op, body);
+  const started = Date.now();
+  while ((c.status === "PENDING" || c.status === "CLAIMED") && Date.now() - started < 130_000) {
+    await new Promise((r) => setTimeout(r, Date.now() - started < 10_000 ? 700 : 2000));
+    c = await aiApi.workspaceCommand(c.id);
+  }
+  if (c.status !== "DONE") throw new Error(c.error || (c.status === "FAILED" ? "Falha no runner" : "A máquina do runner não respondeu."));
+  return c.result as T;
+}
+
+/** Runner versions from 0.3.0 serve WebRTC screen sessions. */
+export function runnerHasScreen(r?: RunnerView | null): boolean {
+  if (!r?.version) return false;
+  const [a, b] = r.version.split(".").map((n) => parseInt(n, 10) || 0);
+  return a > 0 || b >= 3;
+}
+
+/** Sends the offer through the runner command queue and waits for the machine's SDP answer. */
+export async function screenAnswer(runnerId: string, sdp: string): Promise<RTCSessionDescriptionInit> {
+  let c = await aiApi.screenStart(runnerId, sdp);
+  const started = Date.now();
+  while ((c.status === "PENDING" || c.status === "CLAIMED") && Date.now() - started < 60_000) {
+    await new Promise((r) => setTimeout(r, 500));
+    c = await aiApi.workspaceCommand(c.id);
+  }
+  if (c.status !== "DONE") throw new Error(c.error || "A máquina não respondeu.");
+  return (c.result as { answer: RTCSessionDescriptionInit }).answer;
+}
+
+/** Link to open a RustDesk session in the browser (private server web client), from the admin's template. */
+export function rustdeskWebLink(ra: RemoteAccess | undefined, id?: string): string | null {
+  if (!ra?.webClientUrl || !id) return null;
+  const template = ra.linkTemplate || "{webClient}/#/{id}";
+  const vars: Record<string, string> = { webClient: ra.webClientUrl, id: encodeURIComponent(id),
+    idServer: encodeURIComponent(ra.idServer ?? ""), key: encodeURIComponent(ra.publicKey ?? "") };
+  return template.replace(/\{(webClient|id|idServer|key)\}/g, (_, k: string) => vars[k]);
+}
+export const rustdeskAppLink = (id: string) => `rustdesk://${encodeURIComponent(id)}`;
+
 export const PROVIDER_LABEL: Record<RepoProvider, string> = {
   GITHUB: "GitHub", GITHUB_ENTERPRISE: "GitHub Enterprise", AZURE_REPOS: "Azure Repos", GITLAB: "GitLab",
 };
@@ -188,6 +259,10 @@ export function errorMessage(e: unknown): string {
     CUSTOMER_REQUIRED: "Cadastre um cliente antes.",
     PULL_REQUEST_VIA_RUNNER: "Este repositório abre PR pelo gh do runner.",
     FORBIDDEN: "Você não tem permissão para esta ação.",
+    RUN_NOT_ON_A_RUNNER: "Este run ainda não foi executado por nenhuma máquina.",
+    RUN_STILL_ACTIVE: "O run ainda está em andamento; espere terminar.",
+    WORKSPACE_PATH_INVALID: "Caminho inválido.",
+    DIFF_TOO_LARGE: "O diff é grande demais para guardar.",
   };
   return map[code] ?? code;
 }

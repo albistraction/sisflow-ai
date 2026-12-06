@@ -17,17 +17,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminOnly, ModeratorOrAbove } from "@/components/ProtectedComponent";
 import { RepositoriesPanel } from "@/components/ai/RepositoriesPanel";
+import { RemoteAccessSettings } from "@/components/ai/RemoteAccessSettings";
 
 export default function AiSettings() {
   return (
     <div className="sf-page max-w-6xl">
-      <div className="sf-page-header"><div><p className="sf-eyebrow">Esteira de IA</p><h1 className="text-2xl font-semibold">Configurar</h1><p className="text-sm text-muted-foreground">Tokens do runner, repositórios, Azure DevOps e workflows configuráveis.</p></div></div>
+      <div className="sf-page-header"><div><p className="sf-eyebrow">Esteira de IA</p><h1 className="text-2xl font-semibold">Configurar</h1><p className="text-sm text-muted-foreground">Tokens do runner, repositórios, Azure DevOps, workflows e acesso remoto às máquinas.</p></div></div>
       <Tabs defaultValue={new URLSearchParams(window.location.search).get("tab") ?? "tokens"}>
-        <TabsList><TabsTrigger value="tokens">Tokens e runner</TabsTrigger><TabsTrigger value="repos">Repositórios</TabsTrigger><TabsTrigger value="ado">Azure DevOps</TabsTrigger><TabsTrigger value="workflows">Workflows</TabsTrigger></TabsList>
+        <TabsList><TabsTrigger value="tokens">Tokens e runner</TabsTrigger><TabsTrigger value="repos">Repositórios</TabsTrigger><TabsTrigger value="ado">Azure DevOps</TabsTrigger><TabsTrigger value="workflows">Workflows</TabsTrigger><TabsTrigger value="remote">Acesso remoto</TabsTrigger></TabsList>
         <TabsContent value="tokens" className="mt-4"><TokensTab /></TabsContent>
         <TabsContent value="repos" className="mt-4"><RepositoriesPanel /></TabsContent>
         <TabsContent value="ado" className="mt-4"><AdoTab /></TabsContent>
         <TabsContent value="workflows" className="mt-4"><WorkflowsTab /></TabsContent>
+        <TabsContent value="remote" className="mt-4"><RemoteAccessSettings /></TabsContent>
       </Tabs>
     </div>
   );

@@ -41,6 +41,10 @@ public class AgentRun {
     @Column(name = "retry_of_run_id") private UUID retryOfRunId;
     @Column(name = "workspace_key") private String workspaceKey;
     @Column(name = "agent_session_id") private String agentSessionId;
+    @Column(name = "diff_snapshot", columnDefinition = "TEXT") private String diffSnapshot;
+    @Column(name = "diff_updated_at") private OffsetDateTime diffUpdatedAt;
+    /** Follow-up run: keeps working in the previous attempt's worktree and Claude session. */
+    @Column(name = "continue_workspace", nullable = false) private boolean continueWorkspace;
     @Column(name = "started_by", nullable = false) private UUID startedBy;
     @Column(name = "claimed_by_token_id") private UUID claimedByTokenId;
     @Column(name = "runner_host") private String runnerHost;

@@ -5,6 +5,7 @@ import { prepareWorktree, removeWorktree } from "./workspace.js";
 import { hasGh, createPullRequest as ghCreatePullRequest } from "./gh.js";
 import { render, runVars } from "./template.js";
 import { parseRemote } from "./repo-ref.js";
+import { activeWorkspaces, uploadDiff } from "./remote.js";
 import { sleep } from "./api.js";
 
 class Canceled extends Error {}
@@ -18,6 +19,7 @@ export async function executeRun(api, config, run, logger = console) {
   const steps = workflow.steps || [];
   const state = { summary: "", prUrl: run.pullRequestUrl || "", sessionId: null, changed: false, pushed: false };
   const abort = new AbortController();
+  const workspaceKey = run.workspaceKey || run.id;
   let ws = null;
   let mcpFile = null;
 
@@ -57,8 +59,19 @@ export async function executeRun(api, config, run, logger = console) {
     }
     emit("INFO", "RUNNER", `Runner ${config.runnerName} preparando workspace…`);
     let startAt = Math.max(0, Math.min(Number(run.resumeFromStep) || 0, steps.length));
-    ws = await prepareWorktree(config, run, (m) => emit("DEBUG", "GIT", m), { resume: startAt > 0 });
+    activeWorkspaces.add(workspaceKey);
+    ws = await prepareWorktree(config, run, (m) => emit("DEBUG", "GIT", m), { resume: startAt > 0 || !!run.continueWorkspace });
+    ws.branch = run.branchName;
     state.baseBranch = ws.baseBranch;
+    if (run.continueWorkspace) {
+      // Follow-up ("Pedir ajuste"): same worktree and Claude session as the previous run.
+      state.summary = run.resultSummary || "";
+      state.sessionId = ws.source === "worktree" ? run.agentSessionId || null : null;
+      state.resumedSession = !!state.sessionId;
+      emit(ws.source === "base" ? "WARN" : "INFO", "RUNNER", ws.source === "base"
+        ? "O trabalho anterior não está nesta máquina nem no remote; o ajuste parte da branch base."
+        : `Continuando o trabalho do run anterior${ws.source === "remote" ? " (código vindo da branch no remote)" : ""}.`);
+    }
     if (startAt > 0) {
       const needsCode = steps.slice(0, startAt).some((s) => ["AGENT", "SHELL", "GIT_COMMIT"].includes(s.type));
       if (ws.source === "base" && needsCode) {
@@ -92,6 +105,7 @@ export async function executeRun(api, config, run, logger = console) {
       }
       await flush();
       await api.step(run.id, i, outcome?.skipped ? "SKIPPED" : "SUCCEEDED", outcome?.summary);
+      if (["AGENT", "SHELL", "GIT_COMMIT"].includes(step.type)) await uploadDiff(api, run.id, ws);
     }
 
     currentStep = null;
@@ -110,6 +124,8 @@ export async function executeRun(api, config, run, logger = console) {
       await api.complete(run.id, { status: "FAILED", error: e.message.slice(0, 2000), summary: state.summary?.slice(0, 8000) || undefined }).catch(() => {});
     }
   } finally {
+    if (ws) await uploadDiff(api, run.id, ws);
+    activeWorkspaces.delete(workspaceKey);
     clearInterval(flusher);
     clearInterval(beat);
     if (mcpFile) fs.rmSync(mcpFile, { force: true });

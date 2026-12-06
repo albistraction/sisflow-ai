@@ -1,30 +1,31 @@
 import { ghHosts, listRepos, createRepo } from "./gh.js";
+import { handleWorkspaceCommand } from "./remote.js";
+import { startScreenSession } from "./screen.js";
 import { sleep } from "./api.js";
 
 /**
  * Serves runner commands: work the SisFlow server cannot reach, such as listing or creating repositories on a
  * GitHub Enterprise behind a VPN. Only hosts this machine's gh is logged in to are claimed.
  */
-export async function commandLoop(api, { isStopping, intervalMs = 3000, log = console.log } = {}) {
+export async function commandLoop(api, { isStopping, intervalMs = 2000, log = console.log, config = {} } = {}) {
   let hosts = await ghHosts();
   let refreshedAt = Date.now();
   if (hosts.length) log(`Atendendo pedidos do app para: ${hosts.join(", ")} (gh)`);
   while (!isStopping()) {
     if (Date.now() - refreshedAt > 5 * 60_000) { hosts = await ghHosts(); refreshedAt = Date.now(); }
-    if (hosts.length) {
-      try {
-        const cmd = await api.claimCommand(hosts);
-        if (cmd) { await handle(api, cmd, log); continue; }
-      } catch (e) {
-        if (e.status === 404) return; // server without runner commands
-        log(`Falha ao buscar pedidos do app: ${e.message}`);
-      }
+    // Always poll: besides gh hosts, the app sends this runner requests about its own workspaces (files, diff, commit).
+    try {
+      const cmd = await api.claimCommand(hosts);
+      if (cmd) { await handle(api, cmd, log, config); continue; }
+    } catch (e) {
+      if (e.status === 404) return; // server without runner commands
+      log(`Falha ao buscar pedidos do app: ${e.message}`);
     }
     await sleep(intervalMs);
   }
 }
 
-export async function handle(api, cmd, log = console.log) {
+export async function handle(api, cmd, log = console.log, config = {}) {
   try {
     let result;
     if (cmd.type === "LIST_REPOS") {
@@ -33,6 +34,11 @@ export async function handle(api, cmd, log = console.log) {
     } else if (cmd.type === "CREATE_REPO") {
       log(`＋ Criando repositório ${cmd.payload?.name} em ${cmd.host}…`);
       result = { repo: await createRepo(cmd.host, cmd.payload || {}) };
+    } else if (cmd.type === "SCREEN") {
+      const p = cmd.payload || {};
+      result = await startScreenSession({ offer: p.offer, iceServers: p.iceServers, viewer: p.viewer, log, config });
+    } else if (String(cmd.type).startsWith("WS_")) {
+      result = await handleWorkspaceCommand(api, cmd, log, config);
     } else {
       throw new Error(`Pedido desconhecido: ${cmd.type}`);
     }

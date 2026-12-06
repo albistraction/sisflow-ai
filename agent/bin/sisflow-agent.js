@@ -19,6 +19,7 @@ Uso:
   sisflow-agent config set <chave> <valor>                      ex.: reposDir, allowShell, pollSeconds, claudePath
   sisflow-agent install-mcp                                     registra o MCP no Claude Code (escopo user)
   sisflow-agent doctor                                          verifica token, git, Claude Code e repositórios
+  sisflow-agent rustdesk [id|setup]                             ID do RustDesk desta máquina / aplica o servidor privado do SisFlow
 
 Config: ${CONFIG_FILE} (SISFLOW_URL e SISFLOW_TOKEN sobrescrevem).`;
 
@@ -123,10 +124,39 @@ ${results.length} repositório(s): ${created} projeto(s) criado(s). Clones mapea
       process.stdout.write(res.stdout || res.stderr);
       break;
     }
+    case "rustdesk": {
+      const { rustdeskId, rustdeskCandidates } = await import("../src/remote.js");
+      const exe = rustdeskCandidates(config)[0];
+      if (args[0] === "setup") {
+        const ra = await createClient(config).remoteAccess();
+        if (!ra?.configured) throw new Error("O servidor RustDesk ainda não foi configurado no SisFlow (Esteira de IA → Configurar → Acesso remoto).");
+        if (!exe) throw new Error("RustDesk não encontrado. Instale em https://rustdesk.com (ou config set rustdeskPath <caminho>).");
+        if (ra.configString) {
+          const { run } = await import("../src/proc.js");
+          const res = await run(exe, ["--config", ra.configString], { timeoutMs: 30_000 });
+          if (res.code !== 0) throw new Error(`rustdesk --config falhou (rode este terminal como administrador): ${(res.stderr || res.stdout).trim()}`);
+          console.log("✔ Servidor privado aplicado no RustDesk desta máquina.");
+        } else {
+          console.log("Configure no RustDesk desta máquina: Configurações → Rede → Servidor de ID/Relay:");
+        }
+        console.log(`  Servidor de ID: ${ra.idServer || "-"}
+  Servidor de relay: ${ra.relayServer || "-"}
+  Servidor de API: ${ra.apiServer || "-"}
+  Chave: ${ra.publicKey || "-"}`);
+        console.log("Defina também uma senha permanente (Segurança → Senha permanente) para o acesso sem confirmação.");
+        break;
+      }
+      const id = await rustdeskId(config);
+      if (!id) throw new Error(exe ? `Não consegui ler o ID com ${exe} --get-id. Defina manualmente: sisflow-agent config set rustdeskId <id>` : "RustDesk não encontrado nesta máquina.");
+      console.log(`RustDesk ID: ${id}${exe ? ` (${exe})` : " (config)"}`);
+      break;
+    }
     case "doctor": {
       const ok = (m) => console.log(`✔ ${m}`);
       const bad = (m) => console.log(`✖ ${m}`);
       try { const me = await createClient(config).me(); ok(`API ${config.url} · token "${me.tokenName}"`); } catch (e) { bad(`API: ${e.message}`); }
+      { const { screenSupport, findBrowser } = await import("../src/screen.js"); const sc = screenSupport(config);
+        (sc.ok ? ok : bad)(`Tela pelo app: ${sc.ok ? `sim, via ${findBrowser(config)}` : "não"}${sc.reason ? ` (${sc.reason})` : ""}`); }
       which("git").length ? ok("git encontrado") : bad("git não encontrado no PATH");
       try { ok(`Claude Code: ${resolveClaude(config).cmd}`); } catch (e) { bad(e.message); }
       if (which("gh").length) {
@@ -135,6 +165,11 @@ ${results.length} repositório(s): ${created} projeto(s) criado(s). Clones mapea
         hosts.length ? ok(`gh logado em: ${hosts.join(", ")}`) : bad("gh instalado mas sem login (gh auth login [--hostname host])");
       } else console.log("· gh não instalado (necessário para GitHub Enterprise na VPN ou PRs sem token salvo)");
       for (const [k, v] of Object.entries(config.repos)) fs.existsSync(path.join(v, ".git")) ? ok(`repo ${k} → ${v}`) : bad(`repo ${k} → ${v} não é um clone git`);
+      {
+        const { rustdeskId } = await import("../src/remote.js");
+        const id = await rustdeskId(config);
+        id ? ok(`RustDesk ID ${id} (acesso remoto pelo app)`) : console.log("· RustDesk não encontrado (opcional: acesso remoto à máquina pelo app)");
+      }
       console.log(`· allowShell=${config.allowShell} · concorrência=${config.concurrency} · worktrees em ${config.worktreesDir} · host ${os.hostname()}`);
       break;
     }

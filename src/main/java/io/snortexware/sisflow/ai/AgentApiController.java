@@ -25,10 +25,12 @@ public class AgentApiController {
     private final RepositoryService repositories;
     private final RunnerCommandService commands;
     private final io.snortexware.sisflow.repositories.CustomerRepository customers;
+    private final RemoteWorkspaceService workspace;
 
     public AgentApiController(AgentRunService runs, AdoConnectionService adoConnections, AgentWorkflowService workflows,
                               RepositoryService repositories, RunnerCommandService commands,
-                              io.snortexware.sisflow.repositories.CustomerRepository customers) {
+                              io.snortexware.sisflow.repositories.CustomerRepository customers, RemoteWorkspaceService workspace) {
+        this.workspace = workspace;
         this.runs = runs;
         this.adoConnections = adoConnections;
         this.workflows = workflows;
@@ -131,16 +133,42 @@ public class AgentApiController {
     /** hosts = Git hosts this runner's gh is logged in to. 204 when there is nothing to do. */
     @PostMapping("/commands/claim")
     public ResponseEntity<Map<String, Object>> claimCommand(HttpServletRequest request, @Valid @RequestBody(required = false) AiDtos.CommandClaimRequest req) {
-        return commands.claim(token(request), req == null ? List.of() : req.hosts())
+        AgentToken t = token(request);
+        String runner = request.getHeader("X-Sisflow-Runner");
+        workspace.touch(t, runner);
+        return commands.claim(t, req == null ? List.of() : req.hosts(), runner)
                 .map(c -> {
                     Map<String, Object> body = new java.util.LinkedHashMap<>();
                     body.put("id", c.getId());
                     body.put("type", c.getType().name());
                     body.put("host", c.getHost());
                     body.put("payload", commands.payload(c));
+                    if (c.getType() == RunnerCommand.Type.WS_COMMIT && c.getRunId() != null) {
+                        // Push with the token saved in SisFlow (not persisted in the command).
+                        runs.gitCredential(runs.get(t.getTenantId(), c.getRunId()), t).ifPresent(cred -> body.put("gitCredential", cred));
+                    }
                     return ResponseEntity.ok(body);
                 })
                 .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /** The runner reports itself (name, OS, RustDesk ID, gh hosts) on start and every minute. */
+    @PostMapping("/runner/hello")
+    public Map<String, Object> hello(HttpServletRequest request, @Valid @RequestBody AiDtos.RunnerHelloRequest req) {
+        AgentRunner r = workspace.hello(token(request), req);
+        return Map.of("id", r.getId(), "remoteAccess", workspace.remoteAccess(r.getTenantId()));
+    }
+
+    /** Diff of the run's branch against its base (files + patch), shown in the app even after the worktree is gone. */
+    @PostMapping("/runs/{id}/diff")
+    public ResponseEntity<Void> diff(HttpServletRequest request, @PathVariable UUID id, @RequestBody com.fasterxml.jackson.databind.JsonNode body) {
+        workspace.saveDiff(token(request), id, body);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/remote-access")
+    public AiDtos.RemoteAccessView remoteAccess(HttpServletRequest request) {
+        return workspace.remoteAccess(token(request).getTenantId());
     }
 
     @PostMapping("/commands/{id}/result")

@@ -87,6 +87,28 @@ public final class AiDtos {
     public record ScanResult(String remoteUrl, String slug, String status, UUID repositoryId, UUID projectId, String projectName,
                              String projectKey, String message) {}
     public record CommandClaimRequest(@Size(max = 50) List<@Size(max = 255) String> hosts) {}
+
+    // Remote workspace / runners / RustDesk
+    public record RunnerHelloRequest(@NotBlank @Size(max = 255) String name, @Size(max = 255) String hostname, @Size(max = 100) String os,
+                                     @Size(max = 50) String version, @Size(max = 50) @Pattern(regexp = "^[0-9A-Za-z_-]*$") String rustdeskId,
+                                     @Size(max = 50) List<@Size(max = 255) String> ghHosts) {}
+    public record RunnerView(UUID id, String name, String hostname, String os, String version, String rustdeskId, boolean online,
+                             OffsetDateTime lastSeenAt, String tokenName, String customerName, String ownerName, boolean mine,
+                             UUID activeRunId, String activeRunKey, String activeRunTitle) {}
+    public record RemoteAccessView(String idServer, String relayServer, String apiServer, String publicKey, String webClientUrl,
+                                   String linkTemplate, String configString, boolean configured) {}
+    public record SaveRemoteAccessRequest(@Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9.:-]*$") String idServer,
+                                          @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9.:-]*$") String relayServer,
+                                          @Size(max = 255) @Pattern(regexp = "^(https?://[^\\s]+)?$") String apiServer,
+                                          @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9+/=_-]*$") String publicKey,
+                                          @Size(max = 500) @Pattern(regexp = "^(https://[^\\s]+)?$") String webClientUrl,
+                                          @Size(max = 500) @Pattern(regexp = "^((https://|rustdesk://|\\{webClient\\})[^\\s]*)?$") String linkTemplate,
+                                          @Size(max = 2000) @Pattern(regexp = "^[A-Za-z0-9+/=_.-]*$") String configString) {}
+    public record WorkspaceRequest(@Size(max = 1000) String path, @Size(max = 1_000_000) String content,
+                                   @Size(max = 2000) String message, Boolean push) {}
+    public record CommandView(UUID id, String type, String status, JsonNode result, String error) {}
+    public record ScreenRequest(@NotBlank @Size(max = 30_000) String sdp) {}
+    public record FollowUpRequest(@NotBlank @Size(max = 8000) String instruction, Boolean commitAndPush) {}
     public record CommandResultRequest(@NotNull Boolean ok, JsonNode result, @Size(max = 2000) String error) {}
 
     // Workflows

@@ -4,6 +4,7 @@ import { git } from "./proc.js";
 import { saveConfig, CONFIG_DIR } from "./config.js";
 import { findClones } from "./scan.js";
 import { parseRemote } from "./repo-ref.js";
+import { recordWorkspace } from "./remote.js";
 
 const isClone = (dir) => dir && fs.existsSync(path.join(dir, ".git"));
 
@@ -104,6 +105,7 @@ export async function prepareWorktree(config, run, log, { resume = false } = {})
     const branch = await git(dir, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "");
     if (branch === run.branchName) {
       log(`Reaproveitando o worktree da tentativa anterior: ${dir}`);
+      recordWorkspace(run.workspaceKey || run.id, { dir, repo, branch: run.branchName, baseBranch, remote, itemKey: run.itemKey, runId: run.id });
       return { repo, dir, baseBranch, remote, source: "worktree" };
     }
   }
@@ -128,6 +130,7 @@ export async function prepareWorktree(config, run, log, { resume = false } = {})
   }
   log(`git worktree add ${dir} -B ${run.branchName} ${from}`);
   await git(repo, ["worktree", "add", "-B", run.branchName, dir, from]);
+  recordWorkspace(run.workspaceKey || run.id, { dir, repo, branch: run.branchName, baseBranch, remote, itemKey: run.itemKey, runId: run.id });
   return { repo, dir, baseBranch, remote, source };
 }
 

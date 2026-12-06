@@ -1,0 +1,14 @@
+{$RUSTDESK_DOMAIN} {
+	# WebSocket endpoints used by browser clients (the desktop app uses the TCP/UDP ports directly).
+	handle /ws/id* {
+		reverse_proxy hbbs:21118
+	}
+	handle /ws/relay* {
+		reverse_proxy hbbr:21119
+	}
+	handle {
+		reverse_proxy {$WEBCLIENT_UPSTREAM}
+	}
+	# Allow the SisFlow app to embed the web client ("Abrir aqui no navegador").
+	header -X-Frame-Options
+}

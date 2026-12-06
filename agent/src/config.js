@@ -24,6 +24,8 @@ const DEFAULTS = {
   concurrency: 1,
   claudePath: "",       // override the Claude Code executable
   runnerName: os.hostname(),
+  screenSharing: true,  // the runner's owner (or an admin) can view and control this screen from the app (WebRTC)
+  browserPath: "",      // Edge/Chrome used to capture the screen (auto-detected)
 };
 
 export function loadConfig() {

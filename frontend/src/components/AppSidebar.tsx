@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BarChart3, BookOpen, Bot, SlidersHorizontal, Boxes, ChevronDown, CircleDot, Clock3, Columns3,
+  BarChart3, BookOpen, Bot, MonitorSmartphone, SlidersHorizontal, Boxes, ChevronDown, CircleDot, Clock3, Columns3,
   FolderGit2, GitBranch, Headphones, LayoutDashboard, ListTodo, ListTree,
   Rocket, Settings2, Shield, Tags, Timer, Users, UsersRound, Workflow,
 } from "lucide-react";
@@ -49,6 +49,7 @@ const navigationGroups: Array<{ label: string; items: NavigationItem[] }> = [
     label: "Esteira de IA",
     items: [
       { title: "Runs de IA", url: "/app/ai", icon: Bot, end: true },
+      { title: "Máquinas", url: "/app/ai/machines", icon: MonitorSmartphone },
       { title: "Configurar IA", url: "/app/ai/settings", icon: SlidersHorizontal },
     ],
   },

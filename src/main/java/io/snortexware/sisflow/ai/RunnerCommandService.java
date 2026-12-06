@@ -38,7 +38,11 @@ public class RunnerCommandService {
         OffsetDateTime now = OffsetDateTime.now();
         if (c.getStatus() == RunnerCommand.Status.PENDING && c.getCreatedAt().isBefore(now.minusSeconds(PENDING_SECONDS))) {
             c.setStatus(RunnerCommand.Status.EXPIRED);
-            c.setError("Nenhum runner online com acesso a " + c.getHost() + ". Rode 'sisflow-agent monitor' numa máquina com 'gh auth login --hostname "
+            if (c.getType() == RunnerCommand.Type.SCREEN) c.setError("A máquina " + (c.getTargetRunner() == null ? "" : c.getTargetRunner() + " ")
+                    + "não respondeu: o 'sisflow-agent monitor' precisa estar rodando nela (versão 0.3.0 ou mais nova).");
+            else if (c.getType().workspace()) c.setError("A máquina que executou este run (" + (c.getTargetRunner() == null ? "runner" : c.getTargetRunner())
+                    + ") está offline. Inicie 'sisflow-agent monitor' nela, ou veja o último diff salvo em Alterações.");
+            else c.setError("Nenhum runner online com acesso a " + c.getHost() + ". Rode 'sisflow-agent monitor' numa máquina com 'gh auth login --hostname "
                     + c.getHost() + "' (e VPN, se for o caso).");
             c.setFinishedAt(now);
             commands.save(c);
@@ -51,12 +55,35 @@ public class RunnerCommandService {
         return c;
     }
 
+    /** A command for the runner that holds a run's worktree (the token and machine that executed the run). */
     @Transactional
-    public Optional<RunnerCommand> claim(AgentToken token, Collection<String> hosts) {
-        if (hosts == null || hosts.isEmpty()) return Optional.empty();
-        List<String> normalized = hosts.stream().filter(Objects::nonNull).map(h -> h.trim().toLowerCase(Locale.ROOT)).filter(h -> !h.isEmpty()).toList();
-        if (normalized.isEmpty()) return Optional.empty();
-        List<RunnerCommand> next = commands.findClaimable(token.getTenantId(), token.getUserId(), token.isTenantWide(), normalized,
+    public RunnerCommand enqueueForRun(AgentRun run, UUID userId, RunnerCommand.Type type, Map<String, Object> payload) {
+        if (run.getClaimedByTokenId() == null) throw AiException.conflict("RUN_NOT_ON_A_RUNNER");
+        return commands.save(RunnerCommand.builder().tenantId(run.getTenantId()).userId(userId).customerId(run.getCustomerId()).type(type)
+                .host("workspace").targetTokenId(run.getClaimedByTokenId()).targetRunner(runnerName(run.getRunnerHost()))
+                .runId(run.getId()).payload(write(payload)).status(RunnerCommand.Status.PENDING).build());
+    }
+
+    /** A command for one machine (not tied to a run), e.g. a screen session. */
+    public RunnerCommand enqueueForRunner(AgentRunner runner, UUID userId, RunnerCommand.Type type, Map<String, Object> payload) {
+        return commands.save(RunnerCommand.builder().tenantId(runner.getTenantId()).userId(userId).type(type)
+                .host("runner").targetTokenId(runner.getTokenId()).targetRunner(runner.getName().trim().toLowerCase(Locale.ROOT))
+                .payload(write(payload)).status(RunnerCommand.Status.PENDING).build());
+    }
+
+    /** runner_host is "name" (or "name (extra)" in old runners): the part the runner sends back when claiming. */
+    static String runnerName(String runnerHost) {
+        if (runnerHost == null || runnerHost.isBlank()) return null;
+        return runnerHost.trim().toLowerCase(Locale.ROOT);
+    }
+
+    @Transactional
+    public Optional<RunnerCommand> claim(AgentToken token, Collection<String> hosts, String runner) {
+        List<String> normalized = hosts == null ? List.of() : hosts.stream().filter(Objects::nonNull)
+                .map(h -> h.trim().toLowerCase(Locale.ROOT)).filter(h -> !h.isEmpty()).toList();
+        if (normalized.isEmpty()) normalized = List.of("-"); // "in ()" is not valid SQL; "-" matches no host
+        String runnerName = runner == null || runner.isBlank() ? "" : runner.trim().toLowerCase(Locale.ROOT);
+        List<RunnerCommand> next = commands.findClaimable(token.getTenantId(), token.getId(), runnerName, token.getUserId(), token.isTenantWide(), normalized,
                 token.getCustomerId() == null ? AgentRunService.NO_CUSTOMER : token.getCustomerId(), token.getCustomerId() == null,
                 OffsetDateTime.now().minusSeconds(PENDING_SECONDS), PageRequest.of(0, 1));
         if (next.isEmpty()) return Optional.empty();

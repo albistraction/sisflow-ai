@@ -22,9 +22,10 @@ sisflow-agent monitor                          # Ctrl+C termina após os runs em
 | `install-mcp` | `claude mcp add --scope user sisflow …` |
 | `repos scan [pasta ...] [--depth N]` | encontra clones (remote GitHub, GitHub Enterprise ou Azure Repos), envia ao SisFlow e mapeia `slug → pasta`. Repositório sem projeto vira projeto do cliente do token |
 | `repos add <slug\|url\|nome> <pasta>` · `repos list` | mapeamento manual |
-| `config set <chave> <valor>` | `reposDir`, `clonesDir`, `autoClone`, `defaultRepo`, `allowShell`, `pollSeconds`, `concurrency`, `keepWorktrees`, `claudePath`, `worktreesDir` |
+| `rustdesk [id\|setup]` | mostra o ID do RustDesk desta máquina / aplica o servidor RustDesk privado do SisFlow |
+| `config set <chave> <valor>` | `screenSharing` (tela pelo app, padrão true), `browserPath`, `reposDir`, `clonesDir`, `autoClone`, `rustdeskId`, `rustdeskPath`, `defaultRepo`, `allowShell`, `pollSeconds`, `concurrency`, `keepWorktrees`, `claudePath`, `worktreesDir` |
 
-Enquanto o `monitor` roda ele também atende **pedidos do app** para os hosts em que o `gh` está logado: listar e criar repositórios de um GitHub Enterprise que só a sua máquina (na VPN) alcança.
+Enquanto o `monitor` roda ele se anuncia ao app (**Máquinas**: online, RustDesk ID) e atende pedidos sobre os workspaces dos runs que executou: árvore de pastas, arquivo, diff, salvar e commit + push (detalhes em `docs/REMOTE_ACCESS.md`). Os worktrees ficam registrados em `~/.sisflow/workspaces.json`; a cada passo que mexe no código o diff é enviado ao app. Ele também atende **pedidos do app** para os hosts em que o `gh` está logado: listar e criar repositórios de um GitHub Enterprise que só a sua máquina (na VPN) alcança.
 
 Config em `~/.sisflow/agent.json` (`SISFLOW_URL`, `SISFLOW_TOKEN` e `SISFLOW_HOME` sobrescrevem).
 
