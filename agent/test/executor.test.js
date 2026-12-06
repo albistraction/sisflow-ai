@@ -1,0 +1,211 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+// Never let a test persist into the real ~/.sisflow/agent.json.
+process.env.SISFLOW_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "sf-home-"));
+const { createClient } = await import("../src/api.js");
+const { executeRun } = await import("../src/executor.js");
+const { render } = await import("../src/template.js");
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const g = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+
+test("render keeps unknown placeholders", () => {
+  assert.equal(render("{key}: {title} {nope}", { key: "AB#1", title: "X" }), "AB#1: X {nope}");
+});
+
+test("executes a full workflow against a fake SisFlow API", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sisflow-agent-"));
+  const origin = path.join(tmp, "origin.git");
+  const clone = path.join(tmp, "app");
+  execFileSync("git", ["init", "--bare", "-b", "main", origin]);
+  execFileSync("git", ["clone", origin, clone], { stdio: "ignore" });
+  g(clone, "config", "user.email", "t@t"); g(clone, "config", "user.name", "t");
+  fs.writeFileSync(path.join(clone, "README.md"), "x\n");
+  g(clone, "add", "."); g(clone, "commit", "-m", "init"); g(clone, "push", "origin", "main");
+
+  const calls = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      const json = body ? JSON.parse(body) : null;
+      calls.push({ method: req.method, url: req.url, json, auth: req.headers.authorization });
+      res.setHeader("Content-Type", "application/json");
+      if (req.url.endsWith("/heartbeat")) return res.end(JSON.stringify({ status: "RUNNING", approved: true }));
+      if (req.url.endsWith("/pull-request")) return res.end(JSON.stringify({ url: "https://dev.azure.com/acme/p/_git/app/pullrequest/7" }));
+      if (req.url.endsWith("/state")) return res.end(JSON.stringify({ applied: true, state: json.state }));
+      if (req.url.endsWith("/events") || req.url.endsWith("/comment")) { res.statusCode = 204; return res.end(); }
+      res.end(JSON.stringify({ status: "RUNNING" }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const config = {
+    url: `http://127.0.0.1:${server.address().port}`, token: "sfa_test", runnerName: "test",
+    repos: { app: clone }, worktreesDir: path.join(tmp, "wt"), keepWorktrees: false, allowShell: true,
+    claudePath: process.execPath, claudeArgs: [path.join(here, "fake-claude.js")],
+  };
+  const run = {
+    id: "11111111-2222-3333-4444-555555555555", itemKey: "AB#42", title: "Nova feature", source: "ADO", adoWorkItemId: 42,
+    repository: "app", baseBranch: "main", branchName: "ai/ab42-nova-feature", taskContext: "# AB#42", runUrl: "http://x/run",
+    ado: { canOpenPullRequest: true },
+    workflow: { permissionMode: "acceptEdits", steps: [
+      { type: "SET_STATE", name: "Ativar", state: "{active}" },
+      { type: "AGENT", name: "Implementar", prompt: "faça {title}" },
+      { type: "AGENT", name: "Revisar", prompt: "revise" },
+      { type: "SHELL", name: "Teste", command: "git status --short" },
+      { type: "GIT_COMMIT", name: "Commit", message: "{key}: {title}" },
+      { type: "GIT_PUSH", name: "Push" },
+      { type: "OPEN_PR", name: "PR", message: "{summary}" },
+      { type: "COMMENT", name: "Comentar", message: "PR {prUrl}" },
+      { type: "APPROVAL", name: "Aprovar" },
+    ] },
+  };
+  const quiet = { log() {}, warn() {}, error: console.error };
+  try {
+    await executeRun(createClient(config), config, run, quiet);
+  } finally {
+    server.close();
+  }
+
+  const complete = calls.find((c) => c.url.endsWith("/complete"));
+  assert.equal(complete.json.status, "SUCCEEDED", JSON.stringify(calls.filter((c) => c.json?.status === "FAILED"), null, 2));
+  assert.equal(complete.json.pullRequestUrl, "https://dev.azure.com/acme/p/_git/app/pullrequest/7");
+  assert.ok(calls.every((c) => c.auth === "Bearer sfa_test"));
+  const stepStatuses = calls.filter((c) => /\/steps\/\d+$/.test(c.url) && c.json.status !== "STARTED").map((c) => c.json.status);
+  assert.deepEqual(stepStatuses, Array(9).fill("SUCCEEDED"));
+  const pr = calls.find((c) => c.url.endsWith("/pull-request")).json;
+  assert.equal(pr.sourceBranch, "ai/ab42-nova-feature");
+  assert.match(pr.description, /Resumo: feito \(resume\)/);
+  assert.match(calls.find((c) => c.url.endsWith("/comment")).json.markdown, /pullrequest\/7/);
+  // Branch pushed with the agent's change and the ADO link in the commit message.
+  const log = g(origin, "log", "-1", "--format=%B", "ai/ab42-nova-feature");
+  assert.match(log, /AB#42: Nova feature/);
+  assert.equal(g(origin, "show", "ai/ab42-nova-feature:feature.txt"), "implemented");
+  assert.equal(fs.readdirSync(path.join(tmp, "wt", "app")).length, 0, "worktree removed after success");
+});
+
+test("a retry continues from the failed step, reusing the previous worktree", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sisflow-resume-"));
+  const origin = path.join(tmp, "origin.git");
+  const clone = path.join(tmp, "app");
+  execFileSync("git", ["init", "--bare", "-b", "main", origin]);
+  execFileSync("git", ["clone", origin, clone], { stdio: "ignore" });
+  g(clone, "config", "user.email", "t@t"); g(clone, "config", "user.name", "t");
+  fs.writeFileSync(path.join(clone, "README.md"), "x\n");
+  g(clone, "add", "."); g(clone, "commit", "-m", "init"); g(clone, "push", "origin", "main");
+
+  let prFails = true;
+  const calls = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      const json = body ? JSON.parse(body) : null;
+      calls.push({ url: req.url, json });
+      res.setHeader("Content-Type", "application/json");
+      if (req.url.endsWith("/pull-request")) {
+        if (prFails) { res.statusCode = 502; return res.end(JSON.stringify({ code: "ADO_ERROR", message: "sem permissão" })); }
+        return res.end(JSON.stringify({ url: "https://dev.azure.com/acme/p/_git/app/pullrequest/9" }));
+      }
+      if (req.url.endsWith("/events")) { res.statusCode = 204; return res.end(); }
+      res.end(JSON.stringify({ status: "RUNNING" }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const config = {
+    url: `http://127.0.0.1:${server.address().port}`, token: "sfa_test", runnerName: "test",
+    repos: { app: clone }, worktreesDir: path.join(tmp, "wt"), keepWorktrees: false,
+    claudePath: process.execPath, claudeArgs: [path.join(here, "fake-claude.js")],
+  };
+  const steps = [
+    { type: "AGENT", name: "Implementar", prompt: "faça" },
+    { type: "GIT_COMMIT", name: "Commit" },
+    { type: "GIT_PUSH", name: "Push" },
+    { type: "OPEN_PR", name: "PR" },
+  ];
+  const first = { id: "aaaaaaaa-0000-0000-0000-000000000001", itemKey: "AB#7", title: "T", source: "ADO", repository: "app",
+    baseBranch: "main", branchName: "ai/ab7-t", taskContext: "#", runUrl: "http://x", ado: { canOpenPullRequest: true }, workflow: { steps } };
+  const quiet = { log() {}, warn() {}, error() {} };
+  try {
+    await executeRun(createClient(config), config, first, quiet);
+    assert.equal(calls.find((c) => c.url.endsWith("/complete")).json.status, "FAILED");
+    const session = calls.find((c) => c.url.endsWith("/result") && c.json.agentSessionId)?.json.agentSessionId;
+    assert.ok(session, "runner reports the Claude session id");
+
+    calls.length = 0;
+    prFails = false;
+    await executeRun(createClient(config), config, { ...first, id: "bbbbbbbb-0000-0000-0000-000000000002",
+      workspaceKey: first.id, resumeFromStep: 3, agentSessionId: session, resultSummary: "feito antes" }, quiet);
+  } finally {
+    server.close();
+  }
+  const complete = calls.find((c) => c.url.endsWith("/complete"));
+  assert.equal(complete.json.status, "SUCCEEDED", JSON.stringify(complete.json));
+  assert.equal(complete.json.pullRequestUrl, "https://dev.azure.com/acme/p/_git/app/pullrequest/9");
+  const touched = calls.filter((c) => /\/steps\/\d+$/.test(c.url)).map((c) => Number(c.url.split("/").pop()));
+  assert.deepEqual([...new Set(touched)], [3], "only the failed step runs again");
+  assert.equal(calls.find((c) => c.url.endsWith("/pull-request")).json.description, "feito antes");
+});
+
+test("PR on the runner: GitHub MCP first, and a clear failure when there is no MCP nor gh", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sisflow-mcp-pr-"));
+  const origin = path.join(tmp, "origin.git");
+  const clone = path.join(tmp, "app");
+  execFileSync("git", ["init", "--bare", "-b", "main", origin]);
+  execFileSync("git", ["clone", origin, clone], { stdio: "ignore" });
+  g(clone, "config", "user.email", "t@t"); g(clone, "config", "user.name", "t");
+  fs.writeFileSync(path.join(clone, "README.md"), "x\n");
+  g(clone, "add", "."); g(clone, "commit", "-m", "init"); g(clone, "push", "origin", "main");
+  g(clone, "push", "origin", "main:refs/heads/ai/x"); // branch already on origin (resume straight into the PR step)
+
+  const calls = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      calls.push({ url: req.url, json: body ? JSON.parse(body) : null });
+      res.setHeader("Content-Type", "application/json");
+      if (req.url.endsWith("/events")) { res.statusCode = 204; return res.end(); }
+      res.end(JSON.stringify({ status: "RUNNING" }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const config = {
+    url: `http://127.0.0.1:${server.address().port}`, token: "sfa_test", runnerName: "test",
+    repos: { app: clone }, worktreesDir: path.join(tmp, "wt"), keepWorktrees: false,
+    claudePath: process.execPath, claudeArgs: [path.join(here, "fake-claude.js")],
+  };
+  const repositoryInfo = { provider: "GITHUB_ENTERPRISE", host: "ghe.example.com", owner: "acme", name: "app", pullRequestVia: "RUNNER" };
+  const base = { itemKey: "SF-1", title: "T", source: "SISFLOW", repository: "app", baseBranch: "main", branchName: "ai/x",
+    taskContext: "#", runUrl: "http://x", repositoryInfo, resumeFromStep: 0 };
+  const steps = [{ type: "OPEN_PR", name: "PR" }];
+  const quiet = { log() {}, warn() {}, error() {} };
+  const savedPath = process.env.PATH;
+  try {
+    // Hide gh: drop every PATH entry that contains it.
+    process.env.PATH = savedPath.split(path.delimiter)
+      .filter((d) => !["gh", "gh.exe"].some((f) => fs.existsSync(path.join(d, f)))).join(path.delimiter);
+    // With a GitHub MCP declared in the workflow → the agent opens it through the MCP.
+    await executeRun(createClient(config), config, { ...base, id: "cccccccc-0000-0000-0000-000000000003",
+      workflow: { steps, mcpServers: { github: { type: "stdio", command: "none" } } } }, quiet);
+    let done = calls.find((c) => c.url.endsWith("/complete"));
+    assert.equal(done.json.status, "SUCCEEDED", JSON.stringify(done.json));
+    assert.equal(calls.find((c) => c.url.endsWith("/result") && c.json.pullRequestUrl)?.json.pullRequestUrl, "https://github.com/acme/app/pull/42");
+
+    // No MCP and no gh on PATH → fails saying what to configure.
+    calls.length = 0;
+    await executeRun(createClient(config), config, { ...base, id: "dddddddd-0000-0000-0000-000000000004", workflow: { steps } }, quiet);
+    done = calls.find((c) => c.url.endsWith("/complete"));
+    assert.equal(done.json.status, "FAILED");
+    assert.match(done.json.error, /Contas Git.*MCP do GitHub.*gh auth login/s);
+  } finally {
+    process.env.PATH = savedPath;
+    server.close();
+  }
+});

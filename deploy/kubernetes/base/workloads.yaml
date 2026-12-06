@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ticket-service }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: ticket-service } }
+  template:
+    metadata: { labels: { app: ticket-service, app.kubernetes.io/part-of: sisflow } }
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: app
+          image: sisflow/ticket-service:latest
+          ports: [{ name: http, containerPort: 9090 }]
+          envFrom: [{ configMapRef: { name: sisflow-config } }, { secretRef: { name: sisflow-core-secrets } }]
+          resources: { requests: { cpu: 200m, memory: 384Mi }, limits: { cpu: "2", memory: 1Gi } }
+          startupProbe: { httpGet: { path: /health, port: http }, failureThreshold: 30, periodSeconds: 5 }
+          readinessProbe: { httpGet: { path: /health, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: http }, periodSeconds: 20, failureThreshold: 3 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: uploads, mountPath: /app/uploads }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: uploads, persistentVolumeClaim: { claimName: uploads } }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: auth-service }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: auth-service } }
+  template:
+    metadata: { labels: { app: auth-service, app.kubernetes.io/part-of: sisflow } }
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: app
+          image: sisflow/auth-service:latest
+          ports: [{ name: http, containerPort: 9091 }]
+          envFrom: [{ configMapRef: { name: sisflow-config } }, { secretRef: { name: sisflow-core-secrets } }]
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { cpu: "1", memory: 768Mi } }
+          startupProbe: { httpGet: { path: /health, port: http }, failureThreshold: 24, periodSeconds: 5 }
+          readinessProbe: { httpGet: { path: /health, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: http }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: notification-service }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: notification-service } }
+  template:
+    metadata: { labels: { app: notification-service, app.kubernetes.io/part-of: sisflow } }
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: app
+          image: sisflow/notification-service:latest
+          ports: [{ name: http, containerPort: 9092 }]
+          envFrom: [{ configMapRef: { name: sisflow-config } }, { secretRef: { name: sisflow-notification-secrets } }]
+          resources: { requests: { cpu: 75m, memory: 192Mi }, limits: { cpu: "1", memory: 512Mi } }
+          startupProbe: { httpGet: { path: /health, port: http }, failureThreshold: 24, periodSeconds: 5 }
+          readinessProbe: { httpGet: { path: /health, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: http }, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web, app.kubernetes.io/part-of: sisflow } }
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: web
+          image: sisflow/web:latest
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            # nginx resolves upstreams at request time: use FQDNs (search domains do not apply) and the cluster DNS.
+            - { name: NGINX_RESOLVER, value: kube-dns.kube-system.svc.cluster.local }
+            - { name: TICKET_SERVICE_URL, value: "http://ticket-service.sisflow.svc.cluster.local:9090" }
+            - { name: AUTH_SERVICE_URL, value: "http://auth-service.sisflow.svc.cluster.local:9091" }
+          resources: { requests: { cpu: 25m, memory: 32Mi }, limits: { cpu: 300m, memory: 128Mi } }
+          readinessProbe: { httpGet: { path: /, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /, port: http }, periodSeconds: 30 }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts: [{ name: cache, mountPath: /var/cache/nginx }, { name: run, mountPath: /var/run }, { name: tmp, mountPath: /tmp }, { name: confd, mountPath: /etc/nginx/conf.d }]
+      volumes: [{ name: cache, emptyDir: {} }, { name: run, emptyDir: {} }, { name: tmp, emptyDir: {} }, { name: confd, emptyDir: {} }]

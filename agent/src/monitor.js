@@ -1,0 +1,51 @@
+import { createClient, sleep } from "./api.js";
+import { executeRun } from "./executor.js";
+import { commandLoop } from "./commands.js";
+
+/** Polls the pipeline for queued runs and executes them (up to config.concurrency at a time). */
+export async function monitor(config, { once = false } = {}) {
+  const api = createClient(config);
+  const me = await api.me();
+  console.log(`SisFlow runner "${config.runnerName}" conectado a ${config.url} (token "${me.tokenName}"${me.tenantWide ? ", tenant inteiro" : ""}${me.customerName ? `, cliente ${me.customerName}` : ""}).`);
+  console.log(`Buscando tarefas a cada ${config.pollSeconds}s · concorrência ${config.concurrency} · Ctrl+C para sair.`);
+
+  const active = new Set();
+  let stopping = false;
+  process.on("SIGINT", () => {
+    if (stopping || !active.size) process.exit(0);
+    stopping = true;
+    console.log(`\nAguardando ${active.size} run(s) em andamento terminar… (Ctrl+C de novo para forçar)`);
+  });
+
+  // Requests from the app that only this machine can serve (GitHub Enterprise behind a VPN), in parallel with runs.
+  const commands = once ? null : commandLoop(api, { isStopping: () => stopping }).catch((e) => console.error(`Pedidos do app: ${e.message}`));
+
+  let idleLogged = false;
+  while (!stopping) {
+    if (active.size < config.concurrency) {
+      let run = null;
+      try {
+        run = await api.claim(config.runnerName);
+      } catch (e) {
+        console.error(`Falha ao buscar tarefas: ${e.message}`);
+        if (e.status === 401) throw new Error("Token inválido ou revogado. Gere outro e rode sisflow-agent login.");
+      }
+      if (run && typeof run.id !== "string") {
+        // A malformed payload (e.g. server/runner version mismatch) must not be executed with undefined fields.
+        throw new Error(`O servidor devolveu um run sem id (formato inesperado): ${JSON.stringify(run).slice(0, 200)}`);
+      }
+      if (run) {
+        idleLogged = false;
+        console.log(`\n▶ ${run.itemKey} · ${run.title} · workflow "${run.workflowName}"`);
+        const p = executeRun(api, config, run).finally(() => active.delete(p));
+        active.add(p);
+        if (once) { await p; return; }
+        continue; // try to fill remaining slots immediately
+      }
+      if (!idleLogged && !active.size) { console.log("Fila vazia. Aguardando você dar play em um card…"); idleLogged = true; }
+      if (once && !active.size) return;
+    }
+    await sleep(config.pollSeconds * 1000);
+  }
+  await Promise.allSettled([...active, commands].filter(Boolean));
+}

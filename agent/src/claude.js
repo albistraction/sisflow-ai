@@ -1,0 +1,96 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { run, resolveClaude } from "./proc.js";
+
+const BIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../bin/sisflow-agent.js");
+
+/** Writes the MCP config for one run: the built-in sisflow server (run-scoped) + servers configured in the workflow. */
+export function writeMcpConfig(runId, workflow, githubMcp) {
+  const servers = { ...(workflow?.mcpServers || {}) };
+  if (githubMcp?.token && !servers.github) {
+    // GitHub MCP with the user's stored token (workflow option "MCP do GitHub"). The file is 0600 and deleted after the run.
+    const env = { GITHUB_PERSONAL_ACCESS_TOKEN: githubMcp.token };
+    if (githubMcp.host && githubMcp.host !== "github.com") env.GITHUB_HOST = `https://${githubMcp.host}`;
+    servers.github = process.platform === "win32"
+      ? { type: "stdio", command: "cmd", args: ["/c", "npx", "-y", "@modelcontextprotocol/server-github"], env }
+      : { type: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env };
+  }
+  servers.sisflow = {
+    type: "stdio",
+    command: process.execPath,
+    args: [BIN, "mcp"],
+    env: { SISFLOW_RUN_ID: runId, ...(process.env.SISFLOW_HOME ? { SISFLOW_HOME: process.env.SISFLOW_HOME } : {}) },
+  };
+  const file = path.join(os.tmpdir(), `sisflow-mcp-${runId}.json`);
+  fs.writeFileSync(file, JSON.stringify({ mcpServers: servers }, null, 2), { mode: 0o600 });
+  return file;
+}
+
+function sanitizeTools(value) {
+  return (value || "").split(/[,\s]+/).map((t) => t.trim()).filter((t) => /^[A-Za-z0-9_*:().\-/ ]+$/.test(t)).join(",");
+}
+
+/**
+ * Runs Claude Code headless. Streams progress through onEvent(level, kind, message).
+ * Returns { result, sessionId, isError, cost, turns }.
+ */
+export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, model, permissionMode, allowedTools, maxTurns, timeoutMinutes, signal, onEvent }) {
+  const { cmd, pre, shell } = resolveClaude(config);
+  const q = (s) => (shell ? `"${String(s).replace(/"/g, '\\"')}"` : String(s));
+  const args = [...pre, "-p", "--output-format", "stream-json", "--verbose"];
+  if (sessionId) args.push("--resume", q(sessionId));
+  if (mcpConfig) args.push("--mcp-config", q(mcpConfig));
+  if (permissionMode) args.push("--permission-mode", q(permissionMode));
+  if (model) args.push("--model", q(model));
+  if (maxTurns) args.push("--max-turns", String(maxTurns));
+  const tools = sanitizeTools(allowedTools);
+  // The sisflow MCP tools are always allowed so the agent can log progress without prompting.
+  args.push("--allowedTools", q(["mcp__sisflow", tools].filter(Boolean).join(",")));
+
+  let result = "";
+  let newSession = sessionId;
+  let isError = false;
+  let cost = null;
+  let turns = null;
+
+  const res = await run(cmd, args, {
+    cwd,
+    shell,
+    input: prompt,
+    signal,
+    timeoutMs: (timeoutMinutes || 60) * 60_000,
+    env: { CLAUDE_CODE_ENTRYPOINT: "sisflow-agent" },
+    onStdoutLine: (line) => {
+      if (!line.trim().startsWith("{")) return;
+      let msg;
+      try { msg = JSON.parse(line); } catch { return; }
+      if (msg.type === "system" && msg.subtype === "init") {
+        newSession = msg.session_id || newSession;
+        onEvent("DEBUG", "AGENT", `Sessão Claude ${newSession} · modelo ${msg.model || "padrão"} · MCP: ${(msg.mcp_servers || []).map((s) => `${s.name}(${s.status})`).join(", ") || "nenhum"}`);
+      } else if (msg.type === "assistant") {
+        for (const block of msg.message?.content || []) {
+          if (block.type === "text" && block.text?.trim()) onEvent("INFO", "AGENT_TEXT", block.text.trim());
+          if (block.type === "tool_use") onEvent("DEBUG", "TOOL", describeTool(block));
+        }
+      } else if (msg.type === "result") {
+        result = msg.result || "";
+        isError = Boolean(msg.is_error) || msg.subtype !== "success";
+        cost = msg.total_cost_usd ?? null;
+        turns = msg.num_turns ?? null;
+        newSession = msg.session_id || newSession;
+      }
+    },
+  });
+  if (res.code !== 0 && !result) {
+    throw new Error(`Claude Code saiu com código ${res.code}: ${(res.stderr || "").trim().slice(-1500)}`);
+  }
+  return { result, sessionId: newSession, isError, cost, turns };
+}
+
+function describeTool(block) {
+  const input = block.input || {};
+  const detail = input.command || input.file_path || input.path || input.pattern || input.url || input.description || "";
+  return `🔧 ${block.name}${detail ? `: ${String(detail).slice(0, 300)}` : ""}`;
+}

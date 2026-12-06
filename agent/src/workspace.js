@@ -1,0 +1,137 @@
+import fs from "node:fs";
+import path from "node:path";
+import { git } from "./proc.js";
+import { saveConfig, CONFIG_DIR } from "./config.js";
+import { findClones } from "./scan.js";
+import { parseRemote } from "./repo-ref.js";
+
+const isClone = (dir) => dir && fs.existsSync(path.join(dir, ".git"));
+
+/** Remembers slug → local folder in ~/.sisflow/agent.json. */
+export function rememberClone(config, slug, dir) {
+  if (!slug || config.repos[slug] === dir) return;
+  config.repos[slug] = dir;
+  try { saveConfig(config); } catch { /* read-only config: keep in memory */ }
+}
+
+/**
+ * Finds (or clones) the local repository for a run, in this order:
+ *  1. repos[slug] (mapped by `repos scan`/`repos add` or remembered from an earlier run)
+ *  2. repos[<legacy name>] / reposDir/<name> (runs without a linked repository)
+ *  3. a clone under scanRoots/reposDir whose origin matches the slug
+ *  4. git clone into clonesDir/<host>/<owner>/<repo> (local git credentials)
+ */
+export async function resolveRepoPath(config, run, log = () => {}) {
+  const info = run.repositoryInfo;
+  const slug = info?.slug || parseRemote(run.repository || "")?.slug || null;
+  const name = run.repository;
+  const candidates = [];
+  if (slug && config.repos[slug]) candidates.push(config.repos[slug]);
+  if (name && config.repos[name]) candidates.push(config.repos[name]);
+  if (info?.name && config.repos[info.name]) candidates.push(config.repos[info.name]);
+  if (name && config.reposDir && !name.includes("/")) candidates.push(path.join(config.reposDir, name));
+  if (!slug && !name && config.defaultRepo) candidates.push(config.repos[config.defaultRepo] || config.defaultRepo);
+  for (const c of candidates) {
+    if (!isClone(c)) continue;
+    if (slug) {
+      const origin = await git(c, ["remote", "get-url", "origin"]).catch(() => "");
+      const s = parseRemote(origin)?.slug;
+      if (s && s !== slug) continue; // mapped folder points elsewhere
+      rememberClone(config, slug, path.resolve(c));
+    }
+    return path.resolve(c);
+  }
+
+  if (slug) {
+    const roots = [...new Set([...(config.scanRoots || []), config.reposDir, config.clonesDir].filter(Boolean))].filter((d) => fs.existsSync(d));
+    if (roots.length) {
+      log(`Procurando o clone de ${slug} em ${roots.join(", ")}…`);
+      const match = (await findClones(roots, { depth: 4 })).find((c) => c.ref.slug === slug);
+      if (match) { rememberClone(config, slug, match.path); return match.path; }
+    }
+    const cloneUrl = info?.cloneUrl || (/^(https?|ssh|git):\/\/|@/.test(name || "") ? name : null);
+    if (cloneUrl && config.autoClone !== false) {
+      const ref = parseRemote(cloneUrl) || info;
+      const dir = path.join(config.clonesDir || path.join(CONFIG_DIR, "repos"), ref.host, ...ref.owner.split("/"), ref.name);
+      if (isClone(dir)) { rememberClone(config, slug, dir); return dir; }
+      fs.mkdirSync(path.dirname(dir), { recursive: true });
+      log(`Clone local não encontrado. git clone ${cloneUrl} ${dir}`);
+      await git(path.dirname(dir), ["clone", cloneUrl, dir], { timeoutMs: 30 * 60_000 });
+      rememberClone(config, slug, dir);
+      return dir;
+    }
+  }
+  const hint = slug || name || "<repositorio>";
+  throw new Error(
+    `Clone local do repositório "${hint === "<repositorio>" ? "(não informado)" : hint}" não encontrado. ` +
+      `Rode 'sisflow-agent repos scan <pasta-dos-projetos>' ou 'sisflow-agent repos add ${hint} <caminho-do-clone>'.`,
+  );
+}
+
+async function hasRemote(repo) {
+  return (await git(repo, ["remote"])).split(/\s+/).includes("origin");
+}
+
+async function defaultBranch(repo) {
+  try {
+    return (await git(repo, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"])).replace(/^origin\//, "");
+  } catch {
+    return git(repo, ["rev-parse", "--abbrev-ref", "HEAD"]);
+  }
+}
+
+/**
+ * Creates (or recreates) an isolated worktree for the run's branch, starting from the up-to-date base branch.
+ * With resume=true (retry continuing from a step) it keeps the previous attempt's worktree, or rebuilds it from the
+ * pushed branch. Returns { repo, dir, baseBranch, remote, source } where source is "worktree", "remote" or "base".
+ */
+export async function prepareWorktree(config, run, log, { resume = false } = {}) {
+  const repo = await resolveRepoPath(config, run, log);
+  const remote = await hasRemote(repo);
+  if (remote) {
+    log(`git fetch origin (${repo})`);
+    await git(repo, ["fetch", "origin", "--prune"], { timeoutMs: 5 * 60_000 });
+  }
+  const baseBranch = run.baseBranch || (await defaultBranch(repo));
+  const startPoint = remote ? `origin/${baseBranch}` : baseBranch;
+  const repoName = path.basename(repo);
+  // Retries share the first attempt's workspace key, so they find the worktree it left behind.
+  const key = String(run.workspaceKey || run.id).slice(0, 8);
+  const dir = path.join(config.worktreesDir, repoName, `${run.itemKey.replace(/[^A-Za-z0-9]+/g, "-")}-${key}`);
+
+  await git(repo, ["worktree", "prune"]);
+  if (resume && fs.existsSync(path.join(dir, ".git"))) {
+    const branch = await git(dir, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "");
+    if (branch === run.branchName) {
+      log(`Reaproveitando o worktree da tentativa anterior: ${dir}`);
+      return { repo, dir, baseBranch, remote, source: "worktree" };
+    }
+  }
+  let source = "base";
+  let from = startPoint;
+  if (resume && remote && (await git(repo, ["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${run.branchName}`]).catch(() => ""))) {
+    from = `origin/${run.branchName}`;
+    source = "remote";
+  }
+
+  if (fs.existsSync(dir)) {
+    await git(repo, ["worktree", "remove", "--force", dir]).catch(() => fs.rmSync(dir, { recursive: true, force: true }));
+  }
+  fs.mkdirSync(path.dirname(dir), { recursive: true });
+  // If the branch is checked out in another worktree from a previous attempt, detach it first.
+  const list = await git(repo, ["worktree", "list", "--porcelain"]);
+  for (const block of list.split(/\n\n/)) {
+    if (block.includes(`branch refs/heads/${run.branchName}`)) {
+      const wt = block.match(/^worktree (.+)$/m)?.[1];
+      if (wt && path.resolve(wt) !== path.resolve(repo)) await git(repo, ["worktree", "remove", "--force", wt]).catch(() => {});
+    }
+  }
+  log(`git worktree add ${dir} -B ${run.branchName} ${from}`);
+  await git(repo, ["worktree", "add", "-B", run.branchName, dir, from]);
+  return { repo, dir, baseBranch, remote, source };
+}
+
+export async function removeWorktree(ws) {
+  if (!ws) return;
+  await git(ws.repo, ["worktree", "remove", "--force", ws.dir]).catch(() => {});
+}

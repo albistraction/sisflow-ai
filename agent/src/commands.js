@@ -1,0 +1,44 @@
+import { ghHosts, listRepos, createRepo } from "./gh.js";
+import { sleep } from "./api.js";
+
+/**
+ * Serves runner commands: work the SisFlow server cannot reach, such as listing or creating repositories on a
+ * GitHub Enterprise behind a VPN. Only hosts this machine's gh is logged in to are claimed.
+ */
+export async function commandLoop(api, { isStopping, intervalMs = 3000, log = console.log } = {}) {
+  let hosts = await ghHosts();
+  let refreshedAt = Date.now();
+  if (hosts.length) log(`Atendendo pedidos do app para: ${hosts.join(", ")} (gh)`);
+  while (!isStopping()) {
+    if (Date.now() - refreshedAt > 5 * 60_000) { hosts = await ghHosts(); refreshedAt = Date.now(); }
+    if (hosts.length) {
+      try {
+        const cmd = await api.claimCommand(hosts);
+        if (cmd) { await handle(api, cmd, log); continue; }
+      } catch (e) {
+        if (e.status === 404) return; // server without runner commands
+        log(`Falha ao buscar pedidos do app: ${e.message}`);
+      }
+    }
+    await sleep(intervalMs);
+  }
+}
+
+export async function handle(api, cmd, log = console.log) {
+  try {
+    let result;
+    if (cmd.type === "LIST_REPOS") {
+      log(`↻ Listando repositórios de ${cmd.host} para o app…`);
+      result = { repos: await listRepos(cmd.host) };
+    } else if (cmd.type === "CREATE_REPO") {
+      log(`＋ Criando repositório ${cmd.payload?.name} em ${cmd.host}…`);
+      result = { repo: await createRepo(cmd.host, cmd.payload || {}) };
+    } else {
+      throw new Error(`Pedido desconhecido: ${cmd.type}`);
+    }
+    await api.commandResult(cmd.id, { ok: true, result });
+  } catch (e) {
+    log(`✖ ${e.message}`);
+    await api.commandResult(cmd.id, { ok: false, error: e.message.slice(0, 2000) }).catch(() => {});
+  }
+}

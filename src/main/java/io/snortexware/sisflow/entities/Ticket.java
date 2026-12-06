@@ -1,0 +1,177 @@
+package io.snortexware.sisflow.entities;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.UuidGenerator;
+
+import java.time.OffsetDateTime;
+import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "tickets")
+public class Ticket {
+
+    @Id
+    @UuidGenerator
+    @Column(columnDefinition = "uuid", updatable = false, nullable = false)
+    private UUID id;
+
+    @Column(name = "code", nullable = false, unique = true)
+    private Long code;
+
+    @Column(name = "title", nullable = false)
+    private String title;
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "private_notes", columnDefinition = "TEXT")
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String privateNotes;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "status_id")
+    private TicketStatusConfig status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "priority", nullable = false)
+    private Priority priority;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false)
+    private TicketType type;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by", nullable = false)
+    private UserProfile createdBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_to")
+    private UserProfile assignedTo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sla_id", nullable = false)
+    private Sla sla;
+
+    @ManyToMany
+    @JoinTable(
+        name = "ticket_categories",
+        joinColumns = @JoinColumn(name = "ticket_id"),
+        inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    @Builder.Default
+    private Set<Category> categories = new HashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "group_id")
+    private AgentGroup group;
+
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "priority_id")
+    private TicketPriorityConfig priorityConfig;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "type_id")
+    private TicketTypeConfig typeConfig;
+
+    @ManyToMany
+    @JoinTable(
+        name = "ticket_knowledge_base",
+        joinColumns = @JoinColumn(name = "ticket_id"),
+        inverseJoinColumns = @JoinColumn(name = "article_id")
+    )
+    @Builder.Default
+    private Set<KnowledgeBase> linkedArticles = new HashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id")
+    private Project project;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sprint_id")
+    private Sprint sprint;
+
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name="team_id") private Team team;
+    @Enumerated(EnumType.STRING) @Column(name="work_item_kind",nullable=false) @Builder.Default private WorkItemKind workItemKind=WorkItemKind.TASK;
+    @Column(name="card_color",length=7) private String cardColor;
+    @Column(name="card_icon",length=50) private String cardIcon;
+    @Column(name="rank",nullable=false) @Builder.Default private BigDecimal rank=BigDecimal.valueOf(1000);
+    @Enumerated(EnumType.STRING) @Column(name="severity") private Severity severity;
+    @Enumerated(EnumType.STRING) @Column(name="impact") private Impact impact;
+    @Column(name="environment_name") private String environmentName;
+    @Column(name="reproduction_steps",columnDefinition="TEXT") private String reproductionSteps;
+    @Column(name="acceptance_criteria",columnDefinition="TEXT") private String acceptanceCriteria;
+    @Column(name="resolution_summary",columnDefinition="TEXT") private String resolutionSummary;
+    @Column(name="first_response_at") private OffsetDateTime firstResponseAt;
+    @Column(name="waiting_customer_at") private OffsetDateTime waitingCustomerAt;
+    @Column(name="sla_paused_at") private OffsetDateTime slaPausedAt;
+    @Column(name="sla_paused_minutes",nullable=false) @Builder.Default private Long slaPausedMinutes=0L;
+    @Column(name="escalated_at") private OffsetDateTime escalatedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"parent", "labels", "categories", "linkedArticles"})
+    private Ticket parent;
+
+    @ManyToMany
+    @JoinTable(name = "ticket_labels", joinColumns = @JoinColumn(name = "ticket_id"), inverseJoinColumns = @JoinColumn(name = "label_id"))
+    @Builder.Default
+    private Set<Label> labels = new HashSet<>();
+
+    @Column(name = "story_points") private Integer storyPoints;
+    @Column(name = "board_order", nullable = false) @Builder.Default private BigDecimal boardOrder = BigDecimal.valueOf(1000);
+    @Column(name = "due_date") private LocalDate dueDate;
+    @Column(name = "start_date") private LocalDate startDate;
+    @Column(name = "estimate_minutes") private Integer estimateMinutes;
+    @Enumerated(EnumType.STRING) @Column(name = "health", nullable = false) @Builder.Default private Health health = Health.ON_TRACK;
+    @Column(name = "archived_at") private OffsetDateTime archivedAt;
+    @Column(name = "source_branch") private String sourceBranch;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "system_id")
+    private System system;
+
+    @Column(name = "github_pull_request_url")
+    private String githubPullRequestUrl;
+
+    @Column(name = "visibility", nullable = false)
+    @Builder.Default
+    private String visibility = "PROJECT";
+
+    @Column(name = "created_at", updatable = false)
+    private OffsetDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private OffsetDateTime updatedAt;
+
+    @Column(name = "closed_at")
+    private OffsetDateTime closedAt;
+
+    public enum Priority {
+        low, medium, high, critical
+    }
+
+    public enum TicketType {
+        bug, support, improvement
+    }
+
+    public enum Health { ON_TRACK, AT_RISK, OFF_TRACK }
+    public enum WorkItemKind { INITIATIVE, EPIC, FEATURE, STORY, TASK, BUG, INCIDENT, REQUEST, CHANGE }
+    public enum Severity { SEV1, SEV2, SEV3, SEV4 }
+    public enum Impact { EXTENSIVE, SIGNIFICANT, MODERATE, MINOR }
+
+    @PreUpdate void onUpdate() { updatedAt = OffsetDateTime.now(); }
+}

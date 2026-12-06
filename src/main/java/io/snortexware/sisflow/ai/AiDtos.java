@@ -1,0 +1,139 @@
+package io.snortexware.sisflow.ai;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+
+/** Request/response contracts of the AI pipeline. Responses never carry token hashes or PATs. */
+public final class AiDtos {
+    private AiDtos() {}
+
+    // Tokens
+    public record CreateTokenRequest(@NotBlank @Size(max = 120) String name, Boolean tenantWide,
+                                     @Min(0) @Max(3650) Integer expiresInDays, UUID customerId) {}
+    public record TokenView(UUID id, String name, String tokenPrefix, boolean tenantWide, UUID customerId, String customerName,
+                            OffsetDateTime lastUsedAt, String lastUsedHost, OffsetDateTime expiresAt, OffsetDateTime revokedAt,
+                            OffsetDateTime createdAt) {
+        static TokenView of(AgentToken t, String customerName) {
+            return new TokenView(t.getId(), t.getName(), t.getTokenPrefix(), t.isTenantWide(), t.getCustomerId(), customerName,
+                    t.getLastUsedAt(), t.getLastUsedHost(), t.getExpiresAt(), t.getRevokedAt(), t.getCreatedAt());
+        }
+    }
+    public record IssuedTokenView(TokenView token, String plaintext) {}
+
+    // ADO connections
+    public record SaveAdoConnectionRequest(@NotBlank @Size(max = 120) String name,
+                                           @NotBlank @Size(max = 500) String organizationUrl,
+                                           @NotBlank @Size(max = 255) String projectName,
+                                           @Size(max = 500) String personalAccessToken,
+                                           @Size(max = 255) String defaultRepository,
+                                           @Size(max = 255) String defaultTargetBranch,
+                                           @Size(max = 80) String activeState,
+                                           @Size(max = 80) String reviewState,
+                                           @Size(max = 80) String doneState,
+                                           @Size(max = 4000) String defaultQuery,
+                                           UUID projectId) {}
+    public record AdoConnectionView(UUID id, String name, String organizationUrl, String projectName, String defaultRepository,
+                                    String defaultTargetBranch, String activeState, String reviewState, String doneState,
+                                    String defaultQuery, boolean enabled, boolean verified, String lastError,
+                                    OffsetDateTime lastCheckedAt, OffsetDateTime createdAt, UUID projectId) {
+        static AdoConnectionView of(AdoConnection c) {
+            return new AdoConnectionView(c.getId(), c.getName(), c.getOrganizationUrl(), c.getProjectName(), c.getDefaultRepository(),
+                    c.getDefaultTargetBranch(), c.getActiveState(), c.getReviewState(), c.getDoneState(), c.getDefaultQuery(),
+                    c.isEnabled(), c.isVerified(), c.getLastError(), c.getLastCheckedAt(), c.getCreatedAt(), c.getProjectId());
+        }
+    }
+
+    // Git accounts
+    public record SaveGitAccountRequest(@Size(max = 120) String name,
+                                        @NotBlank @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9.-]+$") String host,
+                                        @Size(max = 500) String token) {}
+    public record GitAccountView(UUID id, String name, GitAccount.Provider provider, String host, GitAccount.Executor executor,
+                                 boolean hasToken, String login, boolean verified, String lastError, OffsetDateTime createdAt) {
+        static GitAccountView of(GitAccount a) {
+            return new GitAccountView(a.getId(), a.getName(), a.getProvider(), a.getHost(), a.getExecutor(), a.getTokenEncrypted() != null,
+                    a.getLogin(), a.isVerified(), a.getLastError(), a.getCreatedAt());
+        }
+    }
+
+    // Repositories
+    public record RepositoryView(UUID id, io.snortexware.sisflow.entities.ScmIntegration.Provider provider, String host,
+                                 String owner, String name, String fullName, String slug, String cloneUrl, String webUrl,
+                                 String defaultBranch, boolean isDefault, UUID projectId, String projectName, String projectKey,
+                                 UUID customerId, String customerName, UUID gitAccountId, UUID adoConnectionId,
+                                 String pullRequestVia, OffsetDateTime createdAt) {}
+    public record LinkRepositoryRequest(UUID projectId, @Size(max = 1000) String remoteUrl, UUID gitAccountId, UUID adoConnectionId,
+                                        @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._/-]*$") String defaultBranch,
+                                        Boolean makeDefault, Boolean createProject, UUID customerId) {}
+    public record UpdateRepositoryRequest(UUID projectId, @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._/-]*$") String defaultBranch,
+                                          Boolean makeDefault) {}
+    public record CreateRemoteRepoRequest(@NotBlank @Pattern(regexp = "^[A-Za-z0-9_.-]{1,100}$") String name,
+                                          @Size(max = 100) @Pattern(regexp = "^[A-Za-z0-9_.-]*$") String owner,
+                                          Boolean isPrivate, @Size(max = 350) String description,
+                                          UUID projectId, Boolean createProject, UUID customerId) {}
+    /** status DONE (repos/repo filled) or PENDING (a runner was asked; poll /ai/runner-commands/{commandId}), FAILED/EXPIRED with error. */
+    public record RemoteResult(String status, UUID commandId, List<RemoteRepo> repos, RemoteRepo repo, RepositoryView linked, String error) {}
+    public record RunPreview(UUID projectId, String projectName, String customerName, List<RepositoryView> repositories,
+                             UUID defaultRepositoryId, String message) {}
+
+    // Runner: repository scan and commands
+    public record ScanEntry(@NotBlank @Size(max = 1000) String remoteUrl, @Size(max = 500) String folder,
+                            @Size(max = 255) String defaultBranch) {}
+    public record ScanRequest(@NotNull @Size(max = 500) List<@Valid ScanEntry> repos) {}
+    public record ScanResult(String remoteUrl, String slug, String status, UUID repositoryId, UUID projectId, String projectName,
+                             String projectKey, String message) {}
+    public record CommandClaimRequest(@Size(max = 50) List<@Size(max = 255) String> hosts) {}
+    public record CommandResultRequest(@NotNull Boolean ok, JsonNode result, @Size(max = 2000) String error) {}
+
+    // Workflows
+    public record SaveWorkflowRequest(@NotBlank @Size(max = 120) String name, @Size(max = 1000) String description,
+                                      @NotNull JsonNode steps, @Size(max = 20000) String systemPrompt, JsonNode mcpServers,
+                                      @Size(max = 2000) String allowedTools, @Size(max = 80) String model,
+                                      @Size(max = 40) String permissionMode, @Size(max = 255) String branchPattern,
+                                      Boolean githubMcp) {}
+    public record WorkflowView(UUID id, String name, String description, List<WorkflowDefinition.Step> steps, String systemPrompt,
+                               JsonNode mcpServers, String allowedTools, String model, String permissionMode, String branchPattern,
+                               boolean isDefault, boolean githubMcp, OffsetDateTime updatedAt) {}
+
+    // Runs
+    public record StartRunRequest(UUID workflowId, UUID ticketId, Long ticketCode, UUID adoConnectionId, Long adoWorkItemId,
+                                  UUID repositoryId,
+                                  @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._ /-]*$") String repository,
+                                  @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._/-]*$") String baseBranch,
+                                  @Size(max = 8000) String extraInstructions) {}
+    public record RunView(UUID id, String workflowName, UUID workflowId, AgentRun.Source source, UUID ticketId,
+                          UUID adoConnectionId, Long adoWorkItemId, String itemKey, String title, String repository,
+                          String baseBranch, String branchName, AgentRun.Status status, int currentStep, int totalSteps,
+                          List<String> stepNames, String runnerHost, OffsetDateTime heartbeatAt, String pullRequestUrl,
+                          String resultSummary, String errorMessage, OffsetDateTime createdAt, OffsetDateTime finishedAt,
+                          String sourceUrl, UUID repositoryId, UUID retryOfRunId, int resumeFromStep) {}
+    public record EventView(long id, Integer stepIndex, String level, String kind, String message, OffsetDateTime createdAt) {
+        static EventView of(AgentRunEvent e) {
+            return new EventView(e.getId(), e.getStepIndex(), e.getLevel(), e.getKind(), e.getMessage(), e.getCreatedAt());
+        }
+    }
+
+    // Runner (agent) API
+    public record ClaimRequest(@Size(max = 255) String host) {}
+    public record EventInput(Integer stepIndex, @Size(max = 10) String level, @Size(max = 30) String kind,
+                             @NotBlank @Size(max = 8000) String message) {}
+    public record EventsRequest(@NotNull @Size(min = 1, max = 100) List<@Valid EventInput> events) {}
+    public record StepUpdateRequest(@NotBlank @Pattern(regexp = "STARTED|SUCCEEDED|FAILED|SKIPPED") String status,
+                                    @Size(max = 8000) String summary) {}
+    public record ApprovalRequest(@Size(max = 2000) String message) {}
+    public record CommentRequest(@NotBlank @Size(max = 8000) String markdown) {}
+    public record StateRequest(@NotBlank @Size(max = 80) String state) {}
+    public record PullRequestRequest(@NotBlank @Size(max = 400) String title, @Size(max = 8000) String description,
+                                     Boolean draft, @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._/-]*$") String targetBranch,
+                                     @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._/-]*$") String sourceBranch) {}
+    public record ResultRequest(@Size(max = 1000) @Pattern(regexp = "^(https://.*)?$") String pullRequestUrl,
+                                @Size(max = 8000) String summary,
+                                @Size(max = 100) @Pattern(regexp = "^[A-Za-z0-9-]*$") String agentSessionId) {}
+    public record CompleteRequest(@NotBlank @Pattern(regexp = "SUCCEEDED|FAILED") String status,
+                                  @Size(max = 8000) String summary, @Size(max = 2000) String error,
+                                  @Size(max = 1000) @Pattern(regexp = "^(https://.*)?$") String pullRequestUrl) {}
+}

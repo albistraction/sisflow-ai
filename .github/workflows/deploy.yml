@@ -1,0 +1,39 @@
+name: Deploy Kubernetes
+on:
+  workflow_dispatch:
+    inputs:
+      environment: { description: Environment, required: true, type: choice, options: [staging, production] }
+      image_tag: { description: Immutable image tag (for example sha-a1b2c3d), required: true }
+permissions: { contents: read }
+concurrency: { group: "deploy-${{ inputs.environment }}", cancel-in-progress: false }
+jobs:
+  deploy:
+    environment: ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Configure cluster
+        env: { KUBE_CONFIG: "${{ secrets.KUBE_CONFIG }}" }
+        run: mkdir -p ~/.kube && echo "$KUBE_CONFIG" | base64 --decode > ~/.kube/config
+      - name: Apply and pin release
+        env:
+          OWNER: ${{ github.repository_owner }}
+          TAG: ${{ inputs.image_tag }}
+        run: |
+          kubectl apply -k deploy/kubernetes/base
+          kubectl -n sisflow set image deployment/ticket-service app=ghcr.io/$OWNER/sisflow-ticket-service:$TAG
+          kubectl -n sisflow set image deployment/auth-service app=ghcr.io/$OWNER/sisflow-auth-service:$TAG
+          kubectl -n sisflow set image deployment/notification-service app=ghcr.io/$OWNER/sisflow-notification-service:$TAG
+          kubectl -n sisflow set image deployment/web web=ghcr.io/$OWNER/sisflow-web:$TAG
+          kubectl -n sisflow rollout status deployment/ticket-service --timeout=5m
+          kubectl -n sisflow rollout status deployment/auth-service --timeout=5m
+          kubectl -n sisflow rollout status deployment/notification-service --timeout=5m
+          kubectl -n sisflow rollout status deployment/web --timeout=5m
+      - name: Roll back failed release
+        if: failure()
+        run: |
+          kubectl -n sisflow rollout undo deployment/ticket-service
+          kubectl -n sisflow rollout undo deployment/auth-service
+          kubectl -n sisflow rollout undo deployment/notification-service
+          kubectl -n sisflow rollout undo deployment/web

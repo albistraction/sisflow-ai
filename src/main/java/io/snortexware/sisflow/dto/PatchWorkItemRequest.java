@@ -1,0 +1,41 @@
+package io.snortexware.sisflow.dto;
+import io.snortexware.sisflow.entities.Ticket;
+import lombok.Data;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
+import java.util.UUID;
+@Data
+public class PatchWorkItemRequest {
+    @Size(max = 240) private String title;
+    @Size(max = 100000) private String description;
+    private Ticket.Priority priority;
+    private Ticket.TicketType type;
+    private UUID statusId;
+    private UUID assignedToId;
+    private Boolean clearAssignee;
+    private UUID projectId;
+    private Boolean clearProject;
+    private UUID sprintId;
+    private Boolean clearSprint;
+    private UUID parentId;
+    private Boolean clearParent;
+    @PositiveOrZero private Integer storyPoints;
+    @PositiveOrZero private Integer estimateMinutes;
+    private LocalDate startDate;
+    private LocalDate dueDate;
+    private Ticket.Health health;
+    private Ticket.WorkItemKind workItemKind;
+    private Ticket.Severity severity;
+    private Ticket.Impact impact;
+    private UUID teamId;
+    private Boolean clearTeam;
+    @Pattern(regexp = "^#[0-9A-Fa-f]{6}$") private String cardColor;
+    @Size(max = 40) private String cardIcon;
+    @Size(max = 120) private String environmentName;
+    @Size(max = 100000) private String reproductionSteps;
+    @Size(max = 100000) private String acceptanceCriteria;
+    @Size(max = 100000) private String resolutionSummary;
+    private Boolean archived;
+}

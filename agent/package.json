@@ -1,0 +1,19 @@
+{
+  "name": "sisflow-agent",
+  "version": "0.1.0",
+  "description": "SisFlow AI runner: monitors the SisFlow pipeline, executes workflows with Claude Code and exposes an MCP server.",
+  "type": "module",
+  "bin": { "sisflow-agent": "bin/sisflow-agent.js" },
+  "files": ["bin", "src", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/",
+    "monitor": "node bin/sisflow-agent.js monitor",
+    "mcp": "node bin/sisflow-agent.js mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "zod": "^3.25.0"
+  },
+  "license": "MIT"
+}

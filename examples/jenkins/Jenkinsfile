@@ -1,0 +1,60 @@
+import groovy.json.JsonOutput
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+
+def sisflowNotify(Map details = [:]) {
+  withCredentials([string(credentialsId: 'sisflow-jenkins-webhook-secret', variable: 'SISFLOW_SECRET')]) {
+    def started = new Date(currentBuild.startTimeInMillis).format("yyyy-MM-dd'T'HH:mm:ssXXX", TimeZone.getTimeZone('UTC'))
+    def finished = new Date().format("yyyy-MM-dd'T'HH:mm:ssXXX", TimeZone.getTimeZone('UTC'))
+    def body = JsonOutput.toJson([
+      jobFullName: env.JOB_NAME,
+      jobDisplayName: env.JOB_BASE_NAME,
+      buildNumber: env.BUILD_NUMBER as Integer,
+      status: currentBuild.currentResult,
+      building: false,
+      branch: env.BRANCH_NAME ?: env.GIT_BRANCH,
+      commitSha: env.GIT_COMMIT,
+      commitMessage: details.commitMessage,
+      actor: details.actor ?: 'jenkins',
+      url: env.BUILD_URL,
+      startedAt: started,
+      finishedAt: finished,
+      durationSeconds: ((System.currentTimeMillis() - currentBuild.startTimeInMillis) / 1000L) as Long,
+      testTotal: details.testTotal,
+      testFailed: details.testFailed,
+      coveragePercent: details.coveragePercent,
+      workItemCodes: details.workItemCodes ?: []
+    ])
+    def timestamp = (System.currentTimeMillis() / 1000L).toString()
+    def mac = Mac.getInstance('HmacSHA256')
+    mac.init(new SecretKeySpec(env.SISFLOW_SECRET.getBytes('UTF-8'), 'HmacSHA256'))
+    def signature = 'sha256=' + mac.doFinal("${timestamp}.${body}".getBytes('UTF-8')).encodeHex().toString()
+    httpRequest(
+      url: env.SISFLOW_JENKINS_WEBHOOK_URL,
+      httpMode: 'POST', contentType: 'APPLICATION_JSON', requestBody: body,
+      customHeaders: [
+        [name: 'X-SisFlow-Timestamp', value: timestamp],
+        [name: 'X-SisFlow-Signature', value: signature, maskValue: true]
+      ],
+      validResponseCodes: '200:299', quiet: true
+    )
+  }
+}
+
+pipeline {
+  agent any
+  parameters { string(name: 'SISFLOW_WORK_ITEMS', defaultValue: '', description: 'SF-123,SF-456') }
+  environment {
+    SISFLOW_JENKINS_WEBHOOK_URL = 'https://sisflow.example.com/api/jenkins/webhooks/CONNECTION_ID'
+  }
+  stages {
+    stage('Build') { steps { echo "Building ${params.SISFLOW_WORK_ITEMS}" } }
+    stage('Test') { steps { echo 'Run tests here' } }
+    stage('Package') { steps { echo 'Publish an immutable artifact here' } }
+  }
+  post {
+    always {
+      script { sisflowNotify(workItemCodes: []) }
+    }
+  }
+}

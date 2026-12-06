@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sisflow
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - services.yaml
+  - workloads.yaml
+  - storage.yaml
+  - ingress.yaml
+  - availability.yaml
+images:
+  - name: sisflow/ticket-service
+    newTag: latest
+  - name: sisflow/auth-service
+    newTag: latest
+  - name: sisflow/notification-service
+    newTag: latest
+  - name: sisflow/web
+    newTag: latest

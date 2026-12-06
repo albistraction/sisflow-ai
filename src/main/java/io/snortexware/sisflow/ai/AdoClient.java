@@ -1,0 +1,274 @@
+package io.snortexware.sisflow.ai;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.snortexware.sisflow.services.SecretCryptoService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.*;
+
+/**
+ * Minimal Azure DevOps REST client (api-version 7.1). Outbound hosts are allow-listed to prevent SSRF:
+ * dev.azure.com, *.visualstudio.com and anything listed in ADO_ALLOWED_HOSTS (Azure DevOps Server on-prem).
+ */
+@Component
+public class AdoClient {
+    private static final String API = "api-version=7.1";
+    private static final int MAX_BODY = 2_000_000;
+
+    private final HttpClient http = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build();
+    private final ObjectMapper mapper;
+    private final SecretCryptoService crypto;
+    private final Set<String> extraHosts;
+
+    public AdoClient(ObjectMapper mapper, SecretCryptoService crypto, @Value("${ado.allowed-hosts:}") String extraHosts) {
+        this.mapper = mapper;
+        this.crypto = crypto;
+        this.extraHosts = new HashSet<>();
+        for (String h : extraHosts.split(",")) if (!h.isBlank()) this.extraHosts.add(h.trim().toLowerCase(Locale.ROOT));
+    }
+
+    public static class AdoException extends RuntimeException {
+        private final int status;
+        public AdoException(int status, String message) { super(message); this.status = status; }
+        public int getStatus() { return status; }
+    }
+
+    public record WorkItem(long id, String type, String title, String state, String assignedTo, String description,
+                           String acceptanceCriteria, String reproSteps, String tags, String areaPath,
+                           String iterationPath, String url, Integer priority) {}
+
+    /** Normalizes and validates an organization URL. Returns e.g. https://dev.azure.com/acme */
+    public String normalizeOrganizationUrl(String raw) {
+        String value = raw == null ? "" : raw.trim();
+        while (value.endsWith("/")) value = value.substring(0, value.length() - 1);
+        URI uri;
+        try { uri = URI.create(value); } catch (IllegalArgumentException e) { throw new AdoException(400, "ADO_URL_INVALID"); }
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null
+                || uri.getQuery() != null || uri.getFragment() != null) throw new AdoException(400, "ADO_URL_INVALID");
+        String host = uri.getHost().toLowerCase(Locale.ROOT);
+        boolean allowed = host.equals("dev.azure.com") || host.endsWith(".visualstudio.com") || extraHosts.contains(host);
+        if (!allowed) throw new AdoException(400, "ADO_HOST_NOT_ALLOWED");
+        if (host.equals("dev.azure.com") && (uri.getPath() == null || uri.getPath().split("/").length != 2))
+            throw new AdoException(400, "ADO_URL_INVALID");
+        return value;
+    }
+
+    // ── Operations ────────────────────────────────────────────────────────────
+
+    public String testConnection(AdoConnection c) {
+        JsonNode project = send(c, "GET", c.getOrganizationUrl() + "/_apis/projects/" + enc(c.getProjectName()) + "?" + API, null, null);
+        return project.path("name").asText(c.getProjectName());
+    }
+
+    public WorkItem getWorkItem(AdoConnection c, long id) {
+        JsonNode node = send(c, "GET", projectUrl(c) + "/_apis/wit/workitems/" + id + "?$expand=links&" + API, null, null);
+        return toWorkItem(node);
+    }
+
+    public List<WorkItem> queryWorkItems(AdoConnection c, String wiql, int top) {
+        ObjectNode body = mapper.createObjectNode().put("query", wiql);
+        JsonNode result = send(c, "POST", projectUrl(c) + "/_apis/wit/wiql?$top=" + Math.min(Math.max(top, 1), 200) + "&" + API,
+                body.toString(), "application/json");
+        List<Long> ids = new ArrayList<>();
+        for (JsonNode wi : result.path("workItems")) ids.add(wi.path("id").asLong());
+        if (ids.isEmpty()) return List.of();
+        List<WorkItem> items = new ArrayList<>();
+        for (int i = 0; i < ids.size(); i += 200) {
+            List<Long> batch = ids.subList(i, Math.min(ids.size(), i + 200));
+            ObjectNode req = mapper.createObjectNode();
+            ArrayNode idArray = req.putArray("ids");
+            batch.forEach(idArray::add);
+            ArrayNode fields = req.putArray("fields");
+            List.of("System.Id", "System.WorkItemType", "System.Title", "System.State", "System.AssignedTo", "System.Tags",
+                    "System.AreaPath", "System.IterationPath", "Microsoft.VSTS.Common.Priority").forEach(fields::add);
+            JsonNode batchResult = send(c, "POST", projectUrl(c) + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
+            for (JsonNode wi : batchResult.path("value")) items.add(toWorkItem(wi));
+        }
+        return items;
+    }
+
+    public void addComment(AdoConnection c, long workItemId, String markdown) {
+        ObjectNode body = mapper.createObjectNode().put("text", markdownToHtml(markdown));
+        send(c, "POST", projectUrl(c) + "/_apis/wit/workItems/" + workItemId + "/comments?api-version=7.1-preview.4",
+                body.toString(), "application/json");
+    }
+
+    public void setState(AdoConnection c, long workItemId, String state) {
+        ArrayNode patch = mapper.createArrayNode();
+        patch.addObject().put("op", "add").put("path", "/fields/System.State").put("value", state);
+        send(c, "PATCH", projectUrl(c) + "/_apis/wit/workitems/" + workItemId + "?" + API, patch.toString(), "application/json-patch+json");
+    }
+
+    public void addTag(AdoConnection c, long workItemId, String existingTags, String tag) {
+        Set<String> tags = new LinkedHashSet<>();
+        if (existingTags != null) for (String t : existingTags.split(";")) if (!t.isBlank()) tags.add(t.trim());
+        if (!tags.add(tag)) return;
+        ArrayNode patch = mapper.createArrayNode();
+        patch.addObject().put("op", "add").put("path", "/fields/System.Tags").put("value", String.join("; ", tags));
+        send(c, "PATCH", projectUrl(c) + "/_apis/wit/workitems/" + workItemId + "?" + API, patch.toString(), "application/json-patch+json");
+    }
+
+    /** Creates a pull request and links it to the work item. Returns the web URL of the PR. */
+    public String createPullRequest(AdoConnection c, String repository, String sourceBranch, String targetBranch,
+                                    String title, String description, Long workItemId, boolean draft) {
+        return createPullRequest(c, c.getProjectName(), repository, sourceBranch, targetBranch, title, description, workItemId, draft);
+    }
+
+    /** Same, for a repository of another project of the connection's organization (the PAT must have access to it). */
+    public String createPullRequest(AdoConnection c, String project, String repository, String sourceBranch, String targetBranch,
+                                    String title, String description, Long workItemId, boolean draft) {
+        ObjectNode body = mapper.createObjectNode()
+                .put("sourceRefName", ref(sourceBranch))
+                .put("targetRefName", ref(targetBranch))
+                .put("title", title)
+                .put("description", description == null ? "" : description.substring(0, Math.min(description.length(), 3900)))
+                .put("isDraft", draft);
+        if (workItemId != null) body.putArray("workItemRefs").addObject().put("id", String.valueOf(workItemId));
+        String projectUrl = c.getOrganizationUrl() + "/" + enc(project);
+        JsonNode pr = send(c, "POST", projectUrl + "/_apis/git/repositories/" + enc(repository) + "/pullrequests?" + API,
+                body.toString(), "application/json");
+        long prId = pr.path("pullRequestId").asLong();
+        String repoName = pr.path("repository").path("name").asText(repository);
+        return projectUrl + "/_git/" + enc(repoName) + "/pullrequest/" + prId;
+    }
+
+    /** Git repositories of the connection's project. */
+    public List<RemoteRepo> listRepositories(AdoConnection c) {
+        JsonNode result = send(c, "GET", projectUrl(c) + "/_apis/git/repositories?" + API, null, null);
+        List<RemoteRepo> out = new ArrayList<>();
+        String org = c.getOrganizationUrl().replaceAll("/+$", "");
+        org = org.substring(org.lastIndexOf('/') + 1);
+        if (c.getOrganizationUrl().contains(".visualstudio.com")) org = URI.create(c.getOrganizationUrl()).getHost().split("\\.")[0];
+        for (JsonNode r : result.path("value")) {
+            if (r.path("isDisabled").asBoolean(false)) continue;
+            String name = r.path("name").asText();
+            String branch = r.path("defaultBranch").asText("refs/heads/main").replaceFirst("^refs/heads/", "");
+            RepoRef ref = new RepoRef(io.snortexware.sisflow.entities.ScmIntegration.Provider.AZURE_REPOS, "dev.azure.com",
+                    org + "/" + c.getProjectName(), name);
+            out.add(new RemoteRepo(ref.fullName(), name, r.path("remoteUrl").asText(ref.cloneUrl()), r.path("webUrl").asText(ref.webUrl()),
+                    branch, true, null, ref.slug(), null, null));
+        }
+        return out;
+    }
+
+    /** Creates an empty Git repository in the connection's project. */
+    public RemoteRepo createRepository(AdoConnection c, String name) {
+        JsonNode project = send(c, "GET", c.getOrganizationUrl() + "/_apis/projects/" + enc(c.getProjectName()) + "?" + API, null, null);
+        ObjectNode body = mapper.createObjectNode().put("name", name);
+        body.putObject("project").put("id", project.path("id").asText());
+        JsonNode r = send(c, "POST", projectUrl(c) + "/_apis/git/repositories?" + API, body.toString(), "application/json");
+        String org = c.getOrganizationUrl().replaceAll("/+$", "");
+        org = org.substring(org.lastIndexOf('/') + 1);
+        RepoRef ref = new RepoRef(io.snortexware.sisflow.entities.ScmIntegration.Provider.AZURE_REPOS, "dev.azure.com",
+                org + "/" + c.getProjectName(), r.path("name").asText(name));
+        return new RemoteRepo(ref.fullName(), ref.name(), r.path("remoteUrl").asText(ref.cloneUrl()), r.path("webUrl").asText(ref.webUrl()),
+                "main", true, null, ref.slug(), null, null);
+    }
+
+    // ── Internals ─────────────────────────────────────────────────────────────
+
+    private String projectUrl(AdoConnection c) {
+        return c.getOrganizationUrl() + "/" + enc(c.getProjectName());
+    }
+
+    private JsonNode send(AdoConnection c, String method, String url, String body, String contentType) {
+        normalizeOrganizationUrl(c.getOrganizationUrl());
+        String pat = crypto.decrypt(c.getPatEncrypted());
+        String auth = Base64.getEncoder().encodeToString((":" + pat).getBytes(StandardCharsets.UTF_8));
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(25))
+                .header("Authorization", "Basic " + auth)
+                .header("Accept", "application/json");
+        if (body != null) builder.header("Content-Type", contentType).method(method, HttpRequest.BodyPublishers.ofString(body));
+        else builder.method(method, HttpRequest.BodyPublishers.noBody());
+        try {
+            HttpResponse<String> response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+            String text = response.body() == null ? "" : response.body();
+            if (text.length() > MAX_BODY) throw new AdoException(502, "ADO_RESPONSE_TOO_LARGE");
+            int status = response.statusCode();
+            if (status == 203 || status == 302 || status == 401) throw new AdoException(401, "ADO_UNAUTHORIZED");
+            if (status == 403) throw new AdoException(403, "ADO_FORBIDDEN");
+            if (status == 404) throw new AdoException(404, "ADO_NOT_FOUND");
+            if (status >= 400) throw new AdoException(status, "ADO_ERROR: " + extractMessage(text));
+            return text.isBlank() ? mapper.createObjectNode() : mapper.readTree(text);
+        } catch (AdoException e) {
+            throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AdoException(504, "ADO_TIMEOUT");
+        } catch (Exception e) {
+            throw new AdoException(502, "ADO_UNREACHABLE");
+        }
+    }
+
+    private String extractMessage(String text) {
+        try {
+            String msg = mapper.readTree(text).path("message").asText("");
+            return msg.substring(0, Math.min(300, msg.length()));
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private WorkItem toWorkItem(JsonNode node) {
+        JsonNode f = node.path("fields");
+        JsonNode assigned = f.path("System.AssignedTo");
+        String assignedTo = assigned.isObject() ? assigned.path("displayName").asText(null) : assigned.asText(null);
+        String web = node.path("_links").path("html").path("href").asText(null);
+        return new WorkItem(node.path("id").asLong(), text(f, "System.WorkItemType"), text(f, "System.Title"),
+                text(f, "System.State"), assignedTo, text(f, "System.Description"),
+                text(f, "Microsoft.VSTS.Common.AcceptanceCriteria"), text(f, "Microsoft.VSTS.TCM.ReproSteps"),
+                text(f, "System.Tags"), text(f, "System.AreaPath"), text(f, "System.IterationPath"), web,
+                f.has("Microsoft.VSTS.Common.Priority") ? f.path("Microsoft.VSTS.Common.Priority").asInt() : null);
+    }
+
+    private static String text(JsonNode fields, String name) {
+        JsonNode v = fields.get(name);
+        return v == null || v.isNull() ? null : v.asText();
+    }
+
+    private static String ref(String branch) {
+        return branch.startsWith("refs/") ? branch : "refs/heads/" + branch;
+    }
+
+    static String enc(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    /** ADO comments render HTML. Escape everything and keep line breaks / code fences readable. */
+    static String markdownToHtml(String markdown) {
+        if (markdown == null) return "";
+        String escaped = markdown.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        StringBuilder out = new StringBuilder();
+        boolean code = false;
+        for (String line : escaped.split("\n", -1)) {
+            if (line.trim().startsWith("```")) { out.append(code ? "</pre>" : "<pre>"); code = !code; continue; }
+            out.append(line).append(code ? "\n" : "<br/>");
+        }
+        if (code) out.append("</pre>");
+        return out.toString();
+    }
+
+    /** Converts ADO HTML fields to plain text for the agent prompt. */
+    public static String htmlToText(String html) {
+        if (html == null) return "";
+        return html.replaceAll("(?i)<br\\s*/?>", "\n").replaceAll("(?i)</(p|div|li|h[1-6])>", "\n")
+                .replaceAll("(?i)<li>", "- ").replaceAll("<[^>]+>", "")
+                .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+                .replace("&#39;", "'").replace("&amp;", "&").replaceAll("\n{3,}", "\n\n").trim();
+    }
+}

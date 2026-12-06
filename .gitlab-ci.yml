@@ -1,0 +1,64 @@
+stages: [verify, image, deploy]
+variables:
+  MAVEN_OPTS: -Dmaven.repo.local=.m2/repository
+  DOCKER_TLS_CERTDIR: /certs
+cache:
+  paths: [.m2/repository, frontend/node_modules]
+backend:
+  stage: verify
+  image: maven:3.9.9-eclipse-temurin-17
+  services:
+    - { name: postgres:16-alpine, alias: postgres }
+    - { name: redis:7-alpine, alias: redis }
+    - { name: rabbitmq:3.13-alpine, alias: rabbitmq }
+  variables:
+    POSTGRES_DB: sisflow
+    POSTGRES_USER: sisflow
+    POSTGRES_PASSWORD: sisflow
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sisflow
+    SPRING_DATASOURCE_USERNAME: sisflow
+    SPRING_DATASOURCE_PASSWORD: sisflow
+    JWT_SECRET: ci-only-secret-at-least-32-characters-long
+    APP_ENCRYPTION_SECRET: ci-only-encryption-secret-32-bytes
+  script:
+    - mvn --batch-mode verify
+    - mvn -f services/auth-service/pom.xml --batch-mode verify
+    - mvn -f services/notification-service/pom.xml --batch-mode verify
+frontend:
+  stage: verify
+  image: node:22-alpine
+  script:
+    - cd frontend
+    - npm ci
+    - npm run lint
+    - npm test -- --passWithNoTests
+    - npm run build
+images:
+  stage: image
+  image: docker:27
+  services: [docker:27-dind]
+  rules: [{ if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH' }, { if: '$CI_COMMIT_TAG' }]
+  before_script: ["echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY"]
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/ticket-service:$CI_COMMIT_SHA .
+    - docker build -t $CI_REGISTRY_IMAGE/auth-service:$CI_COMMIT_SHA services/auth-service
+    - docker build -t $CI_REGISTRY_IMAGE/notification-service:$CI_COMMIT_SHA services/notification-service
+    - docker build -t $CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHA frontend
+    - docker push --all-tags $CI_REGISTRY_IMAGE/ticket-service
+    - docker push --all-tags $CI_REGISTRY_IMAGE/auth-service
+    - docker push --all-tags $CI_REGISTRY_IMAGE/notification-service
+    - docker push --all-tags $CI_REGISTRY_IMAGE/web
+deploy-production:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  environment: { name: production }
+  resource_group: production
+  when: manual
+  rules: [{ if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH' }]
+  script:
+    - kubectl apply -k deploy/kubernetes/base
+    - kubectl -n sisflow set image deployment/ticket-service app=$CI_REGISTRY_IMAGE/ticket-service:$CI_COMMIT_SHA
+    - kubectl -n sisflow set image deployment/auth-service app=$CI_REGISTRY_IMAGE/auth-service:$CI_COMMIT_SHA
+    - kubectl -n sisflow set image deployment/notification-service app=$CI_REGISTRY_IMAGE/notification-service:$CI_COMMIT_SHA
+    - kubectl -n sisflow set image deployment/web web=$CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHA
+    - kubectl -n sisflow rollout status deployment/ticket-service --timeout=5m

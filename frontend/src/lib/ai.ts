@@ -1,0 +1,193 @@
+import { api } from "@/lib/api";
+
+export type RunStatus = "QUEUED" | "CLAIMED" | "RUNNING" | "WAITING_APPROVAL" | "SUCCEEDED" | "FAILED" | "CANCELED";
+export type StepType = "AGENT" | "SHELL" | "GIT_COMMIT" | "GIT_PUSH" | "OPEN_PR" | "SET_STATE" | "COMMENT" | "APPROVAL";
+
+export interface AgentTokenView {
+  id: string; name: string; tokenPrefix: string; tenantWide: boolean; customerId?: string; customerName?: string;
+  lastUsedAt?: string; lastUsedHost?: string;
+  expiresAt?: string; revokedAt?: string; createdAt: string;
+}
+export interface AdoConnectionView {
+  id: string; name: string; organizationUrl: string; projectName: string; defaultRepository?: string; defaultTargetBranch: string;
+  activeState: string; reviewState?: string; doneState?: string; defaultQuery?: string; enabled: boolean; verified: boolean;
+  lastError?: string; lastCheckedAt?: string; projectId?: string;
+}
+export type RepoProvider = "GITHUB" | "GITHUB_ENTERPRISE" | "AZURE_REPOS" | "GITLAB";
+export interface GitAccountView {
+  id: string; name: string; provider: "GITHUB" | "GITHUB_ENTERPRISE"; host: string; executor: "SERVER" | "RUNNER";
+  hasToken: boolean; login?: string; verified: boolean; lastError?: string; createdAt: string;
+}
+export interface RepositoryView {
+  id: string; provider: RepoProvider; host: string; owner: string; name: string; fullName: string; slug: string; cloneUrl?: string;
+  webUrl?: string; defaultBranch: string; isDefault: boolean; projectId?: string; projectName?: string; projectKey?: string;
+  customerId?: string; customerName?: string; gitAccountId?: string; adoConnectionId?: string; pullRequestVia?: "SERVER" | "RUNNER" | null;
+  createdAt: string;
+}
+export interface RemoteRepo {
+  fullName: string; name: string; cloneUrl?: string; webUrl?: string; defaultBranch: string; isPrivate: boolean; description?: string;
+  slug: string; linkedRepositoryId?: string; linkedProjectId?: string;
+}
+export interface RemoteResult {
+  status: "DONE" | "PENDING" | "FAILED" | "EXPIRED"; commandId?: string; repos?: RemoteRepo[]; repo?: RemoteRepo;
+  linked?: RepositoryView; error?: string;
+}
+export interface RunPreview {
+  projectId?: string; projectName?: string; customerName?: string; repositories: RepositoryView[]; defaultRepositoryId?: string; message?: string;
+}
+export interface NamedRef { id: string; name: string; projectKey?: string }
+export interface AdoWorkItem {
+  id: number; type: string; title: string; state: string; assignedTo?: string; tags?: string; areaPath?: string;
+  iterationPath?: string; url?: string; priority?: number;
+}
+export interface WorkflowStep {
+  type: StepType; name: string; prompt?: string; command?: string; message?: string; state?: string; draft?: boolean;
+  targetBranch?: string; permissionMode?: string; model?: string; maxTurns?: number; continueOnError?: boolean; timeoutMinutes?: number;
+}
+export interface WorkflowView {
+  id: string; name: string; description?: string; steps: WorkflowStep[]; systemPrompt?: string; mcpServers?: Record<string, unknown> | null;
+  allowedTools?: string; model?: string; permissionMode: string; branchPattern: string; isDefault: boolean; githubMcp?: boolean; updatedAt?: string;
+}
+export interface RunView {
+  id: string; workflowName: string; workflowId?: string; source: "SISFLOW" | "ADO"; ticketId?: string; adoConnectionId?: string;
+  adoWorkItemId?: number; itemKey: string; title: string; repository?: string; baseBranch?: string; branchName?: string;
+  status: RunStatus; currentStep: number; totalSteps: number; stepNames: string[]; runnerHost?: string; heartbeatAt?: string;
+  pullRequestUrl?: string; resultSummary?: string; errorMessage?: string; createdAt: string; finishedAt?: string; sourceUrl?: string;
+  repositoryId?: string; retryOfRunId?: string; resumeFromStep?: number;
+}
+export interface RunEvent { id: number; stepIndex?: number; level: string; kind: string; message: string; createdAt: string }
+export interface StartRunInput {
+  workflowId?: string; ticketId?: string; adoConnectionId?: string; adoWorkItemId?: number; repository?: string; repositoryId?: string;
+  baseBranch?: string; extraInstructions?: string;
+}
+
+const j = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
+
+export const aiApi = {
+  tokens: () => j<AgentTokenView[]>(api.get("/ai/tokens")),
+  createToken: (body: { name: string; tenantWide?: boolean; expiresInDays?: number; customerId?: string }) =>
+    j<{ token: AgentTokenView; plaintext: string }>(api.post("/ai/tokens", body)),
+  revokeToken: (id: string) => j<void>(api.delete(`/ai/tokens/${id}`)),
+
+  adoConnections: () => j<AdoConnectionView[]>(api.get("/ai/ado/connections")),
+  saveAdo: (id: string | undefined, body: Record<string, unknown>) =>
+    j<AdoConnectionView>(id ? api.put(`/ai/ado/connections/${id}`, body) : api.post("/ai/ado/connections", body)),
+  testAdo: (id: string) => j<AdoConnectionView>(api.post(`/ai/ado/connections/${id}/test`)),
+  deleteAdo: (id: string) => j<void>(api.delete(`/ai/ado/connections/${id}`)),
+  adoWorkItems: (id: string, wiql?: string) =>
+    j<AdoWorkItem[]>(api.get(`/ai/ado/connections/${id}/work-items?top=100${wiql ? `&wiql=${encodeURIComponent(wiql)}` : ""}`)),
+
+  customers: () => j<NamedRef[]>(api.get("/customers")),
+  projects: () => j<NamedRef[]>(api.get("/projects")),
+
+  gitAccounts: () => j<GitAccountView[]>(api.get("/ai/git-accounts")),
+  saveGitAccount: (id: string | undefined, body: { name?: string; host: string; token?: string }) =>
+    j<GitAccountView>(id ? api.put(`/ai/git-accounts/${id}`, body) : api.post("/ai/git-accounts", body)),
+  testGitAccount: (id: string) => j<GitAccountView>(api.post(`/ai/git-accounts/${id}/test`)),
+  deleteGitAccount: (id: string) => j<void>(api.delete(`/ai/git-accounts/${id}`)),
+  /** source: "git:<accountId>" or "ado:<connectionId>" */
+  remoteRepos: (source: string) => {
+    const [kind, id] = source.split(":");
+    return j<RemoteResult>(api.post(kind === "ado" ? `/ai/ado/connections/${id}/remote-repos` : `/ai/git-accounts/${id}/remote-repos`));
+  },
+  createRemoteRepo: (source: string, body: { name: string; owner?: string; isPrivate?: boolean; description?: string; projectId?: string; createProject?: boolean; customerId?: string }) => {
+    const [kind, id] = source.split(":");
+    return j<RemoteResult>(api.post(kind === "ado" ? `/ai/ado/connections/${id}/remote-repos/create` : `/ai/git-accounts/${id}/remote-repos/create`, body));
+  },
+  runnerCommand: (id: string) => j<RemoteResult>(api.get(`/ai/runner-commands/${id}`)),
+
+  repositories: () => j<RepositoryView[]>(api.get("/ai/repositories")),
+  linkRepository: (body: { remoteUrl: string; projectId?: string; createProject?: boolean; customerId?: string; gitAccountId?: string; adoConnectionId?: string; defaultBranch?: string; makeDefault?: boolean }) =>
+    j<RepositoryView>(api.post("/ai/repositories", body)),
+  updateRepository: (id: string, body: { projectId?: string; defaultBranch?: string; makeDefault?: boolean }) =>
+    j<RepositoryView>(api.put(`/ai/repositories/${id}`, body)),
+  deleteRepository: (id: string) => j<void>(api.delete(`/ai/repositories/${id}`)),
+  preview: (source: { ticketId: string } | { adoConnectionId: string; adoWorkItemId?: number }) =>
+    j<RunPreview>(api.get(`/ai/runs/preview?${"ticketId" in source ? `ticketId=${source.ticketId}` : `adoConnectionId=${source.adoConnectionId}`}`)),
+
+  workflows: () => j<WorkflowView[]>(api.get("/ai/workflows")),
+  saveWorkflow: (id: string | undefined, body: Record<string, unknown>) =>
+    j<WorkflowView>(id ? api.put(`/ai/workflows/${id}`, body) : api.post("/ai/workflows", body)),
+  defaultWorkflow: (id: string) => j<void>(api.post(`/ai/workflows/${id}/default`)),
+  deleteWorkflow: (id: string) => j<void>(api.delete(`/ai/workflows/${id}`)),
+
+  runs: (ticketId?: string) => j<RunView[]>(api.get(`/ai/runs${ticketId ? `?ticketId=${ticketId}` : "?limit=100"}`)),
+  run: (id: string) => j<RunView>(api.get(`/ai/runs/${id}`)),
+  events: (id: string, after = 0) => j<RunEvent[]>(api.get(`/ai/runs/${id}/events?after=${after}`)),
+  start: (body: StartRunInput) => j<RunView>(api.post("/ai/runs", body)),
+  cancel: (id: string) => j<RunView>(api.post(`/ai/runs/${id}/cancel`)),
+  approve: (id: string) => j<RunView>(api.post(`/ai/runs/${id}/approve`)),
+  /** Continues from the failed step; restart=true runs the whole workflow again. */
+  retry: (id: string, restart = false) => j<RunView>(api.post(`/ai/runs/${id}/retry${restart ? "?restart=true" : ""}`)),
+};
+
+export const ACTIVE_STATUSES: RunStatus[] = ["QUEUED", "CLAIMED", "RUNNING", "WAITING_APPROVAL"];
+
+export const STATUS_LABEL: Record<RunStatus, string> = {
+  QUEUED: "Na fila", CLAIMED: "Assumido", RUNNING: "Executando", WAITING_APPROVAL: "Aguardando aprovação",
+  SUCCEEDED: "Concluído", FAILED: "Falhou", CANCELED: "Cancelado",
+};
+
+export const STATUS_CLASS: Record<RunStatus, string> = {
+  QUEUED: "bg-slate-100 text-slate-700 border-slate-200",
+  CLAIMED: "bg-sky-50 text-sky-700 border-sky-200",
+  RUNNING: "bg-blue-50 text-blue-700 border-blue-200",
+  WAITING_APPROVAL: "bg-amber-50 text-amber-800 border-amber-200",
+  SUCCEEDED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  FAILED: "bg-red-50 text-red-700 border-red-200",
+  CANCELED: "bg-zinc-100 text-zinc-600 border-zinc-200",
+};
+
+export const STEP_TYPES: Array<{ value: StepType; label: string; hint: string }> = [
+  { value: "AGENT", label: "Agente (Claude Code)", hint: "Executa o Claude Code no worktree com o prompt do passo." },
+  { value: "SHELL", label: "Comando shell", hint: "Roda um comando no worktree (o runner precisa de allowShell=true)." },
+  { value: "GIT_COMMIT", label: "Commit", hint: "git add -A e commit com a mensagem." },
+  { value: "GIT_PUSH", label: "Push", hint: "Envia a branch do card para origin." },
+  { value: "OPEN_PR", label: "Abrir PR", hint: "Abre PR no Azure DevOps (ou via gh/az no runner)." },
+  { value: "SET_STATE", label: "Mover card", hint: "Muda o estado no ADO ou o status no SisFlow. Use {active}, {review}, {done} ou o nome." },
+  { value: "COMMENT", label: "Comentar no card", hint: "Publica a mensagem no card de origem." },
+  { value: "APPROVAL", label: "Aguardar aprovação", hint: "Pausa até alguém aprovar o run no app." },
+];
+
+export const PLACEHOLDERS = "{key} {title} {branch} {baseBranch} {repository} {workItemId} {summary} {prUrl} {runUrl}";
+
+/** Waits for a runner command (GitHub Enterprise behind a VPN) to finish. */
+export async function settle(first: RemoteResult, onPending?: () => void): Promise<RemoteResult> {
+  let r = first;
+  for (let i = 0; r.status === "PENDING" && r.commandId && i < 60; i++) {
+    onPending?.();
+    await new Promise((res) => setTimeout(res, 2000));
+    r = await aiApi.runnerCommand(r.commandId);
+  }
+  if (r.status !== "DONE") throw new Error(r.error || (r.status === "PENDING" ? "O runner não respondeu a tempo." : r.status));
+  return r;
+}
+
+export const PROVIDER_LABEL: Record<RepoProvider, string> = {
+  GITHUB: "GitHub", GITHUB_ENTERPRISE: "GitHub Enterprise", AZURE_REPOS: "Azure Repos", GITLAB: "GitLab",
+};
+
+export function errorMessage(e: unknown): string {
+  const code = e instanceof Error ? e.message : String(e);
+  const map: Record<string, string> = {
+    RUN_ALREADY_ACTIVE: "Já existe um run ativo para este card.",
+    ADO_UNAUTHORIZED: "O PAT do Azure DevOps é inválido ou expirou.",
+    ADO_FORBIDDEN: "O PAT não tem permissão para esta operação.",
+    ADO_NOT_FOUND: "Organização, projeto ou work item não encontrado no Azure DevOps.",
+    ADO_HOST_NOT_ALLOWED: "Host não permitido. Use dev.azure.com, *.visualstudio.com ou configure ADO_ALLOWED_HOSTS.",
+    ADO_URL_INVALID: "URL da organização inválida (ex.: https://dev.azure.com/minha-org).",
+    ADO_PAT_REQUIRED: "Informe o Personal Access Token.",
+    WORKFLOW_NAME_TAKEN: "Já existe um workflow com esse nome.",
+    GITHUB_UNAUTHORIZED: "Token do GitHub inválido ou expirado.",
+    GITHUB_FORBIDDEN: "O token do GitHub não tem permissão (escopo repo).",
+    GITHUB_TOKEN_REQUIRED: "Salve um token do GitHub na conta Git para fazer isso pelo servidor.",
+    GITHUB_UNREACHABLE: "O servidor não alcança o GitHub.",
+    GIT_HOST_INVALID: "Host inválido (ex.: github.com ou github.empresa.com).",
+    GIT_HOST_NOT_ALLOWED: "Host não liberado para o servidor; ele será acessado pelo runner.",
+    REPOSITORY_URL_INVALID: "URL não reconhecida. Use a URL de clone (https ou ssh) do GitHub, GitHub Enterprise ou Azure Repos.",
+    CUSTOMER_REQUIRED: "Cadastre um cliente antes.",
+    PULL_REQUEST_VIA_RUNNER: "Este repositório abre PR pelo gh do runner.",
+    FORBIDDEN: "Você não tem permissão para esta ação.",
+  };
+  return map[code] ?? code;
+}
