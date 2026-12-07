@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Info, Loader2, RefreshCw, Search, X } from "lucide-react";
 import { api, type Ticket } from "@/lib/api";
@@ -8,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, KIND_META, kindFromAdoType } from "./workItemMeta";
+import { WorkItemDialog } from "./WorkItemDialog";
 
 type Def = AdoBoardDefinition & { fieldNames?: Record<string, string>; types?: Record<string, { color?: string }>;
   teamFieldValues?: { field?: { referenceName: string }; values?: { value: string; includeChildren?: boolean }[] } };
@@ -60,10 +60,10 @@ function matches(rule: AdoCardRule, item: Ticket): boolean {
 
 /** The team board of Azure DevOps, drawn from its own definition: columns, split columns, limits, lanes, card rules and card fields. */
 export function AdoBoard({ connection }: { connection: AdoConnectionView }) {
-  const navigate = useNavigate();
   const qc = useQueryClient();
   const { toast } = useToast();
   const [search, setSearch] = useState("");
+  const [opened, setOpened] = useState<string>();
   const [dragged, setDragged] = useState<Ticket>();
   const [over, setOver] = useState<string>();
   const [closedLanes, setClosedLanes] = useState<Record<string, boolean>>({});
@@ -169,7 +169,7 @@ export function AdoBoard({ connection }: { connection: AdoConnectionView }) {
           className={`flex min-w-0 flex-col border-t-2 border-t-border pb-2 ${split} ${minHeight ? "min-h-[150px]" : ""} ${over === key ? "bg-accent" : "bg-muted"}`} style={{ gridColumn: p.start + i, gridRow }}>
           {done !== undefined && <span className="p-2 pb-0">{done ? "Done" : "Doing"}</span>}
           {cell.map(({ item }) => <Card key={item.id} item={item} def={def as Def} fill={model.fill} tagStyle={model.tagStyle} dragging={dragged?.id === item.id}
-            onDragStart={() => setDragged(item)} onDragEnd={() => { setDragged(undefined); setOver(undefined); }} onOpen={() => navigate(`/app/tickets/${item.id}`)} />)}
+            onDragStart={() => setDragged(item)} onDragEnd={() => { setDragged(undefined); setOver(undefined); }} onOpen={() => setOpened(item.id)} />)}
         </div>
       );
     });
@@ -242,6 +242,7 @@ export function AdoBoard({ connection }: { connection: AdoConnectionView }) {
           })}
         </div>
       </div>
+      <WorkItemDialog ticketId={opened} onClose={() => { setOpened(undefined); qc.invalidateQueries({ queryKey: ["board-query"] }); }} />
     </>
   );
 }

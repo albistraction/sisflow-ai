@@ -6,6 +6,7 @@ import { AlertTriangle, Filter, Loader2, Plus, Save, Search, X } from "lucide-re
 import { api, Ticket } from "@/lib/api";
 import { aiApi } from "@/lib/ai";
 import { AdoBoard, AdoBoardSwitcher } from "@/components/workitems/AdoBoard";
+import { WorkItemDialog } from "@/components/workitems/WorkItemDialog";
 import { AdminOnly } from "@/components/ProtectedComponent";
 import { Avatar, adoTags, assigneeName, KINDS, KIND_META, PRIORITY_LABEL, StateDot, displayId, kindOf } from "@/components/workitems/workItemMeta";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export default function Board() {
   const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [draggedId, setDraggedId] = useState<string>();
+  const [opened, setOpened] = useState<string>();
   const [project, setProject] = useCurrentProject();
   const [team, setTeam] = useState("all");
   const [sprint, setSprint] = useState("all");
@@ -182,13 +184,14 @@ export default function Board() {
                   </button>
                 )}
                 <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-2 pb-2">
-                  {cards.map((item) => <WorkItemCard key={item.id} item={item} dragging={draggedId === item.id} onDragStart={() => setDraggedId(item.id)} onDragEnd={() => { setDraggedId(undefined); setDropTarget(undefined); }} onOpen={() => navigate(`/app/tickets/${item.id}`)} />)}
+                  {cards.map((item) => <WorkItemCard key={item.id} item={item} dragging={draggedId === item.id} onDragStart={() => setDraggedId(item.id)} onDragEnd={() => { setDraggedId(undefined); setDropTarget(undefined); }} onOpen={() => setOpened(item.id)} />)}
                 </div>
               </section>
             );
           })}
         </div>
       )}
+      <WorkItemDialog ticketId={opened} onClose={() => { setOpened(undefined); client.invalidateQueries({ queryKey: ["board-query"] }); }} />
       {move.isPending && <div className="fixed bottom-5 right-5 z-50 flex items-center rounded-sm border bg-card px-3 py-2 text-xs font-medium shadow-lg"><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-primary" />Atualizando item…</div>}
     </div>
   );

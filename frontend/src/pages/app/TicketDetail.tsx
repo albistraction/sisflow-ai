@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { Link as RouterLink, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient, QueryClient } from "@tanstack/react-query";
 import { api, Priority, TicketStatus, TicketType, Ticket, uploadFile } from "@/lib/api";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -596,11 +596,14 @@ const MAIN_TABS = [["details", "Detalhes"], ["audit", "Histórico"], ["attachmen
 const MORE_TABS = [["planning", "Planejamento"], ["notes", "Notas"], ["homologation", "Homologação"], ["docs", "Documentação"]];
 const TAB_CLASS = "-mb-px rounded-none border-b-2 border-transparent px-0 pb-2 pt-0 text-sm font-normal text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none";
 
-export default function TicketDetail() {
-  const { id } = useParams<{ id: string }>();
+/** The work item page. With `ticketId` it renders inside a dialog (the board opens cards this way) instead of reading the route. */
+export default function TicketDetail({ ticketId, onClose }: { ticketId?: string; onClose?: () => void } = {}) {
+  const params = useParams<{ id: string }>();
+  const embedded = !!ticketId;
+  const id = ticketId ?? params.id;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const autoEdit = searchParams.get("edit") === "true";
+  const autoEdit = !embedded && searchParams.get("edit") === "true";
   const qc = useQueryClient();
   const { toast } = useToast();
 
@@ -734,10 +737,12 @@ export default function TicketDetail() {
   if (!ticket) {
     return (
       <div className="max-w-4xl mx-auto space-y-4">
-        <Button variant="ghost" onClick={() => navigate("/app/tickets")} className="gap-2">
-          <ArrowLeft className="h-4 w-4" /> Voltar para Tickets
-        </Button>
-        <p className="text-muted-foreground">Ticket não encontrado.</p>
+        {embedded ? <Button variant="ghost" onClick={onClose} className="m-4">Fechar</Button> : (
+          <Button variant="ghost" onClick={() => navigate("/app/tickets")} className="gap-2">
+            <ArrowLeft className="h-4 w-4" /> Voltar para Tickets
+          </Button>
+        )}
+        <p className={`text-muted-foreground ${embedded ? "px-6" : ""}`}>Ticket não encontrado.</p>
       </div>
     );
   }
@@ -746,10 +751,14 @@ export default function TicketDetail() {
 
   return (
     <div className="mx-auto max-w-[1320px]">
-      <button type="button" onClick={() => navigate(-1)} className="mb-2 flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-3.5 w-3.5" />Voltar
-      </button>
-      <div className="rounded-md border bg-card px-5 pb-8 pt-5 sm:px-7">
+      {embedded ? (
+        <RouterLink to={`/app/tickets/${ticket.id}`} className="ml-5 mt-3 inline-block text-[13px] text-muted-foreground hover:text-foreground hover:underline sm:ml-7">Abrir em página inteira</RouterLink>
+      ) : (
+        <button type="button" onClick={() => navigate(-1)} className="mb-2 flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-3.5 w-3.5" />Voltar
+        </button>
+      )}
+      <div className={embedded ? "px-5 pb-8 pt-3 sm:px-7" : "rounded-md border bg-card px-5 pb-8 pt-5 sm:px-7"}>
       <WorkItemHeader ticket={ticket} onTransfer={() => setTransferOpen(true)} onEditAll={() => setEditAll(true)} />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-4">
