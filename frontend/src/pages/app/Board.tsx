@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { CardPipeline } from "@/components/ai/PrPipeline";
 
 export default function Board() {
   const client = useQueryClient();
@@ -225,6 +226,7 @@ function WorkItemCard({ item, dragging, onDragStart, onDragEnd, onOpen }: { item
           {tags.slice(0, 4).map((t) => <span key={t} className="rounded-sm bg-secondary px-1.5 py-px text-[11px] text-secondary-foreground">{t}</span>)}
         </div>
       )}
+      <CardPipeline ticketId={item.id} adoWorkItemId={Number(item.externalId) || undefined} />
     </article>
   );
 }

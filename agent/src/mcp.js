@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { createClient } from "./api.js";
+import { createClient, sleep } from "./api.js";
 
 const text = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const fail = (e) => ({ isError: true, content: [{ type: "text", text: `Erro SisFlow: ${e.message}` }] });
@@ -44,6 +44,22 @@ export async function startMcp(config) {
   tool("sisflow_comment", "Publica um comentário (markdown) no card de origem (Azure DevOps ou SisFlow).",
     { markdown: z.string().min(1).max(8000), runId: z.string().uuid().optional() },
     async ({ markdown, runId: id }) => { await api.comment(runId(id), markdown); return text("Comentário publicado."); });
+
+  tool("sisflow_ask", "Faz uma pergunta a quem iniciou o run e ESPERA a resposta, que a pessoa dá pelo SisFlow. Use só para dúvidas que bloqueiam ou mudam a implementação (requisito ambíguo, decisão de produto). Faça uma pergunta objetiva por vez, com as opções quando houver.",
+    { question: z.string().min(1).max(4000), waitMinutes: z.number().int().min(1).max(60).optional(), runId: z.string().uuid().optional() },
+    async ({ question, waitMinutes, runId: id }) => {
+      const run = runId(id);
+      const asked = await api.ask(run, question);
+      const minutes = waitMinutes || Number(process.env.SISFLOW_ASK_WAIT_MINUTES) || 30;
+      const pollMs = Number(process.env.SISFLOW_ASK_POLL_MS) || 4000;
+      const deadline = Date.now() + minutes * 60_000;
+      while (Date.now() < deadline) {
+        await sleep(pollMs);
+        const current = await api.question(run, asked.id).catch(() => null); // a transient failure must not lose the wait
+        if (current?.answered) return text(`Resposta de quem iniciou o run:\n\n${current.answer}`);
+      }
+      return text(`Ninguém respondeu em ${minutes} min. Siga com a hipótese mais segura e reversível, registre a suposição com sisflow_log e cite-a no resumo final.`);
+    });
 
   tool("sisflow_set_state", "Move o card de origem. Aceita um estado literal ou {active}, {review}, {done}.",
     { state: z.string().min(1).max(80), runId: z.string().uuid().optional() },

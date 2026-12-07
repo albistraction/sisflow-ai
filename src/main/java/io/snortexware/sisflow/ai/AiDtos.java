@@ -175,6 +175,20 @@ public final class AiDtos {
     public record CompleteRequest(@NotBlank @Pattern(regexp = "SUCCEEDED|FAILED") String status,
                                   @Size(max = 8000) String summary, @Size(max = 2000) String error,
                                   @Size(max = 1000) @Pattern(regexp = "^(https://.*)?$") String pullRequestUrl) {}
+    // PR pipeline and questions
+    public record AskRequest(@NotBlank @Size(max = 4000) String question) {}
+    public record AnswerRequest(@NotBlank @Size(max = 8000) String answer) {}
+    public record QuestionView(UUID id, UUID runId, Integer stepIndex, String question, String answer, boolean answered,
+                               OffsetDateTime askedAt, OffsetDateTime answeredAt) {
+        static QuestionView of(AgentRunQuestion q) {
+            return new QuestionView(q.getId(), q.getRunId(), q.getStepIndex(), q.getQuestion(), q.getAnswer(), q.getAnsweredAt() != null,
+                    q.getAskedAt(), q.getAnsweredAt());
+        }
+    }
+    /** The pipeline of a card's pull request: overall status and the runner's snapshot (pipelines with their stages). */
+    public record PrPipelineView(UUID runId, UUID ticketId, Long adoWorkItemId, String itemKey, String pullRequestUrl, String status,
+                                 OffsetDateTime updatedAt, JsonNode pipelines) {}
+
     /** Field values to write to the linked Azure DevOps item (reference name → value; rich text in Markdown). */
     public record AdoFieldsRequest(@jakarta.validation.constraints.NotNull java.util.Map<String, Object> fields) {}
 }

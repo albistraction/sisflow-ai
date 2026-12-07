@@ -17,8 +17,10 @@ public class Notification {
     @Enumerated(EnumType.STRING) @Column(nullable = false) private Type type;
     @Column(nullable = false) private String title;
     @Column(columnDefinition = "TEXT") private String body;
+    /** In-app path to open (e.g. the AI run); the ticket is used when empty. */
+    @Column(name = "link_url") private String linkUrl;
     @Column(name = "read_at") private OffsetDateTime readAt;
     @Column(name = "created_at", updatable = false) private OffsetDateTime createdAt;
-    public enum Type { ASSIGNED, MENTIONED, COMMENTED, STATUS_CHANGED, DUE_SOON, SPRINT_CHANGED, INTEGRATION }
+    public enum Type { ASSIGNED, MENTIONED, COMMENTED, STATUS_CHANGED, DUE_SOON, SPRINT_CHANGED, INTEGRATION, AI_RUN }
     @PrePersist void onCreate() { if (createdAt == null) createdAt = OffsetDateTime.now(); }
 }

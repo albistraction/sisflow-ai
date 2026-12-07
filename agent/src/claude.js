@@ -61,7 +61,8 @@ export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, mod
     input: prompt,
     signal,
     timeoutMs: (timeoutMinutes || 60) * 60_000,
-    env: { CLAUDE_CODE_ENTRYPOINT: "sisflow-agent" },
+    // sisflow_ask blocks until a person answers in the app: give MCP tool calls room for that wait.
+    env: { CLAUDE_CODE_ENTRYPOINT: "sisflow-agent", MCP_TOOL_TIMEOUT: process.env.MCP_TOOL_TIMEOUT || String(65 * 60_000) },
     onStdoutLine: (line) => {
       if (!line.trim().startsWith("{")) return;
       let msg;

@@ -16,7 +16,9 @@ public class RunnerCommand {
         /** A run's worktree, on the runner that executed it: folder listing, file, diff, save, commit + push. */
         WS_TREE, WS_FILE, WS_DIFF, WS_WRITE, WS_COMMIT,
         /** WebRTC screen session: payload has the app's SDP offer, the result the runner's answer. */
-        SCREEN;
+        SCREEN,
+        /** Reads the pipeline of a run's pull request on the runner (gh / az) and reports it back. */
+        PR_CHECKS;
         public boolean workspace() { return name().startsWith("WS_"); }
     }
     public enum Status { PENDING, CLAIMED, DONE, FAILED, EXPIRED }

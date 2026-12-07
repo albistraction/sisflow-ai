@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, KIND_META, kindFromAdoType } from "./workItemMeta";
 import { WorkItemDialog } from "./WorkItemDialog";
+import { CardPipeline } from "@/components/ai/PrPipeline";
 
 type Def = AdoBoardDefinition & { fieldNames?: Record<string, string>; types?: Record<string, { color?: string }>;
   teamFieldValues?: { field?: { referenceName: string }; values?: { value: string; includeChildren?: boolean }[] } };
@@ -311,6 +312,7 @@ function Card({ item, def, fill, tagStyle, dragging, onDragStart, onDragEnd, onO
             })}
           </div>
         )}
+        <CardPipeline ticketId={item.id} adoWorkItemId={Number(item.externalId) || undefined} />
       </div>
     </article>
   );

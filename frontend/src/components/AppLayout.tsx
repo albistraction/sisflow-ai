@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, ChevronRight, HelpCircle, LogOut, Plus } from "lucide-react";
+import { ChevronRight, HelpCircle, LogOut, Plus } from "lucide-react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { AppSidebar } from "@/components/AppSidebar";
+import { NotificationBell } from "@/components/NotificationBell";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { ProtectedComponent } from "@/components/ProtectedComponent";
 import { api } from "@/lib/api";
@@ -40,12 +41,6 @@ export default function AppLayout() {
     : { title: "SisFlow", area: "Workspace" });
   const { data: me, error: meError } = useQuery({ queryKey: ["me"], queryFn: api.getMe, retry: false });
   const { error: rolesError } = useRole();
-  const { data: notificationCount } = useQuery({
-    queryKey: ["notification-count"],
-    queryFn: api.unreadNotificationCount,
-    refetchInterval: 30_000,
-  });
-
   useEffect(() => {
     if (meError?.message === "UNAUTHORIZED" || rolesError === "UNAUTHORIZED") navigate("/", { replace: true });
   }, [meError, rolesError, navigate]);
@@ -82,12 +77,7 @@ export default function AppLayout() {
                 <Button variant="ghost" size="icon" asChild className="hidden h-9 w-9 sm:inline-flex">
                   <Link to="/app/docs" aria-label="Ajuda e documentação"><HelpCircle className="h-[18px] w-[18px]" /></Link>
                 </Button>
-                <Button variant="ghost" size="icon" asChild className="relative h-9 w-9">
-                  <Link to="/app/inbox" aria-label="Notificações">
-                    <Bell className="h-[18px] w-[18px]" />
-                    {(notificationCount?.count ?? 0) > 0 && <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-destructive px-1 text-center text-[9px] font-bold leading-4 text-white">{Math.min(notificationCount?.count ?? 0, 99)}</span>}
-                  </Link>
-                </Button>
+                <NotificationBell />
                 <Button variant="ghost" size="sm" asChild className="h-9 gap-2 px-1.5 sm:px-2">
                   <Link to="/app/profile">
                     <Avatar className="h-7 w-7"><AvatarImage src={me?.avatarUrl} /><AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">{me?.name?.[0]?.toUpperCase() ?? "S"}</AvatarFallback></Avatar>

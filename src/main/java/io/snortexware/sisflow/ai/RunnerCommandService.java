@@ -40,8 +40,9 @@ public class RunnerCommandService {
             c.setStatus(RunnerCommand.Status.EXPIRED);
             if (c.getType() == RunnerCommand.Type.SCREEN) c.setError("A máquina " + (c.getTargetRunner() == null ? "" : c.getTargetRunner() + " ")
                     + "não respondeu: o 'sisflow-agent monitor' precisa estar rodando nela (versão 0.3.0 ou mais nova).");
-            else if (c.getType().workspace()) c.setError("A máquina que executou este run (" + (c.getTargetRunner() == null ? "runner" : c.getTargetRunner())
-                    + ") está offline. Inicie 'sisflow-agent monitor' nela, ou veja o último diff salvo em Alterações.");
+            else if (c.getType().workspace() || c.getType() == RunnerCommand.Type.PR_CHECKS) c.setError("A máquina que executou este run (" + (c.getTargetRunner() == null ? "runner" : c.getTargetRunner())
+                    + ") está offline. Inicie 'sisflow-agent monitor' nela"
+                    + (c.getType().workspace() ? ", ou veja o último diff salvo em Alterações." : "."));
             else c.setError("Nenhum runner online com acesso a " + c.getHost() + ". Rode 'sisflow-agent monitor' numa máquina com 'gh auth login --hostname "
                     + c.getHost() + "' (e VPN, se for o caso).");
             c.setFinishedAt(now);

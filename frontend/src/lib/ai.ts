@@ -24,7 +24,7 @@ export interface AdoFieldDef {
 }
 
 export type RunStatus = "QUEUED" | "CLAIMED" | "RUNNING" | "WAITING_APPROVAL" | "SUCCEEDED" | "FAILED" | "CANCELED";
-export type StepType = "AGENT" | "SHELL" | "GIT_COMMIT" | "GIT_PUSH" | "OPEN_PR" | "SET_STATE" | "COMMENT" | "APPROVAL";
+export type StepType = "AGENT" | "SHELL" | "GIT_COMMIT" | "GIT_PUSH" | "OPEN_PR" | "SET_STATE" | "COMMENT" | "APPROVAL" | "PR_CHECKS";
 
 export interface AgentTokenView {
   id: string; name: string; tokenPrefix: string; tenantWide: boolean; customerId?: string; customerName?: string;
@@ -80,6 +80,15 @@ export interface RunView {
   pullRequestUrl?: string; resultSummary?: string; errorMessage?: string; createdAt: string; finishedAt?: string; sourceUrl?: string;
   repositoryId?: string; retryOfRunId?: string; resumeFromStep?: number;
 }
+export type PrStageStatus = "SUCCESS" | "FAILED" | "RUNNING" | "PENDING" | "SKIPPED" | "CANCELED";
+export interface PrStage { name: string; status: PrStageStatus; url?: string; durationSec?: number }
+export interface PrPipeline { name: string; status: "SUCCESS" | "FAILED" | "RUNNING"; url?: string; stages: PrStage[] }
+/** Pipeline of a card's pull request, as the runner last read it. */
+export interface PrPipelineView {
+  runId: string; ticketId?: string; adoWorkItemId?: number; itemKey: string; pullRequestUrl?: string;
+  status: "SUCCESS" | "FAILED" | "RUNNING" | "NONE"; updatedAt: string; pipelines: PrPipeline[];
+}
+export interface QuestionView { id: string; runId: string; stepIndex?: number; question: string; answer?: string; answered: boolean; askedAt: string; answeredAt?: string }
 export interface RunEvent { id: number; stepIndex?: number; level: string; kind: string; message: string; createdAt: string }
 export interface StartRunInput {
   workflowId?: string; ticketId?: string; adoConnectionId?: string; adoWorkItemId?: number; repository?: string; repositoryId?: string;
@@ -183,6 +192,20 @@ export const aiApi = {
   start: (body: StartRunInput) => j<RunView>(api.post("/ai/runs", body)),
   cancel: (id: string) => j<RunView>(api.post(`/ai/runs/${id}/cancel`)),
   approve: (id: string) => j<RunView>(api.post(`/ai/runs/${id}/approve`)),
+  prPipelines: () => j<PrPipelineView[]>(api.get("/ai/pr-pipelines")),
+  prPipeline: (id: string) => j<PrPipelineView | "">(api.get(`/ai/runs/${id}/pr-pipeline`)).then((r) => (r ? r : null)),
+  /** Asks the runner to read the pipeline again and waits for it. */
+  refreshPrPipeline: async (id: string) => {
+    let c = await j<CommandView>(api.post(`/ai/runs/${id}/pr-pipeline/refresh`));
+    const started = Date.now();
+    while ((c.status === "PENDING" || c.status === "CLAIMED") && Date.now() - started < 120_000) {
+      await new Promise((r) => setTimeout(r, 1500));
+      c = await aiApi.workspaceCommand(c.id);
+    }
+    if (c.status !== "DONE") throw new Error(c.error || "A máquina do runner não respondeu.");
+  },
+  questions: (id: string) => j<QuestionView[]>(api.get(`/ai/runs/${id}/questions`)),
+  answerQuestion: (id: string, questionId: string, answer: string) => j<QuestionView>(api.post(`/ai/runs/${id}/questions/${questionId}/answer`, { answer })),
   /** Continues from the failed step; restart=true runs the whole workflow again. */
   retry: (id: string, restart = false) => j<RunView>(api.post(`/ai/runs/${id}/retry${restart ? "?restart=true" : ""}`)),
 };
@@ -213,6 +236,7 @@ export const STEP_TYPES: Array<{ value: StepType; label: string; hint: string }>
   { value: "SET_STATE", label: "Mover card", hint: "Muda o estado no ADO ou o status no SisFlow. Use {active}, {review}, {done} ou o nome." },
   { value: "COMMENT", label: "Comentar no card", hint: "Publica a mensagem no card de origem." },
   { value: "APPROVAL", label: "Aguardar aprovação", hint: "Pausa até alguém aprovar o run no app." },
+  { value: "PR_CHECKS", label: "Pipeline do PR", hint: "O runner acompanha a pipeline do pull request (gh / az) até terminar: falha o run se ela falhar, é pulado se o PR não tiver pipeline. O timeout limita a espera." },
 ];
 
 export const PLACEHOLDERS = "{key} {title} {branch} {baseBranch} {repository} {workItemId} {summary} {prUrl} {runUrl}";

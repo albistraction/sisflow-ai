@@ -2,6 +2,8 @@ import { ghHosts, listRepos, createRepo } from "./gh.js";
 import { handleWorkspaceCommand } from "./remote.js";
 import { startScreenSession } from "./screen.js";
 import { sleep } from "./api.js";
+import { fetchPrChecks } from "./pr-checks.js";
+import { setGitCredential } from "./proc.js";
 
 /**
  * Serves runner commands: work the SisFlow server cannot reach, such as listing or creating repositories on a
@@ -37,6 +39,14 @@ export async function handle(api, cmd, log = console.log, config = {}) {
     } else if (cmd.type === "SCREEN") {
       const p = cmd.payload || {};
       result = await startScreenSession({ offer: p.offer, iceServers: p.iceServers, viewer: p.viewer, log, config });
+    } else if (cmd.type === "PR_CHECKS") {
+      // "Atualizar" on the card: read the pull request's pipeline here and report it on the run.
+      const p = cmd.payload || {};
+      log(`↻ Lendo a pipeline do PR ${p.url} para o app…`);
+      if (cmd.gitCredential?.token) setGitCredential(cmd.gitCredential.host, cmd.gitCredential.token);
+      const snapshot = await (config.fetchPrChecks || fetchPrChecks)(p.url);
+      await api.prChecks(p.runId, snapshot);
+      result = { status: snapshot.status };
     } else if (String(cmd.type).startsWith("WS_")) {
       result = await handleWorkspaceCommand(api, cmd, log, config);
     } else {

@@ -26,11 +26,14 @@ public class AgentApiController {
     private final RunnerCommandService commands;
     private final io.snortexware.sisflow.repositories.CustomerRepository customers;
     private final RemoteWorkspaceService workspace;
+    private final RunInsightsService insights;
 
     public AgentApiController(AgentRunService runs, AdoConnectionService adoConnections, AgentWorkflowService workflows,
                               RepositoryService repositories, RunnerCommandService commands,
-                              io.snortexware.sisflow.repositories.CustomerRepository customers, RemoteWorkspaceService workspace) {
+                              io.snortexware.sisflow.repositories.CustomerRepository customers, RemoteWorkspaceService workspace,
+                              RunInsightsService insights) {
         this.workspace = workspace;
+        this.insights = insights;
         this.runs = runs;
         this.adoConnections = adoConnections;
         this.workflows = workflows;
@@ -143,7 +146,7 @@ public class AgentApiController {
                     body.put("type", c.getType().name());
                     body.put("host", c.getHost());
                     body.put("payload", commands.payload(c));
-                    if (c.getType() == RunnerCommand.Type.WS_COMMIT && c.getRunId() != null) {
+                    if ((c.getType() == RunnerCommand.Type.WS_COMMIT || c.getType() == RunnerCommand.Type.PR_CHECKS) && c.getRunId() != null) {
                         // Push with the token saved in SisFlow (not persisted in the command).
                         runs.gitCredential(runs.get(t.getTenantId(), c.getRunId()), t).ifPresent(cred -> body.put("gitCredential", cred));
                     }
@@ -223,6 +226,23 @@ public class AgentApiController {
     public ResponseEntity<Void> result(HttpServletRequest request, @PathVariable UUID id, @Valid @RequestBody AiDtos.ResultRequest req) {
         runs.reportResult(token(request), id, req);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Pipeline of the run's pull request, read on the runner. Accepted after the run ended too (refresh from the card). */
+    @PostMapping("/runs/{id}/pr-checks")
+    public Map<String, Object> prChecks(HttpServletRequest request, @PathVariable UUID id, @RequestBody com.fasterxml.jackson.databind.JsonNode body) {
+        return Map.of("status", insights.savePrChecks(token(request), id, body));
+    }
+
+    /** The agent asks the person who started the run; it then polls the question until it is answered. */
+    @PostMapping("/runs/{id}/questions")
+    public ResponseEntity<AiDtos.QuestionView> ask(HttpServletRequest request, @PathVariable UUID id, @Valid @RequestBody AiDtos.AskRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(AiDtos.QuestionView.of(insights.ask(token(request), id, req.question())));
+    }
+
+    @GetMapping("/runs/{id}/questions/{questionId}")
+    public AiDtos.QuestionView question(HttpServletRequest request, @PathVariable UUID id, @PathVariable UUID questionId) {
+        return AiDtos.QuestionView.of(insights.questionForRunner(token(request), id, questionId));
     }
 
     @PostMapping("/runs/{id}/complete")

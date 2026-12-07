@@ -18,6 +18,7 @@ Uso:
   sisflow-agent repos list
   sisflow-agent config set <chave> <valor>                      ex.: reposDir, allowShell, pollSeconds, claudePath
   sisflow-agent install-mcp                                     registra o MCP no Claude Code (escopo user)
+  sisflow-agent pr-checks <url-do-pr> [--json]                  lê a pipeline do pull request (gh / az) como o card mostra
   sisflow-agent doctor                                          verifica token, git, Claude Code e repositórios
   sisflow-agent rustdesk [id|setup]                             ID do RustDesk desta máquina / aplica o servidor privado do SisFlow
 
@@ -114,6 +115,15 @@ ${results.length} repositório(s): ${created} projeto(s) criado(s). Clones mapea
       config[key] = value;
       saveConfig(config);
       console.log(`✔ ${key} = ${JSON.stringify(value)}`);
+      break;
+    }
+    case "pr-checks": {
+      const url = args.find((a) => !a.startsWith("--"));
+      if (!url) throw new Error("Uso: sisflow-agent pr-checks <url-do-pr> [--json]");
+      const { fetchPrChecks, describeChecks } = await import("../src/pr-checks.js");
+      const snapshot = await fetchPrChecks(url);
+      console.log(args.includes("--json") ? JSON.stringify(snapshot, null, 2) : `${snapshot.status}\n${describeChecks(snapshot)}`);
+      if (snapshot.status === "FAILED") process.exitCode = 1;
       break;
     }
     case "install-mcp": {

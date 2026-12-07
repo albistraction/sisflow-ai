@@ -256,7 +256,7 @@ export interface QueryDefinition{id:string;name:string;description?:string;query
 
 export interface WorkLabel { id: string; name: string; color: string; description?: string; }
 export interface WorkItemRelation { id: string; source: Ticket; target: Ticket; relationType: "BLOCKS" | "RELATES_TO" | "DUPLICATES"; createdBy?: UserProfile; createdAt?: string; }
-export interface AppNotification { id: string; actor?: UserProfile; ticket?: Ticket; type: string; title: string; body?: string; readAt?: string; createdAt: string; }
+export interface AppNotification { id: string; actor?: UserProfile; ticket?: Ticket; type: string; title: string; body?: string; linkUrl?: string; readAt?: string; createdAt: string; }
 export interface SearchResult { id: string; code: number; title: string; status?: string; statusColor?: string; priority: Priority; type: TicketType; assignee?: string; project?: string; dueDate?: string; }
 export interface AnalyticsOverview { openItems: number; completedThisWeek: number; overdue: number; unassigned: number; pointsByStatus: Array<{name:string;color:string;items:number;points:number}>; weeklyThroughput: Array<{day:string;completed:number}>; activeSprint?: Record<string, unknown>; }
 export interface SavedView { id:string; name:string; viewType:"LIST"|"BOARD"|"ROADMAP"; filtersJson:string; shared:boolean; owner:UserProfile; }

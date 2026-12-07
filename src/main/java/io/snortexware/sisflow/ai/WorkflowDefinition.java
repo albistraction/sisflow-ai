@@ -20,13 +20,15 @@ import java.util.Set;
  *   <li>SET_STATE — moves the source card: ADO state or SisFlow status. {@code state} accepts {active} {review} {done}.</li>
  *   <li>COMMENT — posts {@code message} on the source card.</li>
  *   <li>APPROVAL — pauses until someone approves the run in the app.</li>
+ *   <li>PR_CHECKS — follows the pipeline of the pull request on the runner (gh / az) until it ends; fails when the pipeline fails,
+ *       is skipped when the PR has none. {@code timeoutMinutes} caps the wait.</li>
  * </ul>
  * Text fields accept placeholders: {key} {title} {branch} {baseBranch} {repository} {prUrl} {summary} {workItemId}.
  */
 public final class WorkflowDefinition {
     private WorkflowDefinition() {}
 
-    public static final Set<String> STEP_TYPES = Set.of("AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL");
+    public static final Set<String> STEP_TYPES = Set.of("AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL", "PR_CHECKS");
     public static final Set<String> PERMISSION_MODES = Set.of("acceptEdits", "auto", "plan", "manual", "dontAsk", "bypassPermissions");
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -120,12 +122,13 @@ public final class WorkflowDefinition {
         Step review = new Step("SET_STATE", "Mover card para revisão", null, null, null, "{review}", null, null, null, null, null, true, null);
         Step plan = new Step("AGENT", "Planejar", PLAN, null, null, null, null, null, "plan", null, null, null, 30);
         Step planComment = new Step("COMMENT", "Publicar plano no card", null, null, "🤖 Plano proposto pela IA:\n\n{summary}", null, null, null, null, null, null, true, null);
+        Step checks = new Step("PR_CHECKS", "Acompanhar pipeline do PR", null, null, null, null, null, null, null, null, null, null, 30);
         Step approval = new Step("APPROVAL", "Aguardar aprovação do plano", null, null, "Aprove o plano para continuar", null, null, null, null, null, null, null, null);
         return List.of(
                 new Template("Desenvolver e abrir PR", "Implementa, testa, faz commit/push, abre PR em draft e move o card para revisão.",
-                        true, "acceptEdits", DEFAULT_ALLOWED_TOOLS, List.of(activate, implement, verify, commit, push, pr, comment, review)),
+                        true, "acceptEdits", DEFAULT_ALLOWED_TOOLS, List.of(activate, implement, verify, commit, push, pr, comment, review, checks)),
                 new Template("Planejar, aprovar e desenvolver", "Gera um plano, publica no card, espera aprovação no app e então implementa e abre PR.",
-                        false, "acceptEdits", DEFAULT_ALLOWED_TOOLS, List.of(activate, plan, planComment, approval, implement, verify, commit, push, pr, comment, review)),
+                        false, "acceptEdits", DEFAULT_ALLOWED_TOOLS, List.of(activate, plan, planComment, approval, implement, verify, commit, push, pr, comment, review, checks)),
                 new Template("Somente implementar", "Implementa e faz commit local, sem push nem PR. Bom para revisar antes de publicar.",
                         false, "acceptEdits", DEFAULT_ALLOWED_TOOLS, List.of(implement, verify, commit))
         );

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { aiApi, ACTIVE_STATUSES, errorMessage, type RunEvent } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { RunStatusBadge } from "@/components/ai/RunBits";
+import { RunPipeline, RunQuestions } from "@/components/ai/PrPipeline";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RemoteAccessButton } from "@/components/ai/RemoteAccessButton";
@@ -102,6 +103,9 @@ export default function AiRunDetail() {
               </div>)}
         </div>
       </div>
+
+      <RunQuestions runId={run.id} live={isActive} />
+      <RunPipeline runId={run.id} pullRequestUrl={run.pullRequestUrl} live={isActive} />
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="sf-panel h-fit p-4">

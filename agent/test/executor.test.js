@@ -207,3 +207,65 @@ test("PR on the runner: GitHub MCP first, and a clear failure when there is no M
     server.close();
   }
 });
+
+test("PR_CHECKS follows the pull request pipeline: reports it, fails the run when it fails, skips when there is none", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sisflow-checks-"));
+  const origin = path.join(tmp, "origin.git");
+  const clone = path.join(tmp, "app");
+  execFileSync("git", ["init", "--bare", "-b", "main", origin]);
+  execFileSync("git", ["clone", origin, clone], { stdio: "ignore" });
+  g(clone, "config", "user.email", "t@t"); g(clone, "config", "user.name", "t");
+  fs.writeFileSync(path.join(clone, "README.md"), "x\n");
+  g(clone, "add", "."); g(clone, "commit", "-m", "init"); g(clone, "push", "origin", "main");
+
+  const calls = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      calls.push({ url: req.url, json: body ? JSON.parse(body) : null });
+      res.setHeader("Content-Type", "application/json");
+      if (req.url.endsWith("/events")) { res.statusCode = 204; return res.end(); }
+      res.end(JSON.stringify({ status: "RUNNING" }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const stage = (name, status) => ({ name, status });
+  const snap = (status, stages) => ({ provider: "GITHUB", url: "https://github.com/acme/app/pull/5", status, pipelines: stages ? [{ name: "CI", status, stages }] : [] });
+  const config = {
+    url: `http://127.0.0.1:${server.address().port}`, token: "sfa_test", runnerName: "test",
+    repos: { app: clone }, worktreesDir: path.join(tmp, "wt"), keepWorktrees: false, prChecksPollMs: 5, prChecksGraceMs: 20,
+  };
+  const base = { itemKey: "SF-2", title: "T", source: "SISFLOW", repository: "app", baseBranch: "main", branchName: "ai/checks",
+    taskContext: "#", runUrl: "http://x", pullRequestUrl: "https://github.com/acme/app/pull/5",
+    workflow: { steps: [{ type: "PR_CHECKS", name: "Pipeline", timeoutMinutes: 1 }] } };
+  const quiet = { log() {}, warn() {}, error() {} };
+  const runWith = async (id, sequence) => {
+    calls.length = 0;
+    let i = 0;
+    await executeRun(createClient(config), { ...config, fetchPrChecks: async () => sequence[Math.min(i++, sequence.length - 1)] }, { ...base, id }, quiet);
+    return { done: calls.find((c) => c.url.endsWith("/complete")).json, reported: calls.filter((c) => c.url.endsWith("/pr-checks")).map((c) => c.json.status),
+      step: calls.filter((c) => /\/steps\/0$/.test(c.url)).map((c) => c.json.status) };
+  };
+  try {
+    // Running, then green: every snapshot is reported and the step succeeds.
+    let r = await runWith("eeeeeeee-0000-0000-0000-000000000005", [snap("RUNNING", [stage("build", "RUNNING")]), snap("SUCCESS", [stage("build", "SUCCESS")])]);
+    assert.equal(r.done.status, "SUCCEEDED", JSON.stringify(r.done));
+    assert.deepEqual(r.reported, ["RUNNING", "SUCCESS"]);
+    // Red: the step and the run fail, naming the stage.
+    r = await runWith("eeeeeeee-0000-0000-0000-000000000006", [snap("FAILED", [stage("build", "SUCCESS"), stage("test", "FAILED")])]);
+    assert.equal(r.done.status, "FAILED");
+    assert.match(r.done.error, /Pipeline do PR falhou[\s\S]*✖ test/);
+    // No pipeline after the grace period: skipped, the run still succeeds.
+    r = await runWith("eeeeeeee-0000-0000-0000-000000000007", [snap("NONE")]);
+    assert.equal(r.done.status, "SUCCEEDED");
+    assert.deepEqual(r.step, ["STARTED", "SKIPPED"]);
+    // The runner cannot read it (no gh/az): skipped with the reason, not a failed run.
+    calls.length = 0;
+    await executeRun(createClient(config), { ...config, fetchPrChecks: async () => { throw new Error("gh não encontrado"); } }, { ...base, id: "eeeeeeee-0000-0000-0000-000000000008" }, quiet);
+    assert.equal(calls.find((c) => c.url.endsWith("/complete")).json.status, "SUCCEEDED");
+    assert.match(calls.find((c) => /\/steps\/0$/.test(c.url) && c.json.status === "SKIPPED").json.summary, /gh não encontrado/);
+  } finally {
+    server.close();
+  }
+});

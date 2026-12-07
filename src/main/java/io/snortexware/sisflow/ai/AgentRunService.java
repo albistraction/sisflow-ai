@@ -46,6 +46,7 @@ public class AgentRunService {
     private final GitAccountService gitAccounts;
     private final GitHubClient github;
     private final io.snortexware.sisflow.repositories.ProjectRepository projects;
+    private final RunNotifier notifier;
     private final String appBaseUrl;
     private final int staleMinutes;
 
@@ -54,7 +55,7 @@ public class AgentRunService {
                            TicketStatusConfigRepository statuses, TicketInteractionRepository interactions,
                            UserProfileRepository users, AuthorizationService authorization, ObjectMapper mapper,
                            RepositoryService repositories, GitAccountService gitAccounts, GitHubClient github,
-                           io.snortexware.sisflow.repositories.ProjectRepository projects,
+                           io.snortexware.sisflow.repositories.ProjectRepository projects, RunNotifier notifier,
                            @Value("${app.base.url:http://localhost:3000}") String appBaseUrl,
                            @Value("${ai.runner.stale-minutes:10}") int staleMinutes) {
         this.runs = runs;
@@ -72,6 +73,7 @@ public class AgentRunService {
         this.gitAccounts = gitAccounts;
         this.github = github;
         this.projects = projects;
+        this.notifier = notifier;
         this.appBaseUrl = appBaseUrl.replaceAll("/+$", "");
         this.staleMinutes = staleMinutes;
     }
@@ -264,7 +266,7 @@ public class AgentRunService {
         return events.existsByRunIdAndStepIndexAndKind(runId, index, "STEP_STARTED");
     }
 
-    private void requireOwnerOrModerator(AgentRun run, UUID userId) {
+    void requireOwnerOrModerator(AgentRun run, UUID userId) {
         if (!run.getStartedBy().equals(userId) && !authorization.isModeratorOrAbove(userId)) throw AiException.forbidden();
     }
 
@@ -284,6 +286,7 @@ public class AgentRunService {
         run.setHeartbeatAt(now);
         runs.save(run);
         log(run.getId(), null, "INFO", "STATUS", "Run assumido pelo runner " + (host == null ? token.getName() : host) + ".");
+        notifier.notify(run, "IA começou a trabalhar", "O runner " + (host == null ? token.getName() : host) + " assumiu \"" + run.getTitle() + "\".");
         return Optional.of(run);
     }
 
@@ -347,6 +350,7 @@ public class AgentRunService {
         run.setHeartbeatAt(OffsetDateTime.now());
         runs.save(run);
         log(run.getId(), run.getCurrentStep(), "WARN", "APPROVAL", "⏸ Aguardando aprovação: " + (blank(message) == null ? "aprove no app para continuar" : message));
+        notifier.notify(run, "Aguardando sua aprovação", blank(message) == null ? "Aprove no app para a IA continuar." : message);
         return run;
     }
 
@@ -485,10 +489,15 @@ public class AgentRunService {
         finish(run, status, blank(req.summary()), blank(req.error()));
         log(run.getId(), null, status == AgentRun.Status.SUCCEEDED ? "INFO" : "ERROR", "STATUS",
                 status == AgentRun.Status.SUCCEEDED ? "🏁 Workflow concluído." : "Workflow falhou: " + (req.error() == null ? "erro desconhecido" : req.error()));
+        if (status == AgentRun.Status.SUCCEEDED) {
+            notifier.notify(run, "IA concluiu a tarefa", run.getPullRequestUrl() != null ? "Pull request: " + run.getPullRequestUrl() : run.getTitle());
+        } else {
+            notifier.notify(run, "A IA parou com erro", req.error() == null ? "Erro desconhecido. Abra o run para ver o que aconteceu." : req.error());
+        }
         return run;
     }
 
-    private AgentRun activeForRunner(AgentToken token, UUID runId) {
+    AgentRun activeForRunner(AgentToken token, UUID runId) {
         AgentRun run = forRunner(token, runId);
         if (run.getStatus().isTerminal()) throw new AiException(HttpStatus.CONFLICT, "RUN_" + run.getStatus().name());
         return run;
@@ -509,6 +518,7 @@ public class AgentRunService {
         for (AgentRun run : runs.findStale(OffsetDateTime.now().minusMinutes(staleMinutes))) {
             finish(run, AgentRun.Status.FAILED, null, "Runner parou de responder (sem heartbeat por " + staleMinutes + " min)");
             log(run.getId(), null, "ERROR", "STATUS", "Runner sem heartbeat; run marcado como falho. Use \"Tentar novamente\".");
+            notifier.notify(run, "A IA parou com erro", "O runner parou de responder (sem heartbeat por " + staleMinutes + " min).");
         }
     }
 
@@ -599,7 +609,7 @@ public class AgentRunService {
                 .orElse(null);
     }
 
-    private void log(UUID runId, Integer step, String level, String kind, String message) {
+    void log(UUID runId, Integer step, String level, String kind, String message) {
         events.save(AgentRunEvent.builder().runId(runId).stepIndex(step).level(level).kind(kind).message(truncate(message, 8000)).build());
     }
 

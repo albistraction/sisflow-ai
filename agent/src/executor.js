@@ -7,6 +7,7 @@ import { render, runVars } from "./template.js";
 import { parseRemote } from "./repo-ref.js";
 import { activeWorkspaces, uploadDiff } from "./remote.js";
 import { sleep } from "./api.js";
+import { fetchPrChecks, describeChecks } from "./pr-checks.js";
 
 class Canceled extends Error {}
 
@@ -266,6 +267,35 @@ async function executeStep(ctx) {
       }
     }
 
+    case "PR_CHECKS": {
+      if (!state.prUrl) return { skipped: true, summary: "Sem pull request neste run; nada para acompanhar." };
+      // A pipeline takes a moment to show up after the PR opens: only conclude "none" after the grace period.
+      const pollMs = config.prChecksPollMs ?? 20_000;
+      const graceMs = config.prChecksGraceMs ?? 90_000;
+      const limitMs = (step.timeoutMinutes || 30) * 60_000;
+      const started = Date.now();
+      emit("INFO", "PR_CHECKS", `Acompanhando a pipeline de ${state.prUrl}…`);
+      let last = "";
+      for (;;) {
+        checkCanceled();
+        let snapshot;
+        try {
+          snapshot = await (config.fetchPrChecks || fetchPrChecks)(state.prUrl);
+        } catch (e) {
+          return { skipped: true, summary: `Não deu para ler a pipeline do PR neste runner: ${e.message.slice(0, 600)}` };
+        }
+        await api.prChecks(run.id, snapshot).catch((e) => emit("WARN", "PR_CHECKS", `Falha ao enviar a pipeline ao SisFlow: ${e.message}`));
+        const text = describeChecks(snapshot);
+        if (text !== last) { emit("INFO", "PR_CHECKS", text); last = text; }
+        if (snapshot.status === "SUCCESS") return { summary: `Pipeline do PR passou.\n\n${text}` };
+        if (snapshot.status === "FAILED") throw new Error(`Pipeline do PR falhou.\n\n${text}`);
+        const waited = Date.now() - started;
+        if (snapshot.status === "NONE" && waited >= graceMs) return { skipped: true, summary: "O PR não tem pipeline." };
+        if (waited >= limitMs) return { skipped: true, summary: `A pipeline ainda não terminou após ${step.timeoutMinutes || 30} min; atualize pelo card.\n\n${text}` };
+        await sleep(pollMs);
+      }
+    }
+
     default:
       return { skipped: true, summary: `Tipo de passo desconhecido: ${step.type}` };
   }
@@ -283,6 +313,7 @@ function buildPrompt(run, workflow, step, vars, first) {
         `- Repositório: ${run.repository || "(local)"} · branch de trabalho: ${run.branchName} · base: ${vars.baseBranch}`,
         "- Você está em um git worktree dedicado a este card. Não troque de branch e não faça push (o workflow faz).",
         "- Ferramentas MCP `sisflow` disponíveis: sisflow_get_task (contexto completo), sisflow_log (registrar progresso no app), sisflow_comment (comentar no card).",
+        "- Dúvida que bloqueia ou muda a implementação (requisito ambíguo, decisão de produto, credencial que falta): pergunte com sisflow_ask e espere a resposta; quem iniciou o run responde pelo SisFlow. Não use para o que você consegue decidir lendo o código.",
         `- Acompanhe em: ${run.runUrl}`,
       ].join("\n"),
     );

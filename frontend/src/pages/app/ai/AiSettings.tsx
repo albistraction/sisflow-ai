@@ -278,7 +278,7 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft({ ...draft, [k]: v });
   const setStep = (i: number, patch: Partial<WorkflowStep>) => set("steps", draft.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const move = (i: number, d: number) => { const s = [...draft.steps]; const [x] = s.splice(i, 1); s.splice(i + d, 0, x); set("steps", s); };
-  const add = (type: StepType) => set("steps", [...draft.steps, { type, name: STEP_TYPES.find((t) => t.value === type)!.label, ...(type === "SET_STATE" ? { state: "{review}" } : {}), ...(type === "COMMENT" ? { message: "{summary}" } : {}), ...(type === "AGENT" ? { prompt: "" } : {}), ...(type === "OPEN_PR" ? { draft: true, message: "{summary}" } : {}) }]);
+  const add = (type: StepType) => set("steps", [...draft.steps, { type, name: STEP_TYPES.find((t) => t.value === type)!.label, ...(type === "SET_STATE" ? { state: "{review}" } : {}), ...(type === "COMMENT" ? { message: "{summary}" } : {}), ...(type === "PR_CHECKS" ? { timeoutMinutes: 30 } : {}), ...(type === "AGENT" ? { prompt: "" } : {}), ...(type === "OPEN_PR" ? { draft: true, message: "{summary}" } : {}) }]);
 
   return (
     <div className="space-y-4">
@@ -305,6 +305,7 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
                   <Input className="h-8 text-xs" type="number" placeholder="Timeout (min)" value={s.timeoutMinutes ?? ""} onChange={(e) => setStep(i, { timeoutMinutes: e.target.value ? Number(e.target.value) : undefined })} />
                 </div>
               </>}
+              {s.type === "PR_CHECKS" && <Input className="h-8 w-56 text-xs" type="number" min={1} placeholder="Esperar a pipeline por até (min)" value={s.timeoutMinutes ?? ""} onChange={(e) => setStep(i, { timeoutMinutes: e.target.value ? Number(e.target.value) : undefined })} />}
               {s.type === "SHELL" && <Input className="font-mono text-xs" value={s.command ?? ""} onChange={(e) => setStep(i, { command: e.target.value })} placeholder="npm test" />}
               {(s.type === "GIT_COMMIT" || s.type === "COMMENT" || s.type === "OPEN_PR" || s.type === "APPROVAL") && <Textarea rows={s.type === "GIT_COMMIT" ? 1 : 3} className="text-xs" value={s.message ?? ""} onChange={(e) => setStep(i, { message: e.target.value })} placeholder={s.type === "OPEN_PR" ? "Descrição do PR: {summary}" : s.type === "GIT_COMMIT" ? "{key}: {title}" : "Mensagem"} />}
               {s.type === "SET_STATE" && <Input value={s.state ?? ""} onChange={(e) => setStep(i, { state: e.target.value })} placeholder="{active} | {review} | {done} | nome exato" />}

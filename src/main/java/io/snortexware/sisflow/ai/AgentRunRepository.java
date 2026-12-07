@@ -15,6 +15,7 @@ public interface AgentRunRepository extends JpaRepository<AgentRun, UUID> {
     Optional<AgentRun> findByIdAndTenantId(UUID id, UUID tenantId);
     List<AgentRun> findByTenantIdOrderByCreatedAtDesc(UUID tenantId, Pageable pageable);
     List<AgentRun> findByTenantIdAndTicketIdOrderByCreatedAtDesc(UUID tenantId, UUID ticketId);
+    List<AgentRun> findByTenantIdAndPrChecksStatusIsNotNullOrderByCreatedAtDesc(UUID tenantId, Pageable pageable);
     List<AgentRun> findByTenantIdAndStartedByAndStatusInOrderByCreatedAtDesc(UUID tenantId, UUID startedBy, List<AgentRun.Status> statuses);
 
     /** Oldest queued run visible to a runner. SKIP LOCKED lets several runners poll concurrently without double claims. */

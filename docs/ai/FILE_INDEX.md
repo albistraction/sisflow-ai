@@ -8,6 +8,7 @@
 | `frontend/src/App.tsx` | Project source or configuration file. |
 | `frontend/src/components/ai/DiffView.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/PlayDialog.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/ai/PrPipeline.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RemoteAccessButton.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RemoteAccessSettings.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RemoteScreen.tsx` | Reusable product component or application shell. |
@@ -20,12 +21,15 @@
 | `frontend/src/components/AuditLog.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ColorPicker.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/GlobalSearch.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/Logo.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/MarkdownEditor.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/NavLink.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/NotificationBell.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/OnboardingTutorial.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/PermissionManagement.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ProtectedComponent.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/RoleManagement.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/ThemeToggle.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ui/accordion.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/alert-dialog.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/alert.tsx` | Reusable UI primitive; keep business logic out. |
@@ -77,9 +81,11 @@
 | `frontend/src/components/ui/use-toast.ts` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/UserRoleAssignment.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/WorkItemPlanning.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/workitems/AdoBoard.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/workitems/AdoPanels.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/workitems/fields.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/workitems/RichText.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/workitems/WorkItemDialog.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/workitems/WorkItemForm.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/workitems/workItemMeta.tsx` | Reusable product component or application shell. |
 | `frontend/src/hooks/use-mobile.tsx` | Reusable React state/permission hook. |
@@ -212,6 +218,8 @@
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunEventRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunner.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunnerRepository.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/AgentRunQuestion.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/AgentRunQuestionRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentToken.java` | Project source or configuration file. |
@@ -235,9 +243,12 @@
 | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RepoRef.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RepositoryService.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunInsightsController.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunInsightsService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommand.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommandRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommandService.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunNotifier.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/WorkflowDefinition.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/config/BootstrapAdminInitializer.java` | Runtime wiring and infrastructure configuration. |
 | `src/main/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfig.java` | Runtime wiring and infrastructure configuration. |
@@ -506,13 +517,15 @@
 | `src/main/java/io/snortexware/sisflow/SisflowApplication.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/validation/Cnpj.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/validation/CnpjValidator.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/AdoBoardQueryTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AdoFormatTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AiPipelineUnitTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RepoRefTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/RunInsightsServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfigTest.java` | Runtime wiring and infrastructure configuration. |
 | `src/test/java/io/snortexware/sisflow/security/AgentTokenAuthFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
 | `src/test/java/io/snortexware/sisflow/security/BrowserRequestOriginFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
 | `src/test/java/io/snortexware/sisflow/services/JenkinsRemoteClientTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **510**.
+Total indexed source files: **523**.

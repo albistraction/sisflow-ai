@@ -53,6 +53,10 @@ public class AgentRun {
     @Column(name = "approval_requested_at") private OffsetDateTime approvalRequestedAt;
     @Column(name = "approved_by") private UUID approvedBy;
     @Column(name = "pull_request_url") private String pullRequestUrl;
+    /** Pipeline of the pull request as the runner last saw it (JSON), its overall status and when it was read. */
+    @Column(name = "pr_checks", columnDefinition = "TEXT") private String prChecks;
+    @Column(name = "pr_checks_status") private String prChecksStatus;
+    @Column(name = "pr_checks_updated_at") private OffsetDateTime prChecksUpdatedAt;
     @Column(name = "result_summary", columnDefinition = "TEXT") private String resultSummary;
     @Column(name = "error_message") private String errorMessage;
     @Column(name = "created_at", updatable = false) private OffsetDateTime createdAt;
