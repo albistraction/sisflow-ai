@@ -38,6 +38,23 @@ public class AdoItemService {
         this.jdbc = jdbc;
     }
 
+    /** True when the ticket mirrors an Azure DevOps work item. */
+    public static boolean isLinked(Ticket t) {
+        return AdoBoardSyncService.SOURCE.equals(t.getExternalSource()) && t.getExternalConnectionId() != null
+                && t.getExternalId() != null && t.getExternalId().matches("[0-9]{1,18}");
+    }
+
+    /**
+     * Writes a comment made in SisFlow to the linked work item's discussion. Azure shows the connection's token owner as
+     * the author, so the text starts with who wrote it. Throws when Azure refuses: the caller decides what to do.
+     */
+    public void mirrorComment(UUID tenantId, Ticket ticket, String authorName, String message) {
+        if (!isLinked(ticket) || message == null || message.isBlank()) return;
+        AdoConnection connection = connections.get(tenantId, ticket.getExternalConnectionId());
+        String author = authorName == null || authorName.isBlank() ? "SisFlow" : authorName.replaceAll("[^\\p{L}\\p{N} .'-]", "");
+        client.addComment(connection, Long.parseLong(ticket.getExternalId()), "**" + author + "** (via SisFlow):\n\n" + message);
+    }
+
     private Linked linked(UUID tenantId, UUID ticketId) {
         Ticket t = tickets.findByIdAndTenantId(ticketId, tenantId).orElseThrow(() -> AiException.notFound("TICKET"));
         if (!AdoBoardSyncService.SOURCE.equals(t.getExternalSource()) || t.getExternalConnectionId() == null)
@@ -72,9 +89,10 @@ public class AdoItemService {
         Linked l = linked(tenantId, ticketId);
         authorization.validateCanViewTicket(userId, l.ticket());
         return jdbc.query("""
-                SELECT external_assignee_name, MAX(external_assignee_email) AS email FROM tickets
-                WHERE tenant_id = ? AND external_connection_id = ? AND external_assignee_name IS NOT NULL
-                GROUP BY external_assignee_name ORDER BY external_assignee_name LIMIT 300""",
+                SELECT t.external_assignee_name, MAX(t.external_assignee_email) AS email
+                FROM tickets t JOIN customers c ON c.id = t.customer_id
+                WHERE c.tenant_id = ? AND t.external_connection_id = ? AND t.external_assignee_name IS NOT NULL
+                GROUP BY t.external_assignee_name ORDER BY t.external_assignee_name LIMIT 300""",
                 (rs, i) -> new Person(rs.getString(1), rs.getString(2)), tenantId, l.connection().getId());
     }
 

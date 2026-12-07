@@ -10,6 +10,7 @@ import io.snortexware.sisflow.repositories.UserProfileRepository;
 import io.snortexware.sisflow.security.exceptions.AppException;
 import io.snortexware.sisflow.security.TenantContext;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TicketInteractionService {
@@ -27,6 +29,7 @@ public class TicketInteractionService {
     private final AuthorizationService authorizationService;
     private final TenantContext tenantContext;
     private final NotificationService notificationService;
+    private final io.snortexware.sisflow.ai.AdoItemService adoItems;
 
     @Transactional
     public TicketInteraction post(UUID ticketId, UUID callerId, CreateInteractionRequest request) {
@@ -48,6 +51,17 @@ public class TicketInteractionService {
                 .createdAt(OffsetDateTime.now())
                 .build();
 
+        // A card mirrored from Azure DevOps: the comment goes to the work item too. Internal notes stay in SisFlow.
+        // If Azure refuses, nothing is saved, so the two never disagree in silence.
+        if (!request.isInternal() && io.snortexware.sisflow.ai.AdoItemService.isLinked(ticket)) {
+            try {
+                adoItems.mirrorComment(tenantContext.getCurrentTenant(), ticket, user.getName(), request.getMessage());
+            } catch (RuntimeException e) {
+                log.warn("Azure DevOps refused the comment on work item {}: {}", ticket.getExternalId(), e.getMessage());
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                        "O Azure DevOps não aceitou o comentário; ele não foi salvo.");
+            }
+        }
         TicketInteraction saved=ticketInteractionRepository.save(interaction);
         if(!customer&&!request.isInternal()&&ticket.getFirstResponseAt()==null){ticket.setFirstResponseAt(OffsetDateTime.now());ticketRepository.save(ticket);}
         if(customer){ticket.setWaitingCustomerAt(null);ticketRepository.save(ticket);if(ticket.getAssignedTo()!=null)notificationService.notifyUser(ticket.getAssignedTo(),user,ticket,io.snortexware.sisflow.entities.Notification.Type.COMMENTED,"Cliente respondeu em SF-"+ticket.getCode(),ticket.getTitle());}
