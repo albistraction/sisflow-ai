@@ -94,6 +94,14 @@ public class GitHubClient {
         try {
             send(a, "GET", "/repos/" + enc(owner) + "/" + enc(repo), null);
         } catch (AiException probe) {
+            if (probe.getCode().equals("GITHUB_FORBIDDEN")) {
+                // 403 means GitHub knows the repository and refuses this token: its own message says why (SSO, IP allow list, token policy).
+                String said = refusal.get();
+                return "o GitHub recusou o token " + who + " em " + name + (said == null || said.isBlank() ? "" : ": \"" + said + "\"")
+                        + ". Causas comuns: token clássico não autorizado no SSO da organização (GitHub → Settings → Developer settings →"
+                        + " Personal access tokens → Configure SSO → Authorize), organização que só aceita acesso da rede dela (IP allow list)"
+                        + " ou que não permite esse tipo de token.";
+            }
             return "o token " + who + " não enxerga o repositório " + name + ". Confira o nome do repositório em Repositórios, se o token tem acesso a ele"
                     + " e, em organização com SSO, se o token foi autorizado para a organização.";
         } catch (RuntimeException probe) {
@@ -118,6 +126,9 @@ public class GitHubClient {
                 r.path("description").isNull() ? null : r.path("description").asText(null), slug, null, null);
     }
 
+    /** What GitHub said in its last 403 on this thread, for the explanation of a refused pull request. */
+    private final ThreadLocal<String> refusal = new ThreadLocal<>();
+
     private JsonNode send(GitAccount a, String method, String path, String body) {
         if (a.getExecutor() != GitAccount.Executor.SERVER || a.getTokenEncrypted() == null)
             throw new AiException(HttpStatus.CONFLICT, "GIT_ACCOUNT_RUNNER_ONLY");
@@ -134,7 +145,7 @@ public class GitHubClient {
             if (text.length() > MAX_BODY) throw new AiException(HttpStatus.BAD_GATEWAY, "GITHUB_RESPONSE_TOO_LARGE");
             int s = res.statusCode();
             if (s == 401) throw new AiException(HttpStatus.BAD_REQUEST, "GITHUB_UNAUTHORIZED");
-            if (s == 403) throw new AiException(HttpStatus.FORBIDDEN, "GITHUB_FORBIDDEN");
+            if (s == 403) { refusal.set(message(text)); throw new AiException(HttpStatus.FORBIDDEN, "GITHUB_FORBIDDEN"); }
             if (s == 404) throw new AiException(HttpStatus.NOT_FOUND, "GITHUB_NOT_FOUND");
             if (s == 422) throw new AiException(HttpStatus.BAD_REQUEST, "GITHUB_VALIDATION: " + message(text));
             if (s >= 400) throw new AiException(HttpStatus.BAD_GATEWAY, "GITHUB_ERROR_" + s);
