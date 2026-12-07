@@ -40,6 +40,8 @@ import {
   StickyNote,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { ChevronDown } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { useTicketStatuses } from "@/hooks/use-ticket-statuses";
 import { WorkItemPlanning } from "@/components/WorkItemPlanning";
@@ -590,6 +592,10 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
   );
 }
 
+const MAIN_TABS = [["details", "Detalhes"], ["audit", "Histórico"], ["attachments", "Anexos"], ["time", "Tempo"], ["ai", "IA"]];
+const MORE_TABS = [["planning", "Planejamento"], ["notes", "Notas"], ["homologation", "Homologação"], ["docs", "Documentação"]];
+const TAB_CLASS = "-mb-px rounded-none border-b-2 border-transparent px-0 pb-2 pt-0 text-sm font-normal text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none";
+
 export default function TicketDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -608,6 +614,7 @@ export default function TicketDetail() {
   // ── Transfer dialog ──────────────────────────────────────────────────────────
   const [transferOpen, setTransferOpen] = useState(false);
   const [editAll, setEditAll] = useState(autoEdit);
+  const [tab, setTab] = useState("details");
   const [targetAgentId, setTargetAgentId] = useState("");
   const [transferReason, setTransferReason] = useState("");
 
@@ -738,91 +745,26 @@ export default function TicketDetail() {
   const totalHours = timeEntries?.reduce((sum, e) => sum + e.hours, 0) ?? 0;
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-3">
-      <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="-ml-2 h-7 gap-1.5 text-xs text-muted-foreground">
-        <ArrowLeft className="h-3.5 w-3.5" /> Voltar
-      </Button>
+    <div className="mx-auto max-w-[1320px]">
+      <button type="button" onClick={() => navigate(-1)} className="mb-2 flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-3.5 w-3.5" />Voltar
+      </button>
+      <div className="rounded-md border bg-card px-5 pb-8 pt-5 sm:px-7">
       <WorkItemHeader ticket={ticket} onTransfer={() => setTransferOpen(true)} onEditAll={() => setEditAll(true)} />
 
-      <Tabs defaultValue="details">
-        <TabsList className="h-auto w-full flex-wrap justify-start gap-0 rounded-none border-b bg-transparent p-0">
-          {[["details", "Detalhes"], ["planning", "Planning"], ["time", "Tempo"], ["notes", "Notas"], ["attachments", "Anexos"], ["homologation", "Homologação"], ["docs", "Docs"], ["audit", "Histórico"], ["ai", "IA"]].map(([v, l]) => (
-            <TabsTrigger key={v} value={v} className="-mb-px rounded-none border-b-2 border-transparent px-3 py-2 text-sm data-[state=active]:border-[#0078d4] data-[state=active]:bg-transparent data-[state=active]:shadow-none">{l}</TabsTrigger>
-          ))}
+      <Tabs value={tab} onValueChange={setTab} className="mt-4">
+        <TabsList className="mb-6 h-auto w-full justify-start gap-5 rounded-none border-b bg-transparent p-0">
+          {MAIN_TABS.map(([v, l]) => <TabsTrigger key={v} value={v} className={TAB_CLASS}>{l}</TabsTrigger>)}
+          {MORE_TABS.some(([v]) => v === tab) && <TabsTrigger value={tab} className={TAB_CLASS}>{MORE_TABS.find(([v]) => v === tab)?.[1]}</TabsTrigger>}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="-mb-px flex items-center gap-1 border-b-2 border-transparent pb-2 text-sm text-muted-foreground hover:text-foreground">Mais<ChevronDown className="h-3.5 w-3.5" /></DropdownMenuTrigger>
+            <DropdownMenuContent align="start">{MORE_TABS.map(([v, l]) => <DropdownMenuItem key={v} onClick={() => setTab(v)}>{l}</DropdownMenuItem>)}</DropdownMenuContent>
+          </DropdownMenu>
         </TabsList>
         <TabsContent value="ai"><TicketAiRuns ticketId={ticket.id} /></TabsContent>
 
-        <TabsContent value="details" className="pt-2">
-          <WorkItemDetails ticket={ticket} discussion={<div className="space-y-4">
-              {/* Message list */}
-              <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
-                {interactionsLoading && (
-                  <div className="flex items-center gap-2 text-muted-foreground py-4">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Carregando...
-                  </div>
-                )}
-                {interactions?.length === 0 && (
-                  <p className="text-muted-foreground text-sm py-4">Nenhuma mensagem ainda.</p>
-                )}
-                {interactions?.map((i) => (
-                  <div
-                    key={i.id}
-                    className={`rounded-lg p-3 text-sm ${
-                      i.isInternal
-                        ? "bg-yellow-500/10 border border-yellow-500/20"
-                        : "bg-secondary/40"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-medium">{i.user?.name ?? "—"}</span>
-                      {i.isInternal && (
-                        <Badge variant="outline" className="text-xs bg-yellow-500/10 text-yellow-600 border-yellow-500/30">
-                          Interno
-                        </Badge>
-                      )}
-                      {!i.isInternal && i.authorType && <Badge variant="outline" className="text-xs">{i.authorType === "CUSTOMER" ? "Cliente" : "Atendimento"}</Badge>}
-                      {i.channel && <span className="text-[10px] uppercase text-muted-foreground">{i.channel}</span>}
-                      <span className="text-xs text-muted-foreground ml-auto">
-                        {i.createdAt ? new Date(i.createdAt).toLocaleString("pt-BR") : ""}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground">{i.message}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Compose */}
-              <div className="border-t border-border/60 pt-4 space-y-2">
-                <Textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder={isInternal ? "Nota visível somente para sua equipe..." : "Resposta que o cliente receberá..."}
-                  rows={3}
-                />
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant={isInternal ? "secondary" : "outline"}
-                    size="sm"
-                    onClick={() => setIsInternal(!isInternal)}
-                  >
-                    {isInternal ? "Nota interna" : "Responder cliente"}
-                  </Button>
-                  <Button
-                    size="sm"
-                    className="gap-2 ml-auto"
-                    disabled={!message.trim() || postInteraction.isPending}
-                    onClick={() => postInteraction.mutate()}
-                  >
-                    {postInteraction.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Send className="h-4 w-4" />
-                    )}
-                    Enviar
-                  </Button>
-                </div>
-              </div>
-          </div>} />
+        <TabsContent value="details" className="mt-0">
+          <WorkItemDetails ticket={ticket} />
         </TabsContent>
 
         <TabsContent value="planning">
@@ -1059,6 +1001,7 @@ export default function TicketDetail() {
           </Card>
         </TabsContent>
       </Tabs>
+      </div>
 
       <Dialog open={editAll} onOpenChange={setEditAll}>
         <DialogContent className="max-w-3xl border-border/60 p-0">

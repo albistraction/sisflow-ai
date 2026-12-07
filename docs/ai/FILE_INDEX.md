@@ -10,6 +10,7 @@
 | `frontend/src/components/ai/PlayDialog.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RemoteAccessButton.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RemoteAccessSettings.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/ai/RemoteScreen.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RepositoriesPanel.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RunBits.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RunWorkspace.tsx` | Reusable product component or application shell. |
@@ -76,6 +77,11 @@
 | `frontend/src/components/ui/use-toast.ts` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/UserRoleAssignment.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/WorkItemPlanning.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/workitems/AdoPanels.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/workitems/fields.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/workitems/RichText.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/workitems/WorkItemForm.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/workitems/workItemMeta.tsx` | Reusable product component or application shell. |
 | `frontend/src/hooks/use-mobile.tsx` | Reusable React state/permission hook. |
 | `frontend/src/hooks/use-ticket-statuses.ts` | Reusable React state/permission hook. |
 | `frontend/src/hooks/use-toast.ts` | Reusable React state/permission hook. |
@@ -84,6 +90,7 @@
 | `frontend/src/index.css` | Project source or configuration file. |
 | `frontend/src/lib/ai.ts` | Frontend infrastructure, API contracts, or utilities. |
 | `frontend/src/lib/api.ts` | Frontend infrastructure, API contracts, or utilities. |
+| `frontend/src/lib/currentProject.ts` | Frontend infrastructure, API contracts, or utilities. |
 | `frontend/src/lib/utils.ts` | Frontend infrastructure, API contracts, or utilities. |
 | `frontend/src/main.tsx` | Project source or configuration file. |
 | `frontend/src/pages/app/ai/AiPipeline.tsx` | Route page: composes product workflows and server state. |
@@ -128,6 +135,7 @@
 | `frontend/src/pages/ResetPassword.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/Welcome.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/test/example.test.ts` | Project source or configuration file. |
+| `frontend/src/test/remote-workspace.test.ts` | Project source or configuration file. |
 | `frontend/src/test/setup.ts` | Project source or configuration file. |
 | `frontend/src/vite-env.d.ts` | Project source or configuration file. |
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/application/AuthApplicationService.java` | Project source or configuration file. |
@@ -191,10 +199,13 @@
 | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/interfaces/http/NotificationController.java` | Project source or configuration file. |
 | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/NotificationServiceApplication.java` | Project source or configuration file. |
 | `src/main/java/db/migration/V027__seed_bootstrap_admin.java` | Versioned database schema/data migration. |
+| `src/main/java/io/snortexware/sisflow/ai/AdoBoardSyncService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AdoClient.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AdoConnection.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AdoConnectionRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AdoConnectionService.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/AdoFormat.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/AdoItemService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRun.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunEvent.java` | Project source or configuration file. |
@@ -376,6 +387,7 @@
 | `src/main/java/io/snortexware/sisflow/entities/Tenant.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
 | `src/main/java/io/snortexware/sisflow/entities/Ticket.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
 | `src/main/java/io/snortexware/sisflow/entities/TicketAttachment.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
+| `src/main/java/io/snortexware/sisflow/entities/TicketEvents.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
 | `src/main/java/io/snortexware/sisflow/entities/TicketHomologation.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
 | `src/main/java/io/snortexware/sisflow/entities/TicketInteraction.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
 | `src/main/java/io/snortexware/sisflow/entities/TicketPriorityConfig.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
@@ -494,6 +506,7 @@
 | `src/main/java/io/snortexware/sisflow/SisflowApplication.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/validation/Cnpj.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/validation/CnpjValidator.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/AdoFormatTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AiPipelineUnitTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RepoRefTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfigTest.java` | Runtime wiring and infrastructure configuration. |
@@ -502,4 +515,4 @@
 | `src/test/java/io/snortexware/sisflow/services/JenkinsRemoteClientTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **497**.
+Total indexed source files: **510**.

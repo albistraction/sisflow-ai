@@ -1,4 +1,10 @@
-import { api } from "@/lib/api";
+import { api, type Ticket } from "@/lib/api";
+
+/** A field of the Azure DevOps work item type. */
+export interface AdoFieldDef {
+  referenceName: string; name: string; type: string; readOnly: boolean; required: boolean;
+  allowedValues: string[]; helpText?: string; identity: boolean;
+}
 
 export type RunStatus = "QUEUED" | "CLAIMED" | "RUNNING" | "WAITING_APPROVAL" | "SUCCEEDED" | "FAILED" | "CANCELED";
 export type StepType = "AGENT" | "SHELL" | "GIT_COMMIT" | "GIT_PUSH" | "OPEN_PR" | "SET_STATE" | "COMMENT" | "APPROVAL";
@@ -103,6 +109,9 @@ export const aiApi = {
   adoConnections: () => j<AdoConnectionView[]>(api.get("/ai/ado/connections")),
   saveAdo: (id: string | undefined, body: Record<string, unknown>) =>
     j<AdoConnectionView>(id ? api.put(`/ai/ado/connections/${id}`, body) : api.post("/ai/ado/connections", body)),
+  adoItemFields: (ticketId: string) => j<AdoFieldDef[]>(api.get(`/ai/ado/items/${ticketId}/fields`)),
+  adoItemPeople: (ticketId: string) => j<{ name: string; email?: string }[]>(api.get(`/ai/ado/items/${ticketId}/people`)),
+  adoItemUpdate: (ticketId: string, fields: Record<string, unknown>) => j<Ticket>(api.patch(`/ai/ado/items/${ticketId}`, { fields })),
   syncAdo: (id: string) => j<AdoConnectionView>(api.post(`/ai/ado/connections/${id}/sync`)),
   testAdo: (id: string) => j<AdoConnectionView>(api.post(`/ai/ado/connections/${id}/test`)),
   deleteAdo: (id: string) => j<void>(api.delete(`/ai/ado/connections/${id}`)),

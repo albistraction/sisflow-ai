@@ -167,6 +167,15 @@ public class Ticket {
     @Column(name = "external_connection_id") private UUID externalConnectionId;
     @Column(name = "external_state", length = 100) private String externalState;
     @Column(name = "external_synced_at") private OffsetDateTime externalSyncedAt;
+    @Column(name = "external_type", length = 100) private String externalType;
+    @Column(name = "external_assignee_name", length = 255) private String externalAssigneeName;
+    @Column(name = "external_assignee_email", length = 255) private String externalAssigneeEmail;
+    /** Every field of the external item (reference name → value), as JSON. */
+    @Column(name = "external_fields", columnDefinition = "text") @com.fasterxml.jackson.annotation.JsonRawValue
+    @ToString.Exclude private String externalFields;
+    /** Links of the external item (parent, children, related, pull requests…), as a JSON array. */
+    @Column(name = "external_relations", columnDefinition = "text") @com.fasterxml.jackson.annotation.JsonRawValue
+    @ToString.Exclude private String externalRelations;
 
     /** Status when loaded, to detect moves that must be sent to the external tracker. */
     @Transient @com.fasterxml.jackson.annotation.JsonIgnore @ToString.Exclude @EqualsAndHashCode.Exclude

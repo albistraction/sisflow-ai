@@ -104,7 +104,17 @@ public class AdoClient {
     /** Full item for the board sync. */
     public record SyncItem(long id, int rev, String type, String title, String state, String assignedToName, String assignedToEmail,
                            String description, String acceptanceCriteria, String reproSteps, Integer priority, Double storyPoints,
-                           String changedDate, String url) {}
+                           String changedDate, String url, JsonNode fields, JsonNode relations, JsonNode formats) {
+        /** True when ADO keeps this rich-text field as Markdown (else it is HTML). */
+        public boolean isMarkdown(String field) {
+            return formats != null && "markdown".equalsIgnoreCase(formats.path(field).asText(""));
+        }
+    }
+    /** Title/type/state of a linked work item, for the relations panel. */
+    public record ItemSummary(long id, String type, String title, String state, String assignedTo) {}
+    /** A field of a work item type: reference name, label, data type, and allowed values for pick lists. */
+    public record FieldDef(String referenceName, String name, String type, boolean readOnly, boolean required,
+                           List<String> allowedValues, String helpText, boolean identity) {}
     /** A state of a work item type and its category: Proposed, InProgress, Resolved, Completed or Removed. */
     public record StateInfo(String name, String category) {}
 
@@ -118,19 +128,16 @@ public class AdoClient {
         return ids;
     }
 
-    /** Details of the given items (missing or deleted ids are skipped). */
+    /** Details of the given items, with every field and their links (missing or deleted ids are skipped). */
     public List<SyncItem> syncItems(AdoConnection c, Collection<Long> ids) {
         List<Long> all = new ArrayList<>(new LinkedHashSet<>(ids));
         List<SyncItem> items = new ArrayList<>();
-        for (int i = 0; i < all.size(); i += 200) {
+        for (int i = 0; i < all.size(); i += 100) {
             ObjectNode req = mapper.createObjectNode();
             ArrayNode idArray = req.putArray("ids");
-            all.subList(i, Math.min(all.size(), i + 200)).forEach(idArray::add);
+            all.subList(i, Math.min(all.size(), i + 100)).forEach(idArray::add);
             req.put("errorPolicy", "omit");
-            ArrayNode fields = req.putArray("fields");
-            List.of("System.Id", "System.Rev", "System.WorkItemType", "System.Title", "System.State", "System.AssignedTo",
-                    "System.Description", "Microsoft.VSTS.Common.AcceptanceCriteria", "Microsoft.VSTS.TCM.ReproSteps",
-                    "Microsoft.VSTS.Common.Priority", "Microsoft.VSTS.Scheduling.StoryPoints", "System.ChangedDate").forEach(fields::add);
+            req.put("$expand", "relations");
             JsonNode res = send(c, "POST", projectUrl(c) + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
             for (JsonNode wi : res.path("value")) {
                 if (wi.isNull() || !wi.has("fields")) continue;
@@ -145,10 +152,69 @@ public class AdoClient {
                         text(f, "Microsoft.VSTS.TCM.ReproSteps"),
                         f.has("Microsoft.VSTS.Common.Priority") ? f.path("Microsoft.VSTS.Common.Priority").asInt() : null,
                         f.has("Microsoft.VSTS.Scheduling.StoryPoints") ? f.path("Microsoft.VSTS.Scheduling.StoryPoints").asDouble() : null,
-                        text(f, "System.ChangedDate"), projectUrl(c) + "/_workitems/edit/" + id));
+                        text(f, "System.ChangedDate"), projectUrl(c) + "/_workitems/edit/" + id,
+                        f, wi.path("relations"), wi.path("multilineFieldsFormat")));
             }
         }
         return items;
+    }
+
+    /** Title, type and state of linked items. */
+    public Map<Long, ItemSummary> summaries(AdoConnection c, Collection<Long> ids) {
+        List<Long> all = new ArrayList<>(new LinkedHashSet<>(ids));
+        Map<Long, ItemSummary> out = new HashMap<>();
+        for (int i = 0; i < all.size(); i += 200) {
+            ObjectNode req = mapper.createObjectNode();
+            ArrayNode idArray = req.putArray("ids");
+            all.subList(i, Math.min(all.size(), i + 200)).forEach(idArray::add);
+            req.put("errorPolicy", "omit");
+            ArrayNode fields = req.putArray("fields");
+            List.of("System.Id", "System.WorkItemType", "System.Title", "System.State", "System.AssignedTo").forEach(fields::add);
+            JsonNode res = send(c, "POST", projectUrl(c) + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
+            for (JsonNode wi : res.path("value")) {
+                if (wi.isNull() || !wi.has("fields")) continue;
+                JsonNode f = wi.path("fields");
+                JsonNode a = f.path("System.AssignedTo");
+                long id = wi.path("id").asLong();
+                out.put(id, new ItemSummary(id, text(f, "System.WorkItemType"), text(f, "System.Title"), text(f, "System.State"),
+                        a.isObject() ? a.path("displayName").asText(null) : a.asText(null)));
+            }
+        }
+        return out;
+    }
+
+    /** Fields of a work item type, with data types (from the field catalog) and pick list values. */
+    public List<FieldDef> fieldDefs(AdoConnection c, String workItemType) {
+        Map<String, JsonNode> catalog = new HashMap<>();
+        for (JsonNode f : send(c, "GET", projectUrl(c) + "/_apis/wit/fields?" + API, null, null).path("value"))
+            catalog.put(f.path("referenceName").asText(), f);
+        JsonNode res = send(c, "GET", projectUrl(c) + "/_apis/wit/workitemtypes/" + enc(workItemType) + "/fields?$expand=allowedValues&" + API, null, null);
+        List<FieldDef> out = new ArrayList<>();
+        for (JsonNode f : res.path("value")) {
+            String ref = f.path("referenceName").asText();
+            JsonNode meta = catalog.getOrDefault(ref, mapper.createObjectNode());
+            List<String> allowed = new ArrayList<>();
+            for (JsonNode v : f.path("allowedValues")) allowed.add(v.asText());
+            out.add(new FieldDef(ref, f.path("name").asText(meta.path("name").asText(ref)), meta.path("type").asText("string"),
+                    meta.path("readOnly").asBoolean(false), f.path("alwaysRequired").asBoolean(false), allowed,
+                    f.path("helpText").asText(meta.path("description").asText(null)), meta.path("isIdentity").asBoolean(false)));
+        }
+        return out;
+    }
+
+    /** One field change: rich text in Markdown is sent as Markdown when ADO keeps that field as Markdown, else as HTML. */
+    public record FieldChange(String referenceName, Object value, boolean markdownField) {}
+
+    public void updateFields(AdoConnection c, long workItemId, List<FieldChange> changes) {
+        ArrayNode patch = mapper.createArrayNode();
+        for (FieldChange ch : changes) {
+            ObjectNode op = patch.addObject().put("op", "add").put("path", "/fields/" + ch.referenceName());
+            op.set("value", ch.value() == null ? mapper.getNodeFactory().textNode("") : mapper.valueToTree(ch.value()));
+        }
+        for (FieldChange ch : changes) if (ch.markdownField())
+            patch.addObject().put("op", "add").put("path", "/multilineFieldsFormat/" + ch.referenceName()).put("value", "Markdown");
+        if (patch.isEmpty()) return;
+        send(c, "PATCH", projectUrl(c) + "/_apis/wit/workitems/" + workItemId + "?" + API, patch.toString(), "application/json-patch+json");
     }
 
     /** States of a work item type, in workflow order. */

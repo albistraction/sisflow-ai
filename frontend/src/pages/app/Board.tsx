@@ -4,7 +4,7 @@ import { useCurrentProject } from "@/lib/currentProject";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, Filter, Loader2, Plus, Save, Search, X } from "lucide-react";
 import { api, Ticket } from "@/lib/api";
-import { Avatar, KINDS, KIND_META, PRIORITY_LABEL, StateDot, displayId, kindOf } from "@/components/workitems/workItemMeta";
+import { Avatar, adoTags, assigneeName, KINDS, KIND_META, PRIORITY_LABEL, StateDot, displayId, kindOf } from "@/components/workitems/workItemMeta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -126,7 +126,7 @@ export default function Board() {
                 onDragOver={(event) => { event.preventDefault(); if (dropTarget !== status.id) setDropTarget(status.id); }}
                 onDragLeave={() => setDropTarget((t) => (t === status.id ? undefined : t))}
                 onDrop={() => { if (draggedId) move.mutate({ id: draggedId, statusId: status.id }); setDraggedId(undefined); setDropTarget(undefined); }}
-                className={`flex w-[296px] shrink-0 flex-col rounded-sm transition-colors ${dropTarget === status.id ? "bg-[#deecf9] dark:bg-sky-950/40" : "bg-[#f3f2f1] dark:bg-muted/40"}`}>
+                className={`flex w-[300px] shrink-0 flex-col rounded-md transition-colors ${dropTarget === status.id ? "bg-primary/10" : "bg-muted/70"}`}>
                 <header className="flex items-center gap-2 px-3 pb-1.5 pt-2.5">
                   <h2 className="truncate text-sm font-semibold">{status.name}</h2>
                   <span className={`text-xs tabular-nums ${atLimit ? "font-semibold text-red-700" : "text-muted-foreground"}`} title={status.wipLimit ? "Itens / limite de trabalho em andamento" : "Itens"}>
@@ -135,7 +135,7 @@ export default function Board() {
                   {atLimit && <AlertTriangle className="h-3.5 w-3.5 text-red-700" />}
                 </header>
                 {index === 0 && (
-                  <button onClick={() => navigate("/app/tickets/new")} className="mx-2 mb-1 flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium text-[#0078d4] hover:bg-black/5 dark:text-sky-400">
+                  <button onClick={() => navigate("/app/tickets/new")} className="mx-2 mb-1 flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium text-primary hover:bg-black/5">
                     <Plus className="h-4 w-4" />Novo item
                   </button>
                 )}
@@ -155,37 +155,37 @@ export default function Board() {
 function WorkItemCard({ item, dragging, onDragStart, onDragEnd, onOpen }: { item: Ticket; dragging: boolean; onDragStart: () => void; onDragEnd: () => void; onOpen: () => void }) {
   const meta = kindOf(item);
   const Icon = meta.icon;
+  const who = assigneeName(item);
+  const tags = item.labels?.length ? item.labels.map((l) => l.name) : adoTags(item);
+  // The column already says where the item is; the ADO state only shows when it is a different one.
+  const otherState = item.externalState && item.externalState.toLowerCase() !== item.status?.name?.toLowerCase() ? item.externalState : undefined;
   return (
-    <article draggable onDragStart={onDragStart} onDragEnd={onDragEnd} onClick={onOpen}
-      className={`group cursor-pointer rounded-sm border-l-4 bg-card shadow-[0_1.6px_3.6px_rgba(0,0,0,.13),0_.3px_.9px_rgba(0,0,0,.11)] transition hover:shadow-[0_3.2px_7.2px_rgba(0,0,0,.13),0_.6px_1.8px_rgba(0,0,0,.11)] ${dragging ? "opacity-40" : ""}`}
+    <article draggable onDragStart={onDragStart} onDragEnd={onDragEnd} onClick={onOpen} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen()}
+      className={`group cursor-pointer rounded-[3px] border border-l-4 border-black/[0.07] bg-card px-2.5 py-2 outline-none transition-shadow hover:shadow-[0_2px_8px_rgba(15,23,42,.12)] focus-visible:ring-2 focus-visible:ring-primary dark:border-white/10 ${dragging ? "opacity-40" : ""}`}
       style={{ borderLeftColor: meta.color }} aria-label={`Abrir ${displayId(item)}: ${item.title}`}>
-      <div className="px-2.5 py-2">
-        <div className="flex items-start gap-1.5 text-[13px] leading-[1.3rem]">
-          <Icon className="mt-[3px] h-3.5 w-3.5 shrink-0" style={{ color: meta.color }} aria-label={meta.label} />
-          <p className="min-w-0"><span className="mr-1.5 font-semibold">{displayId(item)}</span><span className="group-hover:underline">{item.title}</span></p>
-        </div>
-        <div className="mt-1.5 flex items-center gap-1.5 text-xs">
-          <Avatar name={item.assignedTo?.name} size={18} />
-          <span className={`truncate ${item.assignedTo?.name ? "" : "text-muted-foreground"}`}>{item.assignedTo?.name ?? "Não atribuído"}</span>
-        </div>
-        <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
-          <dt className="text-muted-foreground">Estado</dt>
-          <dd className="flex min-w-0 items-center gap-1.5"><StateDot color={item.status?.color} size={8} /><span className="truncate">{item.externalState ?? item.status?.name}</span></dd>
-          {item.storyPoints != null && <><dt className="text-muted-foreground">Pontos</dt><dd>{item.storyPoints}</dd></>}
-          {item.dueDate && <><dt className="text-muted-foreground">Entrega</dt><dd>{new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" }).format(new Date(item.dueDate))}</dd></>}
-        </dl>
-        {!!item.labels?.length && (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {item.labels.slice(0, 4).map((entry) => <span key={entry.id} className="rounded-sm bg-[#eaeaea] px-1.5 py-px text-[11px] text-foreground/80 dark:bg-muted">{entry.name}</span>)}
-          </div>
-        )}
+      <p className="text-[13px] leading-[1.35]">
+        <Icon className="mr-1 inline h-3.5 w-3.5 -translate-y-px" style={{ color: meta.color }} aria-label={meta.label} />
+        <span className="mr-1.5 font-semibold tabular-nums">{displayId(item)}</span>
+        <span className="group-hover:underline">{item.title}</span>
+      </p>
+      {item.parent && <p className="mt-1 truncate text-xs text-muted-foreground" title={item.parent.title}>{item.parent.title}</p>}
+      <div className="mt-2 flex items-center gap-1.5 text-xs">
+        <Avatar name={who} size={18} />
+        <span className={`min-w-0 flex-1 truncate ${who ? "" : "text-muted-foreground"}`}>{who ?? "Sem responsável"}</span>
+        {otherState && <span className="flex shrink-0 items-center gap-1 text-muted-foreground"><StateDot size={7} color={item.status?.color} />{otherState}</span>}
+        {item.storyPoints != null && <span className="shrink-0 rounded-full bg-secondary px-1.5 font-medium tabular-nums" title="Story points">{item.storyPoints}</span>}
       </div>
+      {tags.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {tags.slice(0, 4).map((t) => <span key={t} className="rounded-sm bg-secondary px-1.5 py-px text-[11px] text-secondary-foreground">{t}</span>)}
+        </div>
+      )}
     </article>
   );
 }
 
 function CompactFilter({ value, set, label, items }: { value: string; set: (value: string) => void; label: string; items: string[][] }) {
-  return <Select value={value} onValueChange={set}><SelectTrigger className={`h-7 w-auto min-w-[110px] max-w-[190px] gap-1 border-0 bg-transparent px-2 text-xs shadow-none hover:bg-secondary ${value !== "all" ? "font-semibold text-[#0078d4]" : ""}`}><SelectValue placeholder={label} /></SelectTrigger><SelectContent><SelectItem value="all">{label}</SelectItem>{items.map(([id, name]) => <SelectItem key={id} value={id}>{name}</SelectItem>)}</SelectContent></Select>;
+  return <Select value={value} onValueChange={set}><SelectTrigger className={`h-7 w-auto min-w-[110px] max-w-[190px] gap-1 border-0 bg-transparent px-2 text-xs shadow-none hover:bg-secondary ${value !== "all" ? "font-semibold text-primary" : ""}`}><SelectValue placeholder={label} /></SelectTrigger><SelectContent><SelectItem value="all">{label}</SelectItem>{items.map(([id, name]) => <SelectItem key={id} value={id}>{name}</SelectItem>)}</SelectContent></Select>;
 }
 
 

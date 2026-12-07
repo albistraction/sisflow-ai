@@ -30,13 +30,15 @@ public class AiController {
     private final RepositoryService repositories;
     private final io.snortexware.sisflow.repositories.CustomerRepository customers;
     private final AdoBoardSyncService adoSync;
+    private final AdoItemService adoItems;
 
     public AiController(TenantContext tenant, AuthorizationService authorization, AgentTokenService tokenService,
                         AgentTokenRepository tokenRepository, AdoConnectionService adoConnections,
                         AgentWorkflowService workflows, AgentRunService runs, GitAccountService gitAccounts,
                         RepositoryService repositories, io.snortexware.sisflow.repositories.CustomerRepository customers,
-                        AdoBoardSyncService adoSync) {
+                        AdoBoardSyncService adoSync, AdoItemService adoItems) {
         this.adoSync = adoSync;
+        this.adoItems = adoItems;
         this.gitAccounts = gitAccounts;
         this.repositories = repositories;
         this.customers = customers;
@@ -105,6 +107,21 @@ public class AiController {
     }
 
     /** Brings the connection's work items to the board now (also runs every 2 minutes when sync is on). */
+    @GetMapping("/ado/items/{ticketId}/fields")
+    public List<AdoClient.FieldDef> adoItemFields(@PathVariable UUID ticketId) {
+        return adoItems.fieldDefs(tenantId(), userId(), ticketId);
+    }
+
+    @GetMapping("/ado/items/{ticketId}/people")
+    public List<AdoItemService.Person> adoItemPeople(@PathVariable UUID ticketId) {
+        return adoItems.people(tenantId(), userId(), ticketId);
+    }
+
+    @PatchMapping("/ado/items/{ticketId}")
+    public io.snortexware.sisflow.entities.Ticket adoItemUpdate(@PathVariable UUID ticketId, @jakarta.validation.Valid @RequestBody AiDtos.AdoFieldsRequest req) {
+        return adoItems.update(tenantId(), userId(), ticketId, req.fields());
+    }
+
     @PostMapping("/ado/connections/{id}/sync")
     public AiDtos.AdoConnectionView syncAdo(@PathVariable UUID id) {
         adoSync.sync(tenantId(), id);

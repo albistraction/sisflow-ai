@@ -19,6 +19,28 @@ export function kindOf(item: Pick<Ticket, "workItemKind">) {
   return KIND_META[item.workItemKind ?? "TASK"] ?? KIND_META.TASK;
 }
 
+/** Azure DevOps type name (Epic, Feature, User Story, Product Backlog Item…) → SisFlow kind. */
+export function kindFromAdoType(type?: string): WorkItemKind {
+  const t = (type ?? "").toLowerCase();
+  if (t.includes("bug")) return "BUG";
+  if (t === "epic") return "EPIC";
+  if (t === "feature") return "FEATURE";
+  if (t.includes("story") || t.includes("backlog item") || t === "requirement") return "STORY";
+  if (t.includes("incident") || t === "issue" || t === "impediment") return "INCIDENT";
+  if (t.includes("change")) return "CHANGE";
+  return "TASK";
+}
+
+/** Who the item is assigned to: the SisFlow user, else the name it has in Azure DevOps. */
+export function assigneeName(item: Pick<Ticket, "assignedTo" | "externalAssigneeName">) {
+  return item.assignedTo?.name ?? item.externalAssigneeName ?? undefined;
+}
+
+export function adoTags(item: Pick<Ticket, "externalFields">): string[] {
+  const raw = item.externalFields?.["System.Tags"];
+  return typeof raw === "string" ? raw.split(";").map((t) => t.trim()).filter(Boolean) : [];
+}
+
 /** The id people know the item by: the Azure DevOps id for synced items, else SF-<code>. */
 export function displayId(item: Pick<Ticket, "externalSource" | "externalId" | "code">) {
   return item.externalSource === "ADO" && item.externalId ? item.externalId : `SF-${item.code ?? "—"}`;

@@ -162,4 +162,6 @@ public final class AiDtos {
     public record CompleteRequest(@NotBlank @Pattern(regexp = "SUCCEEDED|FAILED") String status,
                                   @Size(max = 8000) String summary, @Size(max = 2000) String error,
                                   @Size(max = 1000) @Pattern(regexp = "^(https://.*)?$") String pullRequestUrl) {}
+    /** Field values to write to the linked Azure DevOps item (reference name → value; rich text in Markdown). */
+    public record AdoFieldsRequest(@jakarta.validation.constraints.NotNull java.util.Map<String, Object> fields) {}
 }

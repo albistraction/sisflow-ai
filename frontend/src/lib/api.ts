@@ -192,6 +192,10 @@ export interface CreateKnowledgeBaseRequest {
   isPublished: boolean;
 }
 
+export interface ExternalRelation {
+  rel: "parent" | "child" | "related" | "predecessor" | "successor" | "duplicate" | "duplicateOf" | "artifact" | "hyperlink" | "attachment" | "other";
+  name: string; id?: number; url?: string; title?: string; type?: string; state?: string; assignedTo?: string; ticketId?: string;
+}
 export interface Ticket {
   id: string;
   code?: number;
@@ -225,6 +229,10 @@ export interface Ticket {
   sourceBranch?: string;
   githubPullRequestUrl?: string;
   externalSource?: string; externalId?: string; externalUrl?: string; externalState?: string; externalSyncedAt?: string;
+  externalType?: string; externalAssigneeName?: string; externalAssigneeEmail?: string;
+  /** Every field of the linked Azure DevOps item (reference name → value). */
+  externalFields?: Record<string, unknown>;
+  externalRelations?: ExternalRelation[];
   updatedAt?: string;
   project?: Project;
   team?: Team;
@@ -659,6 +667,7 @@ async function apiFetchText(path: string): Promise<string> {
 export const api = {
   get: async <T = any>(path: string) => ({ data: await apiFetch<T>(path) }),
   post: async <T = any>(path: string, body?: unknown) => ({ data: await apiFetch<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) }) }),
+  patch: async <T = any>(path: string, body?: unknown) => ({ data: await apiFetch<T>(path, { method: "PATCH", body: body === undefined ? undefined : JSON.stringify(body) }) }),
   put: async <T = any>(path: string, body?: unknown) => ({ data: await apiFetch<T>(path, { method: "PUT", body: body === undefined ? undefined : JSON.stringify(body) }) }),
   delete: async <T = any>(path: string) => ({ data: await apiFetch<T>(path, { method: "DELETE" }) }),
   health: () => apiFetch<Record<string, unknown>>("/health"),

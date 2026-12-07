@@ -13,6 +13,11 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,6 +39,7 @@ public class AdoBoardSyncService {
     private static final Logger log = LoggerFactory.getLogger(AdoBoardSyncService.class);
     static final String SOURCE = "ADO";
     private static final int MAX_QUERY_ITEMS = 500;
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final AdoConnectionRepository connections;
     private final AdoConnectionService connectionService;
@@ -96,7 +102,8 @@ public class AdoBoardSyncService {
             for (Ticket t : tickets.findByExternalConnectionId(c.getId())) {
                 try { ids.add(Long.parseLong(t.getExternalId())); } catch (NumberFormatException ignored) { /* skip */ }
             }
-            List<AdoClient.SyncItem> items = ids.isEmpty() ? List.of() : client.syncItems(c, ids);
+            List<AdoClient.SyncItem> items = new ArrayList<>(ids.isEmpty() ? List.of() : client.syncItems(c, ids));
+            addAncestors(c, items);
             SyncResult result = tx.execute(s -> apply(c, items));
             markSynced(c.getId(), null, result);
             return result;
@@ -107,6 +114,12 @@ public class AdoBoardSyncService {
             markSynced(c.getId(), "ADO_SYNC_FAILED: " + Objects.requireNonNullElse(e.getMessage(), e.getClass().getSimpleName()), null);
             throw e;
         }
+    }
+
+    /** Pulls one item again (after an edit made from SisFlow). */
+    void refreshItem(AdoConnection c, long workItemId) {
+        List<AdoClient.SyncItem> items = client.syncItems(c, List.of(workItemId));
+        if (!items.isEmpty()) tx.executeWithoutResult(s -> apply(c, items));
     }
 
     private void markSynced(UUID connectionId, String error, SyncResult result) {
@@ -128,7 +141,13 @@ public class AdoBoardSyncService {
         UserProfile owner = (c.getSyncUserId() == null ? Optional.<UserProfile>empty() : users.findByIdAndTenant_Id(c.getSyncUserId(), tenantId))
                 .or(() -> users.findByTenant_Id(tenantId).stream().filter(u -> u.getType() != UserProfile.UserType.end_user).findFirst())
                 .orElseThrow(() -> AiException.conflict("ADO_SYNC_NO_USER"));
-        Map<String, Optional<UserProfile>> byEmail = new HashMap<>();
+        Map<String, UserProfile> byEmail = new HashMap<>(), byName = new HashMap<>();
+        for (UserProfile u : users.findByTenant_Id(tenantId)) {
+            if (u.getType() == UserProfile.UserType.end_user) continue;
+            if (u.getEmail() != null) byEmail.putIfAbsent(u.getEmail().toLowerCase(Locale.ROOT), u);
+            if (u.getName() != null) byName.putIfAbsent(normalizeName(u.getName()), u);
+        }
+        Map<AdoClient.SyncItem, Ticket> saved = new LinkedHashMap<>();
         int created = 0, updated = 0;
         OffsetDateTime now = OffsetDateTime.now();
         for (AdoClient.SyncItem item : items) {
@@ -145,21 +164,23 @@ public class AdoBoardSyncService {
             }
             t.setExternalSyncing(true);
             t.setTitle(truncate(Objects.requireNonNullElse(item.title(), "ADO #" + item.id()), 255));
-            t.setDescription(AdoClient.htmlToText(item.description()));
-            if (item.acceptanceCriteria() != null) t.setAcceptanceCriteria(AdoClient.htmlToText(item.acceptanceCriteria()));
-            if (item.reproSteps() != null) t.setReproductionSteps(AdoClient.htmlToText(item.reproSteps()));
+            t.setDescription(rich(item, "System.Description", item.description()));
+            t.setAcceptanceCriteria(item.acceptanceCriteria() == null ? null : rich(item, "Microsoft.VSTS.Common.AcceptanceCriteria", item.acceptanceCriteria()));
+            t.setReproductionSteps(item.reproSteps() == null ? null : rich(item, "Microsoft.VSTS.TCM.ReproSteps", item.reproSteps()));
+            t.setExternalType(item.type());
+            t.setExternalFields(fieldsJson(item));
             t.setWorkItemKind(kind(item.type()));
             t.setType("Bug".equalsIgnoreCase(item.type()) ? Ticket.TicketType.bug : Ticket.TicketType.improvement);
             t.setPriority(priority(item.priority()));
             if (item.storyPoints() != null) t.setStoryPoints((int) Math.round(item.storyPoints()));
             t.setExternalUrl(item.url());
-            if (item.assignedToEmail() != null) {
-                Optional<UserProfile> who = byEmail.computeIfAbsent(item.assignedToEmail().toLowerCase(Locale.ROOT),
-                        e -> users.findByEmail(e).filter(u -> u.getTenant() != null && tenantId.equals(u.getTenant().getId())));
-                t.setAssignedTo(who.orElse(null));
-            } else if (item.assignedToName() == null) {
-                t.setAssignedTo(null);
-            }
+            // ADO identity → SisFlow user by e-mail, else by name; the ADO name is always kept for display.
+            t.setExternalAssigneeName(item.assignedToName());
+            t.setExternalAssigneeEmail(item.assignedToEmail());
+            UserProfile who = null;
+            if (item.assignedToEmail() != null) who = byEmail.get(item.assignedToEmail().toLowerCase(Locale.ROOT));
+            if (who == null && item.assignedToName() != null) who = byName.get(normalizeName(item.assignedToName()));
+            t.setAssignedTo(who);
             // Status follows ADO only when ADO's state changed (a local move not yet pushed must not be reverted).
             if (isNew || !Objects.equals(t.getExternalState(), item.state())) {
                 TicketStatusConfig target = statusFor(c, item.type(), item.state(), flow);
@@ -170,10 +191,173 @@ public class AdoBoardSyncService {
             }
             t.setExternalState(item.state());
             t.setExternalSyncedAt(now);
-            tickets.save(t);
+            saved.put(item, tickets.save(t));
             if (isNew) created++; else updated++;
         }
+        linkRelations(c, saved);
         return new SyncResult(created, updated, items.size());
+    }
+
+    private static final int MAX_ANCESTOR_LEVELS = 4;
+    private static final java.util.regex.Pattern HTML_LIKE = java.util.regex.Pattern.compile("<(div|p|br|span|ul|ol|li|b|strong|i|em|a|table|h[1-6]|img)[\\s>/]", java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final Set<String> SKIPPED_FIELDS = Set.of("System.Description", "Microsoft.VSTS.Common.AcceptanceCriteria",
+            "Microsoft.VSTS.TCM.ReproSteps", "System.History", "System.Watermark", "System.Rev", "System.AuthorizedAs",
+            "System.PersonId", "System.RevisedDate", "System.AuthorizedDate", "System.TeamProject", "System.NodeName",
+            "System.AreaId", "System.IterationId", "System.CommentCount", "System.BoardColumnDone");
+
+    /** Also brings the parents (Feature, Epic…) of the synced items, so the hierarchy exists in SisFlow. */
+    private void addAncestors(AdoConnection c, List<AdoClient.SyncItem> items) {
+        Set<Long> known = new HashSet<>();
+        items.forEach(i -> known.add(i.id()));
+        List<AdoClient.SyncItem> level = items;
+        for (int depth = 0; depth < MAX_ANCESTOR_LEVELS && !level.isEmpty(); depth++) {
+            Set<Long> parents = new LinkedHashSet<>();
+            for (AdoClient.SyncItem i : level) { Long p = parentId(i); if (p != null && known.add(p)) parents.add(p); }
+            if (parents.isEmpty()) break;
+            level = client.syncItems(c, parents);
+            items.addAll(level);
+        }
+    }
+
+    static Long parentId(AdoClient.SyncItem item) {
+        if (item.relations() == null) return null;
+        for (JsonNode r : item.relations())
+            if ("System.LinkTypes.Hierarchy-Reverse".equals(r.path("rel").asText())) return workItemId(r.path("url").asText());
+        return null;
+    }
+
+    private static Long workItemId(String url) {
+        int i = url.toLowerCase(Locale.ROOT).lastIndexOf("/workitems/");
+        if (i < 0) return null;
+        try { return Long.parseLong(url.substring(i + 11).replaceAll("[^0-9].*$", "")); } catch (NumberFormatException e) { return null; }
+    }
+
+    /** Rich text as Markdown: kept as is when ADO stores Markdown, converted when ADO stores HTML. */
+    static String rich(AdoClient.SyncItem item, String field, String value) {
+        if (value == null) return "";
+        return item.isMarkdown(field) ? value : AdoFormat.htmlToMarkdown(value);
+    }
+
+    private String fieldsJson(AdoClient.SyncItem item) {
+        ObjectNode out = JSON.createObjectNode();
+        if (item.fields() == null) return out.toString();
+        // the item's own rich text formats travel along, so the form knows how each field is kept in ADO
+        if (item.formats() != null && item.formats().isObject()) out.set("__formats", item.formats());
+        ObjectNode html = JSON.createObjectNode();
+        item.fields().fields().forEachRemaining(e -> {
+            JsonNode v = e.getValue();
+            // rich text as ADO shows it (sanitized), next to the Markdown used for editing
+            if (v.isTextual() && !"System.History".equals(e.getKey()) && !item.isMarkdown(e.getKey()) && HTML_LIKE.matcher(v.asText()).find())
+                html.put(e.getKey(), AdoFormat.sanitizeHtml(v.asText()));
+            if (SKIPPED_FIELDS.contains(e.getKey())) return;
+            // identities become their display name; rich text stays as sent (HTML or Markdown)
+            if (v.isObject() && v.has("displayName")) out.put(e.getKey(), v.path("displayName").asText());
+            else if (v.isTextual() && !item.isMarkdown(e.getKey()) && HTML_LIKE.matcher(v.asText()).find()) out.put(e.getKey(), AdoFormat.htmlToMarkdown(v.asText()));
+            else out.set(e.getKey(), v);
+        });
+        if (!html.isEmpty()) out.set("__html", html);
+        return out.toString();
+    }
+
+    /** Second pass: parent link in SisFlow, plus the full list of ADO links with titles for the work item form. */
+    private void linkRelations(AdoConnection c, Map<AdoClient.SyncItem, Ticket> saved) {
+        Map<Long, Ticket> local = new HashMap<>();
+        for (Ticket t : tickets.findByExternalConnectionId(c.getId())) {
+            try { local.put(Long.parseLong(t.getExternalId()), t); } catch (NumberFormatException ignored) { /* skip */ }
+        }
+        Map<Long, AdoClient.ItemSummary> known = new HashMap<>();
+        for (AdoClient.SyncItem i : saved.keySet())
+            known.put(i.id(), new AdoClient.ItemSummary(i.id(), i.type(), i.title(), i.state(), i.assignedToName()));
+        Set<Long> missing = new LinkedHashSet<>();
+        for (AdoClient.SyncItem i : saved.keySet())
+            if (i.relations() != null) for (JsonNode r : i.relations()) { Long id = workItemId(r.path("url").asText()); if (id != null && !known.containsKey(id)) missing.add(id); }
+        if (!missing.isEmpty()) {
+            try { known.putAll(client.summaries(c, missing)); } catch (AdoClient.AdoException e) { log.info("ADO sync: linked item titles unavailable: {}", e.getMessage()); }
+        }
+        for (Map.Entry<AdoClient.SyncItem, Ticket> e : saved.entrySet()) {
+            AdoClient.SyncItem item = e.getKey();
+            Ticket t = e.getValue();
+            ArrayNode rels = JSON.createArrayNode();
+            Long parent = null;
+            if (item.relations() != null) for (JsonNode r : item.relations()) {
+                String rel = r.path("rel").asText();
+                String name = r.path("attributes").path("name").asText(rel);
+                String url = r.path("url").asText();
+                ObjectNode o = rels.addObject().put("rel", relKind(rel)).put("name", name);
+                Long id = workItemId(url);
+                if (id != null && rel.startsWith("System.LinkTypes") || id != null && rel.startsWith("Microsoft.VSTS")) {
+                    if ("System.LinkTypes.Hierarchy-Reverse".equals(rel)) parent = id;
+                    o.put("id", id).put("url", projectWebUrl(c) + "/_workitems/edit/" + id);
+                    AdoClient.ItemSummary sum = known.get(id);
+                    if (sum != null) o.put("title", sum.title()).put("type", sum.type()).put("state", sum.state()).put("assignedTo", sum.assignedTo());
+                    Ticket lt = local.get(id);
+                    if (lt != null) o.put("ticketId", lt.getId().toString());
+                } else if ("ArtifactLink".equals(rel)) {
+                    o.put("url", artifactUrl(c, url)).put("title", artifactTitle(url));
+                } else {
+                    o.put("url", url).put("title", r.path("attributes").path("comment").asText(url));
+                }
+            }
+            t.setExternalRelations(rels.toString());
+            Ticket localParent = parent == null ? null : local.get(parent);
+            if (localParent != null && !localParent.getId().equals(t.getId())) t.setParent(localParent);
+            else if (t.getParent() != null && SOURCE.equals(t.getParent().getExternalSource())) t.setParent(null);
+            t.setExternalSyncing(true);
+            tickets.save(t);
+        }
+    }
+
+    private static String relKind(String rel) {
+        return switch (rel) {
+            case "System.LinkTypes.Hierarchy-Reverse" -> "parent";
+            case "System.LinkTypes.Hierarchy-Forward" -> "child";
+            case "System.LinkTypes.Related" -> "related";
+            case "System.LinkTypes.Dependency-Reverse" -> "predecessor";
+            case "System.LinkTypes.Dependency-Forward" -> "successor";
+            case "System.LinkTypes.Duplicate-Forward" -> "duplicate";
+            case "System.LinkTypes.Duplicate-Reverse" -> "duplicateOf";
+            case "ArtifactLink" -> "artifact";
+            case "Hyperlink" -> "hyperlink";
+            case "AttachedFile" -> "attachment";
+            default -> "other";
+        };
+    }
+
+    private static String projectWebUrl(AdoConnection c) {
+        return c.getOrganizationUrl() + "/" + java.net.URLEncoder.encode(c.getProjectName(), java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    /** vstfs:///Git/PullRequestId/{project}%2F{repo}%2F{pr} (and Ref / Commit) → web URL. */
+    static String artifactUrl(AdoConnection c, String vstfs) {
+        String[] parts = vstfs.replace("vstfs:///", "").split("/", 3);
+        if (parts.length < 3 || !"Git".equals(parts[0])) return projectWebUrl(c);
+        String[] ids = java.net.URLDecoder.decode(parts[2], java.nio.charset.StandardCharsets.UTF_8).split("/", 3);
+        if (ids.length < 3) return projectWebUrl(c);
+        String repo = projectWebUrl(c) + "/_git/" + ids[1];
+        return switch (parts[1]) {
+            case "PullRequestId" -> repo + "/pullrequest/" + ids[2];
+            case "Commit" -> repo + "/commit/" + ids[2];
+            case "Ref" -> repo + "?version=" + java.net.URLEncoder.encode(ids[2], java.nio.charset.StandardCharsets.UTF_8);
+            default -> repo;
+        };
+    }
+
+    static String artifactTitle(String vstfs) {
+        String[] parts = vstfs.replace("vstfs:///", "").split("/", 3);
+        if (parts.length < 3) return vstfs;
+        String[] ids = java.net.URLDecoder.decode(parts[2], java.nio.charset.StandardCharsets.UTF_8).split("/", 3);
+        String last = ids[ids.length - 1];
+        return switch (parts[1]) {
+            case "PullRequestId" -> "Pull request " + last;
+            case "Commit" -> "Commit " + last.substring(0, Math.min(8, last.length()));
+            case "Ref" -> "Branch " + (last.startsWith("GB") ? last.substring(2) : last);
+            default -> parts[1] + " " + last;
+        };
+    }
+
+    private static String normalizeName(String name) {
+        return java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("\\s+", " ").trim().toLowerCase(Locale.ROOT);
     }
 
     private boolean isTerminal(AdoConnection c, AdoClient.SyncItem item) {
