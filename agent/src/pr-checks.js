@@ -147,11 +147,35 @@ async function azure(ref, exec) {
   return pipelines;
 }
 
+/** REST API address of a GitHub host: api.github.com, or /api/v3 on GitHub Enterprise Server. */
+export function githubApiUrl(host, path) {
+  const h = String(host || "github.com").toLowerCase();
+  return `${h === "github.com" ? "https://api.github.com" : `https://${h}/api/v3`}/${String(path).replace(/^\/+/, "")}`;
+}
+
+/** One GET on the GitHub API, answered in the shape of a finished `gh api` process. */
+export async function githubApiFetch(host, path, token, fetcher = fetch) {
+  try {
+    const res = await fetcher(githubApiUrl(host, path), {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "sisflow-agent" },
+      signal: AbortSignal.timeout(60_000),
+    });
+    const text = await res.text();
+    return res.ok ? { code: 0, stdout: text, stderr: "" } : { code: 1, stdout: "", stderr: `HTTP ${res.status}: ${text.slice(0, 400)}` };
+  } catch (e) {
+    return { code: 1, stdout: "", stderr: `GitHub inacessível deste runner: ${e.message}` };
+  }
+}
+
 /** Runs gh / az the way the rest of the runner does: no shell on POSIX, quoted .cmd shim on Windows, SisFlow's token for gh. */
 async function defaultExec(tool, args, { host } = {}) {
-  if (!which(tool).length) {
+  if (!which(tool).length || (tool === "gh" && process.env.SISFLOW_NO_GH === "1")) {
+    // No gh on this machine: the token SisFlow sent for the host reads the GitHub API directly.
+    const token = tool === "gh" ? credentialFor(host || "github.com") : null;
+    if (token && args[0] === "api") return githubApiFetch(host || "github.com", args[args.length - 1], token);
     throw new Error(tool === "gh"
-      ? "GitHub CLI (gh) não encontrado neste runner; instale e rode gh auth login para ler a pipeline do PR."
+      ? "Sem como ler a pipeline do PR neste runner: não há GitHub CLI (gh) instalado nem token do GitHub salvo no SisFlow para este host"
+        + " (Esteira de IA → Configurar → Repositórios → Minhas contas Git)."
       : "Azure CLI (az) não encontrado neste runner; instale com a extensão azure-devops e rode az login para ler a pipeline do PR.");
   }
   const win = process.platform === "win32";

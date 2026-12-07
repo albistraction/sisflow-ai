@@ -100,3 +100,16 @@ test("an unknown URL or a failing CLI is an error the step can report", async ()
   await assert.rejects(fetchPrChecks("https://example.com/x"), /Não reconheci a URL/);
   await assert.rejects(fetchPrChecks("https://github.com/acme/app/pull/1", { exec: async () => ({ code: 1, stdout: "", stderr: "HTTP 401: Bad credentials" }) }), /Bad credentials/);
 });
+
+test("without gh, the pipeline is read from the GitHub API with the SisFlow token", async () => {
+  const { githubApiUrl, githubApiFetch } = await import("../src/pr-checks.js");
+  assert.equal(githubApiUrl("github.com", "repos/a/b/pulls/1"), "https://api.github.com/repos/a/b/pulls/1");
+  assert.equal(githubApiUrl("GHE.example.com", "/repos/a/b"), "https://ghe.example.com/api/v3/repos/a/b");
+  const seen = [];
+  const ok = await githubApiFetch("github.com", "repos/a/b", "tok", async (url, init) => { seen.push([url, init.headers.Authorization]); return { ok: true, status: 200, text: async () => '{"x":1}' }; });
+  assert.deepEqual(ok, { code: 0, stdout: '{"x":1}', stderr: "" });
+  assert.deepEqual(seen, [["https://api.github.com/repos/a/b", "Bearer tok"]]);
+  const refused = await githubApiFetch("github.com", "repos/a/b", "tok", async () => ({ ok: false, status: 403, text: async () => "SSO" }));
+  assert.equal(refused.code, 1);
+  assert.match(refused.stderr, /HTTP 403: SSO/);
+});
