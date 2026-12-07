@@ -4,8 +4,9 @@ import { run, which, credentialFor } from "./proc.js";
 
 const ghCmd = () => (process.platform === "win32" ? "gh.exe" : "gh");
 
+/** SISFLOW_NO_GH=1 makes the runner ignore a gh that is installed (it then relies on the GitHub MCP or on SisFlow's token). */
 export function hasGh() {
-  return which("gh").length > 0;
+  return process.env.SISFLOW_NO_GH !== "1" && which("gh").length > 0;
 }
 
 /** Hosts gh is logged in to (parses `gh auth status`, which prints to stdout or stderr depending on the version). */

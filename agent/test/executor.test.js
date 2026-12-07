@@ -186,11 +186,9 @@ test("PR on the runner: GitHub MCP first, and a clear failure when there is no M
     taskContext: "#", runUrl: "http://x", repositoryInfo, resumeFromStep: 0 };
   const steps = [{ type: "OPEN_PR", name: "PR" }];
   const quiet = { log() {}, warn() {}, error() {} };
-  const savedPath = process.env.PATH;
   try {
-    // Hide gh: drop every PATH entry that contains it.
-    process.env.PATH = savedPath.split(path.delimiter)
-      .filter((d) => !["gh", "gh.exe"].some((f) => fs.existsSync(path.join(d, f)))).join(path.delimiter);
+    // Hide gh without touching PATH (on Linux gh and git share /usr/bin).
+    process.env.SISFLOW_NO_GH = "1";
     // With a GitHub MCP declared in the workflow → the agent opens it through the MCP.
     await executeRun(createClient(config), config, { ...base, id: "cccccccc-0000-0000-0000-000000000003",
       workflow: { steps, mcpServers: { github: { type: "stdio", command: "none" } } } }, quiet);
@@ -205,7 +203,7 @@ test("PR on the runner: GitHub MCP first, and a clear failure when there is no M
     assert.equal(done.json.status, "FAILED");
     assert.match(done.json.error, /Contas Git.*MCP do GitHub.*gh auth login/s);
   } finally {
-    process.env.PATH = savedPath;
+    delete process.env.SISFLOW_NO_GH;
     server.close();
   }
 });
