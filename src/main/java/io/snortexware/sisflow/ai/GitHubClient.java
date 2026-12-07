@@ -80,8 +80,34 @@ public class GitHubClient {
                 body.put("draft", false);
                 return send(a, "POST", "/repos/" + enc(owner) + "/" + enc(repo) + "/pulls", body.toString()).path("html_url").asText();
             }
+            // GitHub answers 404 both for "no such repository" and for "this token may not do that": say which one it is.
+            if (e.getCode().equals("GITHUB_NOT_FOUND") || e.getCode().equals("GITHUB_FORBIDDEN"))
+                throw new AiException(e.getStatus(), e.getCode() + ": " + whyPullRequestWasRefused(a, owner, repo, base));
             throw e;
         }
+    }
+
+    /** Explains a refused pull request by probing what the account's token can see. Never throws. */
+    String whyPullRequestWasRefused(GitAccount a, String owner, String repo, String base) {
+        String name = owner + "/" + repo;
+        String who = a.getLogin() == null ? "da conta Git \"" + a.getName() + "\"" : "da conta Git \"" + a.getName() + "\" (" + a.getLogin() + ")";
+        try {
+            send(a, "GET", "/repos/" + enc(owner) + "/" + enc(repo), null);
+        } catch (AiException probe) {
+            return "o token " + who + " não enxerga o repositório " + name + ". Confira o nome do repositório em Repositórios, se o token tem acesso a ele"
+                    + " e, em organização com SSO, se o token foi autorizado para a organização.";
+        } catch (RuntimeException probe) {
+            return "não foi possível abrir o PR em " + name + " com o token " + who + ".";
+        }
+        try {
+            send(a, "GET", "/repos/" + enc(owner) + "/" + enc(repo) + "/branches/" + enc(base), null);
+        } catch (AiException probe) {
+            return "a branch de destino \"" + base + "\" não existe em " + name + ".";
+        } catch (RuntimeException probe) {
+            // fall through to the permission explanation
+        }
+        return "o token " + who + " enxerga " + name + " mas não pode abrir pull requests nele. Em token fine-grained, dê a permissão"
+                + " \"Pull requests: Read and write\"; em token clássico, o escopo \"repo\". Depois use \"Tentar novamente\" no run.";
     }
 
     static RemoteRepo toRepo(String host, JsonNode r) {
