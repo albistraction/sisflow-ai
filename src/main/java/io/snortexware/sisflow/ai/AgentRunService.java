@@ -100,9 +100,11 @@ public class AgentRunService {
                     : tickets.findByCodeAndCustomer_Tenant_Id(req.ticketCode(), tenantId).orElseThrow(() -> AiException.notFound("TICKET"));
             authorization.validateCanViewTicket(userId, ticket);
             ensureNoActiveRun(tenantId, userId, r -> ticket.getId().equals(r.getTicketId()));
-            key = "SF-" + ticket.getCode();
-            title = ticket.getTitle();
             project = ticket.getProject();
+            // A card mirrored from Azure DevOps is known by its work item id there, not by the SisFlow code.
+            Long azureId = AdoItemService.isLinked(ticket) ? Long.valueOf(ticket.getExternalId()) : null;
+            key = WorkflowDefinition.itemKey(workflow.getKeyPattern(), azureId, ticket.getCode(), project == null ? null : project.getProjectKey());
+            title = ticket.getTitle();
             run.source(AgentRun.Source.SISFLOW).ticketId(ticket.getId()).taskContext(ticketContext(ticket, key))
                     .adoConnectionId(connection == null ? null : connection.getId());
         } else if (connection != null && req.adoWorkItemId() != null) {
@@ -110,7 +112,7 @@ public class AgentRunService {
             ensureNoActiveRun(tenantId, userId, r -> connection.getId().equals(r.getAdoConnectionId())
                     && Objects.equals(r.getAdoWorkItemId(), wi.id()));
             if (connection.getProjectId() != null) project = projects.findByIdAndTenantId(connection.getProjectId(), tenantId).orElse(null);
-            key = "AB#" + wi.id();
+            key = WorkflowDefinition.itemKey(workflow.getKeyPattern(), wi.id(), null, project == null ? null : project.getProjectKey());
             title = wi.title() == null ? "Work item " + wi.id() : wi.title();
             run.source(AgentRun.Source.ADO).adoConnectionId(connection.getId()).adoWorkItemId(wi.id())
                     .taskContext(adoContext(wi, key));

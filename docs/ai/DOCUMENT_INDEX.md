@@ -19,6 +19,7 @@
 | `docs/integrations/JENKINS.md` | Integração Jenkins |
 | `docs/PLAN_REPOSITORIES.md` | Plano: cards, repositórios e runners desacoplados |
 | `docs/README.md` | Documentation |
+| `docs/RELATORIO_2026-12-07.md` | Relatório — 7 de dezembro de 2026 |
 | `docs/REMOTE_ACCESS.md` | Acesso remoto às máquinas dos runners |
 | `docs/security/IDEMPOTENCY_PROTECTION.md` | Idempotency Protection |
 | `docs/security/IDOR_XSS_ENUM_RACE_AUDIT_2026-05-10.md` | Specialized Security Audit Report |
@@ -27,4 +28,4 @@
 | `docs/security/SECURITY_AUDIT_2026-08-12.md` | Auditoria de segurança — 2026-08-12 |
 | `docs/USER_GUIDE.md` | Guia rápido de uso |
 
-Total indexed documents: **22**.
+Total indexed documents: **23**.

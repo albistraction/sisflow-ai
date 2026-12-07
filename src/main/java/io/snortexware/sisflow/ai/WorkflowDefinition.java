@@ -86,6 +86,24 @@ public final class WorkflowDefinition {
     public record Template(String name, String description, boolean isDefault, String permissionMode, String allowedTools, List<Step> steps) {}
 
     /** Headless runs cannot answer permission prompts: tools the agent may use without asking. */
+    /** A key pattern: text with {id}, {code} and {project}, and at least one of the first two so cards do not share a key. */
+    public static final java.util.regex.Pattern KEY_PATTERN = java.util.regex.Pattern.compile("(?=.*\\{(id|code)\\})([A-Za-z0-9#._ -]|\\{(id|code|project)\\}){1,40}");
+
+    /**
+     * The card's key for a run. {id} is the Azure DevOps work item id when the card comes from Azure, else the SisFlow
+     * code; {code} is always the SisFlow code (the id for cards that only exist in Azure); {project} the project key.
+     * Without a pattern: AB#id for Azure cards, SF-code otherwise.
+     */
+    public static String itemKey(String pattern, Long azureId, Long code, String projectKey) {
+        String id = String.valueOf(azureId != null ? azureId : code);
+        String own = String.valueOf(code != null ? code : azureId);
+        if (pattern == null || pattern.isBlank()) return azureId != null ? "AB#" + id : "SF-" + own;
+        String key = pattern.trim().replace("{id}", id).replace("{code}", own)
+                .replace("{project}", projectKey == null ? "" : projectKey.replaceAll("[^A-Za-z0-9]", ""));
+        key = key.replaceAll("^[ ._-]+", "").trim();
+        return key.length() <= 60 ? key : key.substring(0, 60);
+    }
+
     public static final String DEFAULT_ALLOWED_TOOLS = "Read,Edit,Write,Glob,Grep,Bash,TodoWrite,WebFetch";
 
     private static final String IMPLEMENT = """

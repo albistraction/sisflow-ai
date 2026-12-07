@@ -23,6 +23,8 @@ public class AgentWorkflow {
     private String model;
     @Column(name = "permission_mode", nullable = false) private String permissionMode;
     @Column(name = "branch_pattern", nullable = false) private String branchPattern;
+    /** Card key in branches, commits and PRs ({id}, {code}, {project}); empty = automatic (AB#id for Azure cards, SF-code otherwise). */
+    @Column(name = "key_pattern") private String keyPattern;
     @Column(name = "is_default", nullable = false) private boolean isDefault;
     /** Gives the agent the GitHub MCP server, with the repository account's token (accounts with a stored token only). */
     @Column(name = "github_mcp", nullable = false) private boolean githubMcp;

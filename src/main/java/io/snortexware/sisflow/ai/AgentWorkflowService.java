@@ -64,6 +64,9 @@ public class AgentWorkflowService {
         wf.setModel(blankToNull(req.model()));
         wf.setPermissionMode(mode);
         wf.setBranchPattern(pattern);
+        String keyPattern = blankToNull(req.keyPattern());
+        if (keyPattern != null && !WorkflowDefinition.KEY_PATTERN.matcher(keyPattern.trim()).matches()) throw AiException.badRequest("WORKFLOW_KEY_PATTERN_INVALID");
+        wf.setKeyPattern(keyPattern == null ? null : keyPattern.trim());
         wf.setGithubMcp(Boolean.TRUE.equals(req.githubMcp()));
         return workflows.save(wf);
     }
@@ -93,7 +96,7 @@ public class AgentWorkflowService {
     public AiDtos.WorkflowView view(AgentWorkflow wf) {
         return new AiDtos.WorkflowView(wf.getId(), wf.getName(), wf.getDescription(), steps(wf), wf.getSystemPrompt(),
                 readTree(wf.getMcpServers()), wf.getAllowedTools(), wf.getModel(), wf.getPermissionMode(), wf.getBranchPattern(),
-                wf.isDefault(), wf.isGithubMcp(), wf.getUpdatedAt());
+                wf.isDefault(), wf.isGithubMcp(), wf.getUpdatedAt(), wf.getKeyPattern());
     }
 
     /** Immutable copy stored on the run so later edits never change a run in flight. */

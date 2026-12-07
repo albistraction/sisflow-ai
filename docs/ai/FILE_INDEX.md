@@ -520,12 +520,14 @@
 | `src/test/java/io/snortexware/sisflow/ai/AdoBoardQueryTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AdoFormatTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AiPipelineUnitTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/ItemKeyTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RepoRefTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RunInsightsServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfigTest.java` | Runtime wiring and infrastructure configuration. |
 | `src/test/java/io/snortexware/sisflow/security/AgentTokenAuthFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
 | `src/test/java/io/snortexware/sisflow/security/BrowserRequestOriginFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
 | `src/test/java/io/snortexware/sisflow/services/JenkinsRemoteClientTest.java` | Application/domain service: authorization and business invariants. |
+| `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **523**.
+Total indexed source files: **525**.

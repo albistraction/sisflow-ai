@@ -230,12 +230,12 @@ function AdoTab() {
 
 // ── Workflows ─────────────────────────────────────────────────────────────
 
-type Draft = { id?: string; name: string; description: string; steps: WorkflowStep[]; systemPrompt: string; mcpServers: string; allowedTools: string; model: string; permissionMode: string; branchPattern: string; githubMcp: boolean };
+type Draft = { id?: string; name: string; description: string; steps: WorkflowStep[]; systemPrompt: string; mcpServers: string; allowedTools: string; model: string; permissionMode: string; branchPattern: string; keyPattern: string; githubMcp: boolean };
 
 const toDraft = (w?: WorkflowView): Draft => ({
   id: w?.id, name: w?.name ?? "Novo workflow", description: w?.description ?? "", steps: w?.steps ?? [{ type: "AGENT", name: "Implementar", prompt: "Implemente o card {key}: {title}." }],
   systemPrompt: w?.systemPrompt ?? "", mcpServers: w?.mcpServers ? JSON.stringify({ mcpServers: w.mcpServers }, null, 2) : "",
-  allowedTools: w?.allowedTools ?? "Read,Edit,Write,Glob,Grep,Bash,TodoWrite,WebFetch", model: w?.model ?? "", permissionMode: w?.permissionMode ?? "acceptEdits", branchPattern: w?.branchPattern ?? "ai/{key}-{slug}",
+  allowedTools: w?.allowedTools ?? "Read,Edit,Write,Glob,Grep,Bash,TodoWrite,WebFetch", model: w?.model ?? "", permissionMode: w?.permissionMode ?? "acceptEdits", branchPattern: w?.branchPattern ?? "ai/{key}-{slug}", keyPattern: w?.keyPattern ?? "",
   githubMcp: w?.githubMcp ?? false,
 });
 
@@ -323,6 +323,10 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
             <F label="Ferramentas liberadas (--allowedTools)"><Input className="font-mono text-xs" value={draft.allowedTools} onChange={(e) => set("allowedTools", e.target.value)} /></F>
             <F label="Modelo padrão"><Input value={draft.model} onChange={(e) => set("model", e.target.value)} placeholder="ex.: opus, sonnet (vazio = padrão do CLI)" /></F>
             <F label="Padrão de branch"><Input className="font-mono text-xs" value={draft.branchPattern} onChange={(e) => set("branchPattern", e.target.value)} /></F>
+            <F label="Chave do card ({key})">
+              <Input className="font-mono text-xs" maxLength={40} value={draft.keyPattern} onChange={(e) => set("keyPattern", e.target.value)} placeholder="automático: AB#{id} no Azure, SF-{code} no SisFlow" />
+              <p className="mt-1 text-[11px] text-muted-foreground">Usada na branch, nos commits e no PR. Aceita {"{id}"} (id do work item no Azure, ou o código do SisFlow), {"{code}"} (código do SisFlow) e {"{project}"} (chave do projeto). Ex.: <code>AB#{"{id}"}</code>, <code>{"{project}"}-{"{code}"}</code>.</p>
+            </F>
             <F label="Instruções de sistema (vão no início do 1º passo)"><Textarea rows={4} className="text-xs" value={draft.systemPrompt} onChange={(e) => set("systemPrompt", e.target.value)} placeholder="Padrões do time, regras de arquitetura…" /></F>
           </div>
           <div className="sf-panel space-y-2 p-4">
