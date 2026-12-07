@@ -31,3 +31,15 @@ test("the workflow option turns the SisFlow MCP server off", async () => {
   assert.deepEqual(servers(writeMcpConfig("run-b", { sisflowMcp: true })), ["sisflow"]);
   assert.deepEqual(servers(writeMcpConfig("run-c", { sisflowMcp: false, mcpServers: { playwright: {}, sisflow: {} } })), ["playwright"]);
 });
+
+test("{id} and {workItemId} resolve for Azure cards, however the run was started", async () => {
+  const { runVars } = await import("../src/template.js");
+  const { render } = await import("../src/template.js");
+  const v = (run) => runVars({ title: "T", branchName: "b", runUrl: "u", ...run }, {});
+  assert.equal(render("AB#{id}", v({ itemKey: "AB#208174", adoWorkItemId: 208174 })), "AB#208174");
+  // Card mirrored into SisFlow: the server sends the Azure id, and the AB# key carries it for older servers.
+  assert.equal(render("AB#{id} / {workItemId}", v({ itemKey: "SDE-1754", azureWorkItemId: 67543 })), "AB#67543 / 67543");
+  assert.equal(render("AB#{id}", v({ itemKey: "AB#67543" })), "AB#67543");
+  // Not an Azure card: {id} is the number of its key and {workItemId} stays empty.
+  assert.equal(render("{id}|{workItemId}|", v({ itemKey: "SF-45" })), "45||");
+});

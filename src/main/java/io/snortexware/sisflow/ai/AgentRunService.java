@@ -547,6 +547,10 @@ public class AgentRunService {
         node.put("taskContext", run.getTaskContext());
         node.put("extraInstructions", run.getExtraInstructions());
         node.put("runUrl", runUrl(run));
+        // A SisFlow card mirrored from Azure DevOps: the runner needs the work item id for {id}, {workItemId} and AB# links.
+        if (run.getAdoWorkItemId() == null && run.getTicketId() != null)
+            tickets.findByIdAndTenantId(run.getTicketId(), run.getTenantId()).filter(AdoItemService::isLinked)
+                    .ifPresent(t -> node.put("azureWorkItemId", Long.parseLong(t.getExternalId())));
         node.put("workspaceKey", run.getWorkspaceKey() != null ? run.getWorkspaceKey() : run.getId().toString());
         node.put("resumeFromStep", run.getResumeFromStep());
         node.put("continueWorkspace", run.isContinueWorkspace());

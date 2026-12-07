@@ -287,3 +287,48 @@ test("PR_CHECKS follows the pull request pipeline: reports it, fails the run whe
     server.close();
   }
 });
+
+test("the project's commit convention wins over the workflow's, and PR instructions shape the description", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sisflow-writing-"));
+  const origin = path.join(tmp, "origin.git");
+  const clone = path.join(tmp, "app");
+  execFileSync("git", ["init", "--bare", "-b", "main", origin]);
+  execFileSync("git", ["clone", origin, clone], { stdio: "ignore" });
+  g(clone, "config", "user.email", "t@t"); g(clone, "config", "user.name", "t");
+  fs.writeFileSync(path.join(clone, "CONTRIBUTING.md"), "# Contribuindo\n\nUsamos Conventional Commits: tipo(escopo): resumo.\n");
+  g(clone, "add", "."); g(clone, "commit", "-m", "init"); g(clone, "push", "origin", "main");
+
+  const calls = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      calls.push({ url: req.url, json: body ? JSON.parse(body) : null });
+      res.setHeader("Content-Type", "application/json");
+      if (req.url.endsWith("/events")) { res.statusCode = 204; return res.end(); }
+      if (req.url.endsWith("/pull-request")) return res.end(JSON.stringify({ url: "https://github.com/acme/app/pull/7" }));
+      res.end(JSON.stringify({ status: "RUNNING" }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const config = {
+    url: `http://127.0.0.1:${server.address().port}`, token: "sfa_test", runnerName: "test",
+    repos: { app: clone }, worktreesDir: path.join(tmp, "wt"), keepWorktrees: false,
+    claudePath: process.execPath, claudeArgs: [path.join(here, "fake-claude.js")],
+  };
+  const run = { id: "eeeeeeee-0000-0000-0000-000000000007", itemKey: "AB#77", title: "T", source: "SISFLOW", repository: "app", baseBranch: "main",
+    branchName: "ai/y", taskContext: "#", runUrl: "http://x", resumeFromStep: 0,
+    repositoryInfo: { provider: "GITHUB", host: "github.com", owner: "acme", name: "app", pullRequestVia: "SERVER" },
+    workflow: { steps: [{ type: "AGENT", name: "Implementar", prompt: "faça" }, { type: "GIT_COMMIT", name: "Commit", message: "{key}: {title}" },
+      { type: "GIT_PUSH", name: "Push" }, { type: "OPEN_PR", name: "PR", prompt: "liste os riscos" }] } };
+  try {
+    await executeRun(createClient(config), config, run, { log() {}, warn() {}, error() {} });
+    const done = calls.find((c) => c.url.endsWith("/complete"));
+    assert.equal(done.json.status, "SUCCEEDED", JSON.stringify(done.json));
+    // Written by the agent from the project's convention (code fence stripped), not the workflow's "{key}: {title}".
+    assert.equal(g(origin, "log", "-1", "--format=%B", "ai/y"), "feat(card): segue o padrão do projeto\n\nRefs: AB#77");
+    assert.match(calls.find((c) => c.url.endsWith("/pull-request")).json.description, /^## O que mudou\nRiscos: nenhum/);
+  } finally {
+    server.close();
+  }
+});

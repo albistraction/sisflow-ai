@@ -3,11 +3,12 @@ import { runClaude, writeMcpConfig } from "./claude.js";
 import { git, run as runProc, which, setGitCredential } from "./proc.js";
 import { prepareWorktree, removeWorktree } from "./workspace.js";
 import { hasGh, createPullRequest as ghCreatePullRequest } from "./gh.js";
-import { render, runVars } from "./template.js";
+import { render, runVars, azureId } from "./template.js";
 import { parseRemote } from "./repo-ref.js";
 import { activeWorkspaces, uploadDiff } from "./remote.js";
 import { sleep } from "./api.js";
 import { fetchPrChecks, describeChecks } from "./pr-checks.js";
+import { askForText, commitConvention, commitPrompt, prDescriptionPrompt, pullRequestTemplate } from "./writing.js";
 
 class Canceled extends Error {}
 
@@ -196,8 +197,27 @@ async function executeStep(ctx) {
         if (ahead !== "0") { state.changed = true; return { skipped: true, summary: "Nada novo para commitar (o agente já criou commits)." }; }
         return { skipped: true, summary: "Nenhuma alteração no working tree." };
       }
-      let message = render(step.message || "{key}: {title}", vars());
-      if (run.source === "ADO" && run.adoWorkItemId && !message.includes(`AB#${run.adoWorkItemId}`)) message += `\n\nAB#${run.adoWorkItemId}`;
+      const azure = azureId(run);
+      const template = step.message ? render(step.message, vars()) : "";
+      // The project's own commit convention wins over the workflow's template: Claude writes the message following it.
+      const sources = commitConvention(ws.dir);
+      let message = "";
+      if (sources.length) {
+        emit("INFO", "GIT", `O projeto define o padrão de commit (${sources.join(", ")}); a mensagem segue o projeto.`);
+        try {
+          message = await askForText(ctx, commitPrompt({ sources, key: run.itemKey, title: run.title, azureId: azure, fallback: template,
+            extra: step.prompt ? render(step.prompt, vars()) : "" }));
+        } catch (e) {
+          if (signal.aborted) throw e;
+          emit("WARN", "GIT", `Não deu para escrever o commit no padrão do projeto (${e.message.slice(0, 200)}); usando o do workflow.`);
+        }
+        checkCanceled();
+      }
+      if (!message) {
+        message = template || render("{key}: {title}", vars());
+        // Azure DevOps links the commit to the work item through "AB#<id>". With a project convention, Claude places it.
+        if (azure && !message.includes(`AB#${azure}`)) message += `\n\nAB#${azure}`;
+      }
       await git(ws.dir, ["commit", "-F", "-"], { input: message });
       state.changed = true;
       const files = status.split("\n").length;
@@ -221,9 +241,23 @@ async function executeStep(ctx) {
       }
       if (!state.pushed) return { skipped: true, summary: "Nada foi enviado; PR não aberto." };
       const title = `${run.itemKey}: ${run.title}`.slice(0, 400);
-      const description = render(step.message || "{summary}", vars());
       const draft = step.draft !== false;
       const target = step.targetBranch || state.baseBranch;
+      // Instructions on the step: Claude writes the description following them, and it takes the place of {summary}.
+      let written = "";
+      if (step.prompt && step.prompt.trim()) {
+        emit("INFO", "PULL_REQUEST", "Escrevendo a descrição do PR conforme as instruções do workflow…");
+        try {
+          written = await askForText(ctx, prDescriptionPrompt({ instructions: render(step.prompt, vars()), template: pullRequestTemplate(ws.dir),
+            key: run.itemKey, title: run.title, base: target }));
+        } catch (e) {
+          if (signal.aborted) throw e;
+          emit("WARN", "PULL_REQUEST", `Não deu para escrever a descrição com as instruções (${e.message.slice(0, 200)}); usando o resumo do agente.`);
+        }
+        checkCanceled();
+      }
+      const body = step.message || "{summary}";
+      const description = written && !body.includes("{summary}") ? written : render(body, written ? { ...vars(), summary: written } : vars());
       const repo = run.repositoryInfo;
       const viaServer = repo?.pullRequestVia === "SERVER" || (!repo && run.ado?.canOpenPullRequest);
       let serverPrError = null;

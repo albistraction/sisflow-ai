@@ -242,7 +242,7 @@ export const STEP_TYPES: Array<{ value: StepType; label: string; hint: string }>
   { value: "PR_CHECKS", label: "Pipeline do PR", hint: "O runner acompanha a pipeline do pull request (gh / az) até terminar: falha o run se ela falhar, é pulado se o PR não tiver pipeline. O timeout limita a espera." },
 ];
 
-export const PLACEHOLDERS = "{key} {title} {branch} {baseBranch} {repository} {workItemId} {summary} {prUrl} {runUrl}";
+export const PLACEHOLDERS = "{key} {id} {title} {branch} {baseBranch} {repository} {workItemId} {summary} {prUrl} {runUrl}";
 
 /** Waits for a runner command (GitHub Enterprise behind a VPN) to finish. */
 export async function settle(first: RemoteResult, onPending?: () => void): Promise<RemoteResult> {
