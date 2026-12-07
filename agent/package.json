@@ -7,7 +7,7 @@
   "files": ["bin", "src", "README.md"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "monitor": "node bin/sisflow-agent.js monitor",
     "mcp": "node bin/sisflow-agent.js mcp"
   },

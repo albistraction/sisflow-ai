@@ -246,7 +246,7 @@ function GitAccounts() {
     onSuccess: (a) => {
       refresh(); setEditing(null);
       if (a.executor === "RUNNER") toast.success(`${a.host} será acessado pelo seu runner`, { description: `Na máquina com VPN: gh auth login --hostname ${a.host}` });
-      else a.verified ? toast.success(`Conectado como ${a.login}`) : toast.warning(errorMessage(a.lastError ?? "Não verificado"));
+      else if (a.verified) toast.success(`Conectado como ${a.login}`); else toast.warning(errorMessage(a.lastError ?? "Não verificado"));
     },
     onError: (e) => toast.error(errorMessage(e)),
   });

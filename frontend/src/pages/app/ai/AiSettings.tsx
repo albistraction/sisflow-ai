@@ -157,7 +157,7 @@ function AdoTab() {
   const [editing, setEditing] = useState<{ id?: string; form: typeof emptyAdo } | null>(null);
   const save = useMutation({
     mutationFn: () => aiApi.saveAdo(editing!.id, { ...editing!.form, projectId: editing!.form.projectId || undefined }),
-    onSuccess: (c) => { qc.invalidateQueries({ queryKey: ["ai-ado"] }); setEditing(null); c.verified ? toast.success("Azure DevOps conectado") : toast.warning(`Salvo, mas o teste falhou: ${errorMessage(c.lastError)}`); },
+    onSuccess: (c) => { qc.invalidateQueries({ queryKey: ["ai-ado"] }); setEditing(null); if (c.verified) toast.success("Azure DevOps conectado"); else toast.warning(`Salvo, mas o teste falhou: ${errorMessage(c.lastError)}`); },
     onError: (e) => toast.error(errorMessage(e)),
   });
   const test = useMutation({ mutationFn: aiApi.testAdo, onSuccess: () => qc.invalidateQueries({ queryKey: ["ai-ado"] }) });
