@@ -302,6 +302,19 @@ public class AdoClient {
         return out;
     }
 
+    public record Comment(String author, String createdDate, String text) {}
+
+    /** The latest comments of a work item's discussion, oldest first. */
+    public List<Comment> comments(AdoConnection c, long workItemId, int top) {
+        JsonNode res = send(c, "GET", projectUrl(c) + "/_apis/wit/workItems/" + workItemId + "/comments?$top=" + Math.min(Math.max(top, 1), 100)
+                + "&order=desc&api-version=7.1-preview.4", null, null);
+        List<Comment> out = new ArrayList<>();
+        for (JsonNode n : res.path("comments"))
+            out.add(new Comment(n.path("createdBy").path("displayName").asText(null), n.path("createdDate").asText(null), n.path("text").asText("")));
+        Collections.reverse(out);
+        return out;
+    }
+
     public void addComment(AdoConnection c, long workItemId, String markdown) {
         ObjectNode body = mapper.createObjectNode().put("text", markdownToHtml(markdown));
         send(c, "POST", projectUrl(c) + "/_apis/wit/workItems/" + workItemId + "/comments?api-version=7.1-preview.4",

@@ -28,6 +28,8 @@ public class AgentWorkflow {
     @Column(name = "is_default", nullable = false) private boolean isDefault;
     /** Gives the agent the GitHub MCP server, with the repository account's token (accounts with a stored token only). */
     @Column(name = "github_mcp", nullable = false) private boolean githubMcp;
+    /** Gives the agent the SisFlow MCP server: progress log, comments, questions to the run's owner and other cards' details. */
+    @Builder.Default @Column(name = "sisflow_mcp", nullable = false) private boolean sisflowMcp = true;
     @Column(name = "created_by") private UUID createdBy;
     @Column(name = "created_at", updatable = false) private OffsetDateTime createdAt;
     @Column(name = "updated_at") private OffsetDateTime updatedAt;

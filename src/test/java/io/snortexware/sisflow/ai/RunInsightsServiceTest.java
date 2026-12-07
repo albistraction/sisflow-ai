@@ -23,7 +23,7 @@ class RunInsightsServiceTest {
     private final RunnerCommandService commands = mock(RunnerCommandService.class);
     private final RunNotifier notifier = mock(RunNotifier.class);
     private final RunInsightsService service = new RunInsightsService(runRepository, runs, questions, commands, notifier,
-            mock(UserProfileRepository.class), mapper);
+            mock(UserProfileRepository.class), mapper, mock(TaskContextService.class));
 
     private final UUID tenant = UUID.randomUUID();
     private final UUID owner = UUID.randomUUID();

@@ -230,13 +230,13 @@ function AdoTab() {
 
 // ── Workflows ─────────────────────────────────────────────────────────────
 
-type Draft = { id?: string; name: string; description: string; steps: WorkflowStep[]; systemPrompt: string; mcpServers: string; allowedTools: string; model: string; permissionMode: string; branchPattern: string; keyPattern: string; githubMcp: boolean };
+type Draft = { id?: string; name: string; description: string; steps: WorkflowStep[]; systemPrompt: string; mcpServers: string; allowedTools: string; model: string; permissionMode: string; branchPattern: string; keyPattern: string; githubMcp: boolean; sisflowMcp: boolean };
 
 const toDraft = (w?: WorkflowView): Draft => ({
   id: w?.id, name: w?.name ?? "Novo workflow", description: w?.description ?? "", steps: w?.steps ?? [{ type: "AGENT", name: "Implementar", prompt: "Implemente o card {key}: {title}." }],
   systemPrompt: w?.systemPrompt ?? "", mcpServers: w?.mcpServers ? JSON.stringify({ mcpServers: w.mcpServers }, null, 2) : "",
   allowedTools: w?.allowedTools ?? "Read,Edit,Write,Glob,Grep,Bash,TodoWrite,WebFetch", model: w?.model ?? "", permissionMode: w?.permissionMode ?? "acceptEdits", branchPattern: w?.branchPattern ?? "ai/{key}-{slug}", keyPattern: w?.keyPattern ?? "",
-  githubMcp: w?.githubMcp ?? false,
+  githubMcp: w?.githubMcp ?? false, sisflowMcp: w?.sisflowMcp ?? true,
 });
 
 function WorkflowsTab() {
@@ -330,9 +330,10 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
             <F label="Instruções de sistema (vão no início do 1º passo)"><Textarea rows={4} className="text-xs" value={draft.systemPrompt} onChange={(e) => set("systemPrompt", e.target.value)} placeholder="Padrões do time, regras de arquitetura…" /></F>
           </div>
           <div className="sf-panel space-y-2 p-4">
-            <h3 className="text-sm font-semibold">Servidores MCP extras</h3>
+            <h3 className="text-sm font-semibold">Servidores MCP</h3>
+            <label className="flex items-start gap-2 text-xs"><Switch checked={draft.sisflowMcp} onCheckedChange={(v) => set("sisflowMcp", v)} /><span><b>MCP do SisFlow</b>: o agente registra o progresso no app, comenta no card, faz perguntas a quem iniciou o run e consulta outros cards (pai, filhos, relacionados). Desligado, ele trabalha só com o contexto enviado no início.</span></label>
             <label className="flex items-start gap-2 text-xs"><Switch checked={draft.githubMcp} onCheckedChange={(v) => set("githubMcp", v)} /><span><b>MCP do GitHub</b>: dá ao agente o servidor MCP do GitHub (issues, PRs, reviews) com o token da sua conta Git. Só para contas com token salvo; o token vai para o runner durante o run.</span></label>
-            <p className="text-xs text-muted-foreground">Formato do Claude Code. O MCP <code>sisflow</code> é sempre incluído.</p>
+            <p className="text-xs text-muted-foreground">Formato do Claude Code. O MCP <code>sisflow</code> entra pela opção acima.</p>
             <Textarea rows={8} className="font-mono text-xs" value={draft.mcpServers} onChange={(e) => set("mcpServers", e.target.value)} placeholder={'{\n  "mcpServers": {\n    "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] }\n  }\n}'} />
           </div>
         </aside>

@@ -34,6 +34,10 @@ export async function startMcp(config) {
         extraInstructions: run.extraInstructions, link: run.sourceUrl });
     });
 
+  tool("sisflow_get_work_item", "Lê outro card por inteiro: o pai, um filho, um item relacionado ou qualquer card citado. Informe a referência: AB#123 (Azure DevOps), SF-45 (SisFlow) ou só o número. Devolve campos, relacionados, anexos e a discussão.",
+    { ref: z.string().min(1).max(60), runId: z.string().uuid().optional() },
+    async ({ ref, runId: id }) => text((await api.workItem(runId(id), ref)).context));
+
   tool("sisflow_log", "Registra uma mensagem de progresso visível em tempo real no SisFlow.",
     { message: z.string().min(1).max(8000), level: z.enum(["INFO", "WARN", "ERROR"]).optional(), runId: z.string().uuid().optional() },
     async ({ message, level, runId: id }) => {

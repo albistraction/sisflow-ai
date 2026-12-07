@@ -47,6 +47,7 @@ public class AgentRunService {
     private final GitHubClient github;
     private final io.snortexware.sisflow.repositories.ProjectRepository projects;
     private final RunNotifier notifier;
+    private final TaskContextService taskContext;
     private final String appBaseUrl;
     private final int staleMinutes;
 
@@ -56,6 +57,7 @@ public class AgentRunService {
                            UserProfileRepository users, AuthorizationService authorization, ObjectMapper mapper,
                            RepositoryService repositories, GitAccountService gitAccounts, GitHubClient github,
                            io.snortexware.sisflow.repositories.ProjectRepository projects, RunNotifier notifier,
+                           TaskContextService taskContext,
                            @Value("${app.base.url:http://localhost:3000}") String appBaseUrl,
                            @Value("${ai.runner.stale-minutes:10}") int staleMinutes) {
         this.runs = runs;
@@ -74,6 +76,7 @@ public class AgentRunService {
         this.github = github;
         this.projects = projects;
         this.notifier = notifier;
+        this.taskContext = taskContext;
         this.appBaseUrl = appBaseUrl.replaceAll("/+$", "");
         this.staleMinutes = staleMinutes;
     }
@@ -105,7 +108,7 @@ public class AgentRunService {
             Long azureId = AdoItemService.isLinked(ticket) ? Long.valueOf(ticket.getExternalId()) : null;
             key = WorkflowDefinition.itemKey(workflow.getKeyPattern(), azureId, ticket.getCode(), project == null ? null : project.getProjectKey());
             title = ticket.getTitle();
-            run.source(AgentRun.Source.SISFLOW).ticketId(ticket.getId()).taskContext(ticketContext(ticket, key))
+            run.source(AgentRun.Source.SISFLOW).ticketId(ticket.getId()).taskContext(taskContext.forTicket(tenantId, ticket, key))
                     .adoConnectionId(connection == null ? null : connection.getId());
         } else if (connection != null && req.adoWorkItemId() != null) {
             AdoClient.WorkItem wi = ado.getWorkItem(connection, req.adoWorkItemId());
@@ -115,7 +118,7 @@ public class AgentRunService {
             key = WorkflowDefinition.itemKey(workflow.getKeyPattern(), wi.id(), null, project == null ? null : project.getProjectKey());
             title = wi.title() == null ? "Work item " + wi.id() : wi.title();
             run.source(AgentRun.Source.ADO).adoConnectionId(connection.getId()).adoWorkItemId(wi.id())
-                    .taskContext(adoContext(wi, key));
+                    .taskContext(taskContext.forAdoItem(connection, wi, key));
         } else {
             throw AiException.badRequest("RUN_SOURCE_REQUIRED");
         }
@@ -226,7 +229,7 @@ public class AgentRunService {
         if (!old.getStatus().isTerminal()) throw AiException.conflict("RUN_STILL_ACTIVE");
         JsonNode previous = workflowService.readTree(old.getWorkflowSnapshot());
         com.fasterxml.jackson.databind.node.ObjectNode wf = mapper.createObjectNode();
-        for (String k : List.of("permissionMode", "allowedTools", "model", "systemPrompt", "mcpServers", "githubMcp"))
+        for (String k : List.of("permissionMode", "allowedTools", "model", "systemPrompt", "mcpServers", "githubMcp", "sisflowMcp"))
             if (previous != null && previous.hasNonNull(k)) wf.set(k, previous.get(k));
         com.fasterxml.jackson.databind.node.ArrayNode steps = wf.putArray("steps");
         steps.addObject().put("type", "AGENT").put("name", "Ajuste solicitado").put("prompt", instruction.trim());
@@ -613,34 +616,6 @@ public class AgentRunService {
 
     void log(UUID runId, Integer step, String level, String kind, String message) {
         events.save(AgentRunEvent.builder().runId(runId).stepIndex(step).level(level).kind(kind).message(truncate(message, 8000)).build());
-    }
-
-    private static String ticketContext(Ticket t, String key) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("# ").append(key).append(" — ").append(t.getTitle()).append("\n\n");
-        sb.append("- Tipo: ").append(t.getWorkItemKind()).append("\n");
-        if (t.getPriority() != null) sb.append("- Prioridade: ").append(t.getPriority()).append("\n");
-        if (t.getProject() != null) sb.append("- Projeto: ").append(t.getProject().getProjectKey()).append(" · ").append(t.getProject().getName()).append("\n");
-        section(sb, "Descrição", t.getDescription());
-        section(sb, "Critérios de aceite", t.getAcceptanceCriteria());
-        section(sb, "Passos para reproduzir", t.getReproductionSteps());
-        if (t.getEnvironmentName() != null) section(sb, "Ambiente", t.getEnvironmentName());
-        return truncate(sb.toString(), 60000);
-    }
-
-    private static String adoContext(AdoClient.WorkItem wi, String key) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("# ").append(key).append(" — ").append(wi.title()).append("\n\n");
-        sb.append("- Tipo: ").append(wi.type()).append("\n- Estado: ").append(wi.state()).append("\n");
-        if (wi.priority() != null) sb.append("- Prioridade: ").append(wi.priority()).append("\n");
-        if (wi.areaPath() != null) sb.append("- Área: ").append(wi.areaPath()).append("\n");
-        if (wi.iterationPath() != null) sb.append("- Iteração: ").append(wi.iterationPath()).append("\n");
-        if (wi.tags() != null) sb.append("- Tags: ").append(wi.tags()).append("\n");
-        if (wi.url() != null) sb.append("- Link: ").append(wi.url()).append("\n");
-        section(sb, "Descrição", AdoClient.htmlToText(wi.description()));
-        section(sb, "Critérios de aceite", AdoClient.htmlToText(wi.acceptanceCriteria()));
-        section(sb, "Passos para reproduzir", AdoClient.htmlToText(wi.reproSteps()));
-        return truncate(sb.toString(), 60000);
     }
 
     private static void section(StringBuilder sb, String title, String body) {

@@ -31,9 +31,12 @@ public class RunInsightsService {
     private final RunNotifier notifier;
     private final UserProfileRepository users;
     private final ObjectMapper mapper;
+    private final TaskContextService taskContext;
 
     public RunInsightsService(AgentRunRepository runRepository, AgentRunService runs, AgentRunQuestionRepository questions,
-                              RunnerCommandService commands, RunNotifier notifier, UserProfileRepository users, ObjectMapper mapper) {
+                              RunnerCommandService commands, RunNotifier notifier, UserProfileRepository users, ObjectMapper mapper,
+                              TaskContextService taskContext) {
+        this.taskContext = taskContext;
         this.runRepository = runRepository;
         this.runs = runs;
         this.questions = questions;
@@ -162,6 +165,13 @@ public class RunInsightsService {
     private static void putUrl(ObjectNode target, JsonNode n) {
         if (n != null && n.isTextual() && n.asText().startsWith("https://") && n.asText().length() <= 1000 && !n.asText().matches(".*[\\s\"<>].*"))
             target.put("url", n.asText());
+    }
+
+    /** A card the agent looks up during its run (parent, related item, any key), within what the run's owner may see. */
+    @Transactional(readOnly = true)
+    public AiDtos.WorkItemContext workItem(AgentToken token, UUID runId, String ref) {
+        AgentRun run = runs.forRunner(token, runId);
+        return new AiDtos.WorkItemContext(ref, taskContext.lookup(run, ref));
     }
 
     // ── Questions ────────────────────────────────────────────────────────────

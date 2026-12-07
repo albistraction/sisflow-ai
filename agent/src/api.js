@@ -54,6 +54,7 @@ export function createClient(config) {
     adoConnections: () => request("GET", "/ado/connections"),
     adoWorkItems: (id, top = 30) => request("GET", `/ado/connections/${id}/work-items?top=${top}`),
     run: (id) => request("GET", `/runs/${id}`),
+    workItem: (id, ref) => request("GET", `/runs/${id}/work-items?ref=${encodeURIComponent(ref)}`),
     heartbeat: (id) => request("POST", `/runs/${id}/heartbeat`),
     events: (id, events) => request("POST", `/runs/${id}/events`, { events }),
     step: (id, index, status, summary) => request("POST", `/runs/${id}/steps/${index}`, { status, summary: summary?.slice(0, 8000) }),

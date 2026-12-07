@@ -71,7 +71,7 @@ export interface WorkflowStep {
 }
 export interface WorkflowView {
   id: string; name: string; description?: string; steps: WorkflowStep[]; systemPrompt?: string; mcpServers?: Record<string, unknown> | null;
-  allowedTools?: string; model?: string; permissionMode: string; branchPattern: string; keyPattern?: string; isDefault: boolean; githubMcp?: boolean; updatedAt?: string;
+  allowedTools?: string; model?: string; permissionMode: string; branchPattern: string; keyPattern?: string; isDefault: boolean; githubMcp?: boolean; sisflowMcp?: boolean; updatedAt?: string;
 }
 export interface RunView {
   id: string; workflowName: string; workflowId?: string; source: "SISFLOW" | "ADO"; ticketId?: string; adoConnectionId?: string;

@@ -234,6 +234,12 @@ public class AgentApiController {
         return Map.of("status", insights.savePrChecks(token(request), id, body));
     }
 
+    /** Details of another card (parent, related, any key) for the agent working on this run. */
+    @GetMapping("/runs/{id}/work-items")
+    public AiDtos.WorkItemContext workItem(HttpServletRequest request, @PathVariable UUID id, @RequestParam @jakarta.validation.constraints.Size(max = 60) String ref) {
+        return insights.workItem(token(request), id, ref);
+    }
+
     /** The agent asks the person who started the run; it then polls the question until it is answered. */
     @PostMapping("/runs/{id}/questions")
     public ResponseEntity<AiDtos.QuestionView> ask(HttpServletRequest request, @PathVariable UUID id, @Valid @RequestBody AiDtos.AskRequest req) {

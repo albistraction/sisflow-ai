@@ -133,10 +133,10 @@ public final class AiDtos {
                                       @NotNull JsonNode steps, @Size(max = 20000) String systemPrompt, JsonNode mcpServers,
                                       @Size(max = 2000) String allowedTools, @Size(max = 80) String model,
                                       @Size(max = 40) String permissionMode, @Size(max = 255) String branchPattern,
-                                      Boolean githubMcp, @Size(max = 40) String keyPattern) {}
+                                      Boolean githubMcp, @Size(max = 40) String keyPattern, Boolean sisflowMcp) {}
     public record WorkflowView(UUID id, String name, String description, List<WorkflowDefinition.Step> steps, String systemPrompt,
                                JsonNode mcpServers, String allowedTools, String model, String permissionMode, String branchPattern,
-                               boolean isDefault, boolean githubMcp, OffsetDateTime updatedAt, String keyPattern) {}
+                               boolean isDefault, boolean githubMcp, OffsetDateTime updatedAt, String keyPattern, boolean sisflowMcp) {}
 
     // Runs
     public record StartRunRequest(UUID workflowId, UUID ticketId, Long ticketCode, UUID adoConnectionId, Long adoWorkItemId,
@@ -176,6 +176,7 @@ public final class AiDtos {
                                   @Size(max = 8000) String summary, @Size(max = 2000) String error,
                                   @Size(max = 1000) @Pattern(regexp = "^(https://.*)?$") String pullRequestUrl) {}
     // PR pipeline and questions
+    public record WorkItemContext(String ref, String context) {}
     public record AskRequest(@NotBlank @Size(max = 4000) String question) {}
     public record AnswerRequest(@NotBlank @Size(max = 8000) String answer) {}
     public record QuestionView(UUID id, UUID runId, Integer stepIndex, String question, String answer, boolean answered,

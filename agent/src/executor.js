@@ -149,6 +149,7 @@ async function executeStep(ctx) {
         permissionMode: step.permissionMode || workflow.permissionMode || "acceptEdits",
         allowedTools: workflow.allowedTools,
         allMcp: true,
+        sisflowMcp: workflow.sisflowMcp !== false,
         maxTurns: step.maxTurns,
         timeoutMinutes: step.timeoutMinutes,
         signal,
@@ -313,8 +314,11 @@ function buildPrompt(run, workflow, step, vars, first) {
         "## Ambiente de execução",
         `- Repositório: ${run.repository || "(local)"} · branch de trabalho: ${run.branchName} · base: ${vars.baseBranch}`,
         "- Você está em um git worktree dedicado a este card. Não troque de branch e não faça push (o workflow faz).",
+        ...(workflow.sisflowMcp === false ? ["- Este workflow roda sem o MCP do SisFlow: trabalhe com o contexto acima; registre suposições no resumo final."] : [
         "- Ferramentas MCP `sisflow` disponíveis: sisflow_get_task (contexto completo), sisflow_log (registrar progresso no app), sisflow_comment (comentar no card).",
+        "- Antes de implementar, consulte pelo MCP do SisFlow o que o contexto cita e você não tem por inteiro: use sisflow_get_work_item com a referência (AB#123, SF-45) para ler o pai, os filhos e os itens relacionados.",
         "- Dúvida que bloqueia ou muda a implementação (requisito ambíguo, decisão de produto, credencial que falta): pergunte com sisflow_ask e espere a resposta; quem iniciou o run responde pelo SisFlow. Não use para o que você consegue decidir lendo o código.",
+        ]),
         `- Acompanhe em: ${run.runUrl}`,
       ].join("\n"),
     );

@@ -19,6 +19,8 @@ public interface TicketRepository extends JpaRepository<Ticket, UUID> {
     List<Ticket> findByAssignedToId(UUID userId);
     List<Ticket> findByStatus(TicketStatusConfig status);
     Optional<Ticket> findByCode(Long code);
+    /** Children of a card. Callers reach the parent through a tenant-scoped lookup first. */
+    List<Ticket> findTop50ByParent_IdOrderByCodeAsc(UUID parentId);
     Optional<Ticket> findByCodeAndCustomer_Tenant_Id(Long code, UUID tenantId);
     boolean existsByCode(Long code);
     boolean existsByCodeAndIdNot(Long code, UUID id);

@@ -23,3 +23,11 @@ test("allowAllMcp finds the servers of the run, the user and the repository", ()
   fs.writeFileSync(path.join(home, ".claude.json"), "{ not json");
   assert.deepEqual(mcpServerNames({ cwd: path.join(tmp, "nope"), home }), []);
 });
+
+test("the workflow option turns the SisFlow MCP server off", async () => {
+  const { writeMcpConfig } = await import("../src/claude.js");
+  const servers = (file) => { const s = JSON.parse(fs.readFileSync(file, "utf8")).mcpServers; fs.unlinkSync(file); return Object.keys(s).sort(); };
+  assert.deepEqual(servers(writeMcpConfig("run-a", { mcpServers: { playwright: {} } })), ["playwright", "sisflow"]);
+  assert.deepEqual(servers(writeMcpConfig("run-b", { sisflowMcp: true })), ["sisflow"]);
+  assert.deepEqual(servers(writeMcpConfig("run-c", { sisflowMcp: false, mcpServers: { playwright: {}, sisflow: {} } })), ["playwright"]);
+});

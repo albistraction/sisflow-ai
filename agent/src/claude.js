@@ -17,12 +17,17 @@ export function writeMcpConfig(runId, workflow, githubMcp) {
       ? { type: "stdio", command: "cmd", args: ["/c", "npx", "-y", "@modelcontextprotocol/server-github"], env }
       : { type: "stdio", command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env };
   }
-  servers.sisflow = {
-    type: "stdio",
-    command: process.execPath,
-    args: [BIN, "mcp"],
-    env: { SISFLOW_RUN_ID: runId, ...(process.env.SISFLOW_HOME ? { SISFLOW_HOME: process.env.SISFLOW_HOME } : {}) },
-  };
+  // Workflow option "MCP do SisFlow" (on unless turned off): without it the agent works only from the context it was given.
+  if (workflow?.sisflowMcp !== false) {
+    servers.sisflow = {
+      type: "stdio",
+      command: process.execPath,
+      args: [BIN, "mcp"],
+      env: { SISFLOW_RUN_ID: runId, ...(process.env.SISFLOW_HOME ? { SISFLOW_HOME: process.env.SISFLOW_HOME } : {}) },
+    };
+  } else {
+    delete servers.sisflow;
+  }
   const file = path.join(os.tmpdir(), `sisflow-mcp-${runId}.json`);
   fs.writeFileSync(file, JSON.stringify({ mcpServers: servers }, null, 2), { mode: 0o600 });
   return file;
@@ -57,7 +62,7 @@ export function mcpServerNames({ cwd, mcpConfig, home = os.homedir(), extra = []
   return [...names].sort();
 }
 
-export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, model, permissionMode, allowedTools, allMcp, maxTurns, timeoutMinutes, signal, onEvent }) {
+export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, model, permissionMode, allowedTools, allMcp, sisflowMcp = true, maxTurns, timeoutMinutes, signal, onEvent }) {
   const { cmd, pre, shell } = resolveClaude(config);
   const q = (s) => (shell ? `"${String(s).replace(/"/g, '\\"')}"` : String(s));
   const args = [...pre, "-p", "--output-format", "stream-json", "--verbose"];
@@ -72,7 +77,11 @@ export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, mod
   const mcp = allMcp && config.allowAllMcp !== false
     ? mcpServerNames({ cwd, mcpConfig, extra: config.mcpServers }).map((n) => `mcp__${n}`)
     : [];
-  args.push("--allowedTools", q([...new Set(["mcp__sisflow", ...mcp, ...tools.split(",")])].filter(Boolean).join(",")));
+  // With the workflow's "MCP do SisFlow" off, a sisflow server registered in the user's own Claude Code config stays out too.
+  const allowed = [...new Set(["mcp__sisflow", ...mcp, ...tools.split(",")])].filter(Boolean)
+    .filter((t) => sisflowMcp || !/^mcp__sisflow(__|$)/.test(t));
+  args.push("--allowedTools", q(allowed.join(",")));
+  if (!sisflowMcp) args.push("--disallowedTools", q("mcp__sisflow"));
 
   let result = "";
   let newSession = sessionId;
