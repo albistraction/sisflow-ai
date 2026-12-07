@@ -41,4 +41,10 @@ public class AdoConnection {
 
     @PrePersist void onCreate() { createdAt = OffsetDateTime.now(); updatedAt = createdAt; }
     @PreUpdate void onUpdate() { updatedAt = OffsetDateTime.now(); }
+    /** Team and board of the ADO project that the SisFlow board mirrors. */
+    @Column(name = "board_team", length = 255) private String boardTeam;
+    @Column(name = "board_name", length = 255) private String boardName;
+    /** Board definition as read from ADO (columns, lanes, card rules, team areas), JSON. */
+    @Column(name = "board_config", columnDefinition = "text") private String boardConfig;
+    @Column(name = "board_config_at") private java.time.OffsetDateTime boardConfigAt;
 }

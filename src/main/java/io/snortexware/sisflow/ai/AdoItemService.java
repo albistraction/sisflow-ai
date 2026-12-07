@@ -109,6 +109,69 @@ public class AdoItemService {
         return tickets.findByIdAndTenantId(ticketId, tenantId).orElseThrow(() -> AiException.notFound("TICKET"));
     }
 
+    /** States of the item's ADO type, in workflow order. */
+    public List<AdoClient.StateInfo> states(UUID tenantId, UUID userId, UUID ticketId) {
+        Linked l = linked(tenantId, ticketId);
+        authorization.validateCanViewTicket(userId, l.ticket());
+        try { return client.states(l.connection(), l.ticket().getExternalType()); }
+        catch (AdoClient.AdoException e) { throw new AiException(HttpStatus.BAD_GATEWAY, e.getMessage().split(":")[0]); }
+    }
+
+    private final Map<String, CachedLayout> layoutCache = new ConcurrentHashMap<>();
+    private record CachedLayout(com.fasterxml.jackson.databind.JsonNode layout, long at) {}
+
+    /** The ADO form of the item's type (pages, groups, controls), so SisFlow shows the same fields in the same groups. */
+    public com.fasterxml.jackson.databind.JsonNode layout(UUID tenantId, UUID userId, UUID ticketId) {
+        Linked l = linked(tenantId, ticketId);
+        authorization.validateCanViewTicket(userId, l.ticket());
+        String type = l.ticket().getExternalType();
+        if (type == null) return null;
+        String key = l.connection().getId() + "|" + type.toLowerCase(Locale.ROOT);
+        CachedLayout cached = layoutCache.get(key);
+        if (cached != null && java.lang.System.currentTimeMillis() - cached.at() < 30 * 60_000) return cached.layout();
+        try {
+            com.fasterxml.jackson.databind.JsonNode layout = client.formLayout(l.connection(), type);
+            layoutCache.put(key, new CachedLayout(layout, java.lang.System.currentTimeMillis()));
+            return layout;
+        } catch (AdoClient.AdoException e) {
+            return null; // token without process access: the form falls back to listing the fields
+        }
+    }
+
+    /** Moves the card on the mirrored board: writes the board's own column / done / lane fields, as the ADO board does. */
+    public Ticket move(UUID tenantId, UUID userId, UUID ticketId, AiDtos.AdoMoveRequest req) {
+        Linked l = linked(tenantId, ticketId);
+        authorization.validateCanUpdateTicket(userId, l.ticket());
+        com.fasterxml.jackson.databind.JsonNode def = connections.board(l.connection(), false);
+        if (def == null) throw AiException.badRequest("ADO_BOARD_NOT_CONFIGURED");
+        com.fasterxml.jackson.databind.JsonNode board = def.path("board");
+        com.fasterxml.jackson.databind.JsonNode column = null;
+        for (com.fasterxml.jackson.databind.JsonNode col : board.path("columns")) if (col.path("name").asText().equals(req.column())) column = col;
+        if (column == null) throw AiException.badRequest("ADO_BOARD_COLUMN_UNKNOWN");
+        if (!column.path("stateMappings").has(String.valueOf(l.ticket().getExternalType()))) throw AiException.badRequest("ADO_BOARD_COLUMN_NOT_FOR_TYPE");
+        String columnField = board.path("fields").path("columnField").path("referenceName").asText("");
+        String doneField = board.path("fields").path("doneField").path("referenceName").asText("");
+        String rowField = board.path("fields").path("rowField").path("referenceName").asText("");
+        if (!columnField.matches("[A-Za-z0-9_.]+")) throw AiException.badRequest("ADO_BOARD_NOT_CONFIGURED");
+        List<AdoClient.FieldChange> changes = new ArrayList<>();
+        changes.add(new AdoClient.FieldChange(columnField, req.column(), false));
+        if (column.path("isSplit").asBoolean() && doneField.matches("[A-Za-z0-9_.]+"))
+            changes.add(new AdoClient.FieldChange(doneField, Boolean.TRUE.equals(req.done()), false));
+        if (req.lane() != null && rowField.matches("[A-Za-z0-9_.]+")) {
+            boolean known = false;
+            for (com.fasterxml.jackson.databind.JsonNode row : board.path("rows")) if (row.path("name").asText("").equals(req.lane())) known = true;
+            if (!known) throw AiException.badRequest("ADO_BOARD_LANE_UNKNOWN");
+            changes.add(new AdoClient.FieldChange(rowField, req.lane(), false));
+        }
+        try {
+            client.updateFields(l.connection(), l.workItemId(), changes);
+            sync.refreshItem(l.connection(), l.workItemId());
+        } catch (AdoClient.AdoException e) {
+            throw new AiException(HttpStatus.BAD_GATEWAY, e.getMessage().length() > 300 ? e.getMessage().substring(0, 300) : e.getMessage());
+        }
+        return tickets.findByIdAndTenantId(ticketId, tenantId).orElseThrow(() -> AiException.notFound("TICKET"));
+    }
+
     private Set<String> markdownFields(AdoConnection c, long id) {
         Set<String> out = new HashSet<>();
         for (AdoClient.SyncItem item : client.syncItems(c, List.of(id)))

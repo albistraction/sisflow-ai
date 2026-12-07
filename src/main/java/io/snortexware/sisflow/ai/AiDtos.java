@@ -38,17 +38,30 @@ public final class AiDtos {
                                            @Size(max = 4000) String defaultQuery,
                                            UUID projectId,
                                            Boolean syncEnabled,
-                                           @Size(max = 4000) String syncQuery) {}
+                                           @Size(max = 4000) String syncQuery,
+                                           @Size(max = 255) String boardTeam,
+                                           @Size(max = 255) String boardName) {}
+    /** What to list from Azure DevOps with a token: projects, then teams of a project, then boards of a team. */
+    public record AdoDiscoverRequest(UUID connectionId, @Size(max = 500) String organizationUrl, @Size(max = 500) String personalAccessToken,
+                                     @Size(max = 255) String project, @Size(max = 255) String team) {}
+    public record AdoDiscoverView(java.util.List<String> projects, java.util.List<String> teams, java.util.List<String> boards) {}
+    /** The ADO project, team and board that the SisFlow board mirrors. */
+    public record AdoSelectBoardRequest(@NotBlank @Size(max = 255) String project, @NotBlank @Size(max = 255) String team,
+                                        @NotBlank @Size(max = 255) String board) {}
+    /** Where to put a card on the mirrored ADO board. */
+    public record AdoMoveRequest(@NotBlank @Size(max = 255) String column, Boolean done, @Size(max = 255) String lane) {}
     public record AdoConnectionView(UUID id, String name, String organizationUrl, String projectName, String defaultRepository,
                                     String defaultTargetBranch, String activeState, String reviewState, String doneState,
                                     String defaultQuery, boolean enabled, boolean verified, String lastError,
                                     OffsetDateTime lastCheckedAt, OffsetDateTime createdAt, UUID projectId,
-                                    boolean syncEnabled, String syncQuery, OffsetDateTime lastSyncedAt, String syncError, String syncStats) {
+                                    boolean syncEnabled, String syncQuery, OffsetDateTime lastSyncedAt, String syncError, String syncStats,
+                                    String boardTeam, String boardName) {
         static AdoConnectionView of(AdoConnection c) {
             return new AdoConnectionView(c.getId(), c.getName(), c.getOrganizationUrl(), c.getProjectName(), c.getDefaultRepository(),
                     c.getDefaultTargetBranch(), c.getActiveState(), c.getReviewState(), c.getDoneState(), c.getDefaultQuery(),
                     c.isEnabled(), c.isVerified(), c.getLastError(), c.getLastCheckedAt(), c.getCreatedAt(), c.getProjectId(),
-                    c.isSyncEnabled(), c.getSyncQuery(), c.getLastSyncedAt(), c.getSyncError(), c.getSyncStats());
+                    c.isSyncEnabled(), c.getSyncQuery(), c.getLastSyncedAt(), c.getSyncError(), c.getSyncStats(),
+                    c.getBoardTeam(), c.getBoardName());
         }
     }
 

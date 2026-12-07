@@ -4,6 +4,9 @@ import { useCurrentProject } from "@/lib/currentProject";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, Filter, Loader2, Plus, Save, Search, X } from "lucide-react";
 import { api, Ticket } from "@/lib/api";
+import { aiApi } from "@/lib/ai";
+import { AdoBoard, AdoBoardSwitcher } from "@/components/workitems/AdoBoard";
+import { AdminOnly } from "@/components/ProtectedComponent";
 import { Avatar, adoTags, assigneeName, KINDS, KIND_META, PRIORITY_LABEL, StateDot, displayId, kindOf } from "@/components/workitems/workItemMeta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,6 +78,44 @@ export default function Board() {
   const [filtersOpen, setFiltersOpen] = useState(activeFilterCount > 0);
   const [dropTarget, setDropTarget] = useState<string>();
 
+  // A connection that mirrors an Azure DevOps team board replaces the SisFlow columns with that board's own definition.
+  const { data: adoConnections = [] } = useQuery({ queryKey: ["ai-ado"], queryFn: aiApi.adoConnections, retry: false, staleTime: 60_000 });
+  // connections that feed a SisFlow project can mirror a board; the one of the current project comes first
+  const candidates = adoConnections.filter((c) => c.projectId && c.enabled);
+  const connection = candidates.find((c) => c.projectId === project) ?? (project === "all" ? candidates[0] : undefined);
+  const [view, setView] = useState(() => { try { return localStorage.getItem("sf.board") ?? "azure"; } catch { return "azure"; } });
+  const chooseView = (v: string) => { setView(v); try { localStorage.setItem("sf.board", v); } catch { /* private mode */ } };
+  const mirrored = !!(connection?.boardTeam && connection.boardName && connection.syncEnabled);
+  const viewToggle = connection && (
+    <div className="flex rounded-sm border bg-card p-0.5 text-xs" role="group" aria-label="Qual board mostrar">
+      {[["azure", "Azure DevOps"], ["sisflow", "SisFlow"]].map(([v, l]) => (
+        <button key={v} type="button" onClick={() => chooseView(v)} aria-pressed={view === v} className={`rounded-[2px] px-2.5 py-1 ${view === v ? "bg-secondary font-semibold" : "text-muted-foreground hover:text-foreground"}`}>{l}</button>
+      ))}
+    </div>
+  );
+
+  if (connection && view === "azure") {
+    return (
+      <div className="flex h-[calc(100vh-6.5rem)] min-h-[620px] flex-col gap-2 animate-fade-in">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="mr-auto min-w-0">
+            <p className="px-2 text-xs text-muted-foreground">Boards</p>
+            <AdminOnly fallback={<h1 className="px-2 text-base font-semibold">{connection.projectName} / {connection.boardTeam ?? "sem board"}</h1>}>
+              <AdoBoardSwitcher key={`${connection.id}|${connection.projectName}|${connection.boardTeam}`} connection={connection} />
+            </AdminOnly>
+          </div>
+          {viewToggle}
+        </div>
+        {mirrored ? <AdoBoard connection={connection} /> : (
+          <div className="grid flex-1 place-items-center rounded-md border border-dashed p-8 text-center">
+            <div><h2 className="text-base font-semibold">Escolha o board do Azure DevOps</h2>
+              <p className="mt-1 max-w-md text-sm text-muted-foreground">Selecione acima o projeto, o time e o board. As colunas, raias, limites e estilos de card vêm de lá.</p></div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-[calc(100vh-6.5rem)] min-h-[620px] flex-col gap-2 animate-fade-in">
       <div className="flex flex-wrap items-center gap-2">
@@ -82,6 +123,7 @@ export default function Board() {
           <p className="truncate text-xs text-muted-foreground">{selectedProject?.name ?? "Todos os projetos"}<span className="mx-1.5 text-muted-foreground/50">/</span>Boards</p>
           <div className="flex items-baseline gap-2"><h1 className="text-xl font-semibold">{selectedTeam?.name ?? selectedProject?.name ?? "Board"}</h1><span className="text-xs text-muted-foreground">{page?.totalElements ?? 0} itens</span></div>
         </div>
+        {viewToggle}
         <Button size="sm" onClick={() => navigate("/app/tickets/new")} className="h-8 gap-1.5"><Plus className="h-4 w-4" />Novo item</Button>
         <Select value={savedQuery} onValueChange={setSavedQuery}>
           <SelectTrigger className="h-8 w-[160px] bg-card text-xs"><SelectValue placeholder="Minhas visões" /></SelectTrigger>

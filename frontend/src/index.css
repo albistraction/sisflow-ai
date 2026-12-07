@@ -3,46 +3,85 @@
 @tailwind utilities;
 
 @layer base {
+  /* Azure DevOps neutrals: warm greys, one blue. Light theme. */
   :root {
-    --background: 210 20% 98%;
-    --foreground: 215 28% 17%;
+    --background: 0 0% 97%;
+    --foreground: 30 3% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 215 28% 17%;
+    --card-foreground: 30 3% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 215 28% 17%;
-    --primary: 207 100% 35%;
+    --popover-foreground: 30 3% 12%;
+    --primary: 206 100% 42%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 207 96% 48%;
-    --secondary: 210 20% 95%;
-    --secondary-foreground: 215 25% 25%;
-    --muted: 210 18% 94%;
-    --muted-foreground: 215 13% 43%;
-    --accent: 207 84% 94%;
-    --accent-foreground: 207 100% 29%;
-    --destructive: 0 72% 48%;
+    --primary-glow: 207 91% 56%;
+    --secondary: 30 6% 93%;
+    --secondary-foreground: 30 2% 19%;
+    --muted: 30 8% 95%;
+    --muted-foreground: 30 2% 37%;
+    --accent: 207 69% 92%;
+    --accent-foreground: 206 100% 31%;
+    --destructive: 356 65% 46%;
     --destructive-foreground: 0 0% 100%;
-    --success: 145 62% 34%;
-    --warning: 35 92% 46%;
-    --info: 207 100% 40%;
-    --border: 214 18% 84%;
-    --input: 214 18% 80%;
-    --ring: 207 100% 35%;
-    --radius: 0.375rem;
-    --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.07);
-    --shadow-md: 0 8px 24px rgb(15 23 42 / 0.10);
-    --sidebar-background: 215 28% 17%;
-    --sidebar-foreground: 210 16% 86%;
-    --sidebar-primary: 203 100% 68%;
-    --sidebar-primary-foreground: 215 28% 13%;
-    --sidebar-accent: 214 25% 23%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 214 23% 27%;
-    --sidebar-ring: 203 100% 68%;
+    --success: 120 77% 27%;
+    --warning: 33 100% 40%;
+    --info: 206 100% 42%;
+    --border: 30 6% 87%;
+    --input: 30 3% 70%;
+    --ring: 206 100% 42%;
+    --radius: 0.25rem;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
+    --shadow-md: 0 6px 18px rgb(0 0 0 / 0.14);
+    --sidebar-background: 30 6% 93%;
+    --sidebar-foreground: 30 2% 19%;
+    --sidebar-primary: 206 100% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 30 5% 86%;
+    --sidebar-accent-foreground: 30 3% 12%;
+    --sidebar-border: 30 5% 84%;
+    --sidebar-ring: 206 100% 42%;
+  }
+
+  /* Azure DevOps dark theme. */
+  .dark {
+    --background: 30 3% 12%;
+    --foreground: 0 0% 90%;
+    --card: 30 3% 16%;
+    --card-foreground: 0 0% 90%;
+    --popover: 30 2% 19%;
+    --popover-foreground: 0 0% 92%;
+    --primary: 207 91% 56%;
+    --primary-foreground: 30 6% 6%;
+    --primary-glow: 207 91% 66%;
+    --secondary: 30 2% 21%;
+    --secondary-foreground: 0 0% 88%;
+    --muted: 30 2% 19%;
+    --muted-foreground: 30 2% 64%;
+    --accent: 207 55% 22%;
+    --accent-foreground: 207 92% 80%;
+    --destructive: 357 80% 62%;
+    --destructive-foreground: 30 6% 6%;
+    --success: 120 45% 55%;
+    --warning: 38 95% 58%;
+    --info: 207 91% 56%;
+    --border: 30 2% 25%;
+    --input: 30 2% 37%;
+    --ring: 207 91% 56%;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-md: 0 8px 24px rgb(0 0 0 / 0.55);
+    --sidebar-background: 30 4% 9%;
+    --sidebar-foreground: 0 0% 82%;
+    --sidebar-primary: 207 91% 56%;
+    --sidebar-primary-foreground: 30 6% 6%;
+    --sidebar-accent: 30 2% 19%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 30 2% 19%;
+    --sidebar-ring: 207 91% 56%;
   }
 
   * { @apply border-border; }
 
   html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
 
   body {
     @apply bg-background text-foreground antialiased;
@@ -153,3 +192,44 @@
 .wi-html th { font-weight: 600; }
 .wi-html > div { margin: 0; }
 .wi-html code { background: hsl(var(--muted)); }
+
+/* Dark theme for screens that still use fixed palette classes: tints become translucent, dark inks become light. */
+.dark .bg-red-50, .dark .bg-red-100, .dark .bg-red-50\/60 { background-color: rgb(239 68 68 / 0.16); }
+.dark .text-red-600, .dark .text-red-700, .dark .text-red-800, .dark .text-red-900, .dark .text-red-950, .dark .hover\:text-red-700:hover { color: rgb(252 165 165); }
+.dark .border-red-200, .dark .border-red-300 { border-color: rgb(239 68 68 / 0.45); }
+.dark .bg-amber-50, .dark .bg-amber-100, .dark .bg-amber-50\/60 { background-color: rgb(245 158 11 / 0.16); }
+.dark .text-amber-600, .dark .text-amber-700, .dark .text-amber-800, .dark .text-amber-900, .dark .text-amber-950, .dark .hover\:text-amber-700:hover { color: rgb(252 211 77); }
+.dark .border-amber-200, .dark .border-amber-300 { border-color: rgb(245 158 11 / 0.45); }
+.dark .bg-orange-50, .dark .bg-orange-100, .dark .bg-orange-50\/60 { background-color: rgb(249 115 22 / 0.16); }
+.dark .text-orange-600, .dark .text-orange-700, .dark .text-orange-800, .dark .text-orange-900, .dark .text-orange-950, .dark .hover\:text-orange-700:hover { color: rgb(253 186 116); }
+.dark .border-orange-200, .dark .border-orange-300 { border-color: rgb(249 115 22 / 0.45); }
+.dark .bg-emerald-50, .dark .bg-emerald-100, .dark .bg-emerald-50\/60 { background-color: rgb(16 185 129 / 0.16); }
+.dark .text-emerald-600, .dark .text-emerald-700, .dark .text-emerald-800, .dark .text-emerald-900, .dark .text-emerald-950, .dark .hover\:text-emerald-700:hover { color: rgb(110 231 183); }
+.dark .border-emerald-200, .dark .border-emerald-300 { border-color: rgb(16 185 129 / 0.45); }
+.dark .bg-green-50, .dark .bg-green-100, .dark .bg-green-50\/60 { background-color: rgb(34 197 94 / 0.16); }
+.dark .text-green-600, .dark .text-green-700, .dark .text-green-800, .dark .text-green-900, .dark .text-green-950, .dark .hover\:text-green-700:hover { color: rgb(134 239 172); }
+.dark .border-green-200, .dark .border-green-300 { border-color: rgb(34 197 94 / 0.45); }
+.dark .bg-blue-50, .dark .bg-blue-100, .dark .bg-blue-50\/60 { background-color: rgb(59 130 246 / 0.16); }
+.dark .text-blue-600, .dark .text-blue-700, .dark .text-blue-800, .dark .text-blue-900, .dark .text-blue-950, .dark .hover\:text-blue-700:hover { color: rgb(147 197 253); }
+.dark .border-blue-200, .dark .border-blue-300 { border-color: rgb(59 130 246 / 0.45); }
+.dark .bg-sky-50, .dark .bg-sky-100, .dark .bg-sky-50\/60 { background-color: rgb(14 165 233 / 0.16); }
+.dark .text-sky-600, .dark .text-sky-700, .dark .text-sky-800, .dark .text-sky-900, .dark .text-sky-950, .dark .hover\:text-sky-700:hover { color: rgb(125 211 252); }
+.dark .border-sky-200, .dark .border-sky-300 { border-color: rgb(14 165 233 / 0.45); }
+.dark .bg-violet-50, .dark .bg-violet-100, .dark .bg-violet-50\/60 { background-color: rgb(139 92 246 / 0.16); }
+.dark .text-violet-600, .dark .text-violet-700, .dark .text-violet-800, .dark .text-violet-900, .dark .text-violet-950, .dark .hover\:text-violet-700:hover { color: rgb(196 181 253); }
+.dark .border-violet-200, .dark .border-violet-300 { border-color: rgb(139 92 246 / 0.45); }
+.dark .bg-purple-50, .dark .bg-purple-100, .dark .bg-purple-50\/60 { background-color: rgb(168 85 247 / 0.16); }
+.dark .text-purple-600, .dark .text-purple-700, .dark .text-purple-800, .dark .text-purple-900, .dark .text-purple-950, .dark .hover\:text-purple-700:hover { color: rgb(216 180 254); }
+.dark .border-purple-200, .dark .border-purple-300 { border-color: rgb(168 85 247 / 0.45); }
+.dark .bg-white, .dark .bg-slate-50 { background-color: hsl(var(--card)); }
+.dark .bg-slate-300, .dark .bg-gray-300 { background-color: hsl(var(--input)); }
+.dark .text-black, .dark .text-slate-600, .dark .text-gray-600, .dark .text-gray-500 { color: hsl(var(--muted-foreground)); }
+.dark .border-slate-200, .dark .border-black { border-color: hsl(var(--border)); }
+.dark .from-orange-100 { --tw-gradient-from: rgb(249 115 22 / 0.18) var(--tw-gradient-from-position); }
+.dark .to-orange-200 { --tw-gradient-to: rgb(249 115 22 / 0.08) var(--tw-gradient-to-position); }
+.dark .hover\:bg-black\/5:hover { background-color: rgb(255 255 255 / 0.06); }
+
+/* ADO-formatted fields carry colours chosen for a light page: in the dark theme they sit on a light sheet. */
+.dark .wi-html { background: #fff; color: #201f1e; color-scheme: light; padding: 12px 14px; border-radius: 4px; }
+.dark .wi-html a { color: #0078d4; }
+.dark .wi-html code { background: #f3f2f1; }

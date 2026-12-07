@@ -122,6 +122,34 @@ public class AiController {
         return adoItems.update(tenantId(), userId(), ticketId, req.fields());
     }
 
+    @GetMapping("/ado/items/{ticketId}/states")
+    public List<AdoClient.StateInfo> adoItemStates(@PathVariable UUID ticketId) { return adoItems.states(tenantId(), userId(), ticketId); }
+
+    @GetMapping("/ado/items/{ticketId}/layout")
+    public com.fasterxml.jackson.databind.JsonNode adoItemLayout(@PathVariable UUID ticketId) { return adoItems.layout(tenantId(), userId(), ticketId); }
+
+    @PostMapping("/ado/items/{ticketId}/move")
+    public io.snortexware.sisflow.entities.Ticket adoItemMove(@PathVariable UUID ticketId, @jakarta.validation.Valid @RequestBody AiDtos.AdoMoveRequest req) {
+        return adoItems.move(tenantId(), userId(), ticketId, req);
+    }
+
+    @PostMapping("/ado/discover")
+    public AiDtos.AdoDiscoverView adoDiscover(@jakarta.validation.Valid @RequestBody AiDtos.AdoDiscoverRequest req) {
+        if (!authorization.isAdminOrAbove(userId())) throw AiException.forbidden();
+        return adoConnections.discover(tenantId(), req);
+    }
+
+    @PutMapping("/ado/connections/{id}/board")
+    public AiDtos.AdoConnectionView adoSelectBoard(@PathVariable UUID id, @jakarta.validation.Valid @RequestBody AiDtos.AdoSelectBoardRequest req) {
+        if (!authorization.isAdminOrAbove(userId())) throw AiException.forbidden();
+        return AiDtos.AdoConnectionView.of(adoConnections.selectBoard(tenantId(), userId(), id, req));
+    }
+
+    @GetMapping("/ado/connections/{id}/board")
+    public com.fasterxml.jackson.databind.JsonNode adoBoard(@PathVariable UUID id, @RequestParam(defaultValue = "false") boolean refresh) {
+        return adoConnections.board(tenantId(), id, refresh);
+    }
+
     @PostMapping("/ado/connections/{id}/sync")
     public AiDtos.AdoConnectionView syncAdo(@PathVariable UUID id) {
         adoSync.sync(tenantId(), id);

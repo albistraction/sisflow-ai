@@ -6,11 +6,15 @@
     <title>SisFlow</title>
     <meta name="description" content="SisFlow — Sistema de Helpdesk" />
     <meta name="author" content="SisFlow" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <script>
+      // Apply the saved (or system) theme before first paint, so the page never flashes the other one.
+      try { var t = localStorage.getItem("sf.theme") || "system"; if (t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark"); } catch (e) {}
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
     <meta property="og:title" content="SisFlow" />
     <meta property="og:description" content="SisFlow — Sistema de Helpdesk" />

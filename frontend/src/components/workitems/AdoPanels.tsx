@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GitBranch, GitCommitHorizontal, GitPullRequest, Link2, Loader2 } from "lucide-react";
 import type { ExternalRelation, Ticket } from "@/lib/api";
-import { aiApi, type AdoFieldDef } from "@/lib/ai";
+import { aiApi, type AdoFieldDef, type AdoFormLayout } from "@/lib/ai";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { KIND_META, StateDot, kindFromAdoType } from "./workItemMeta";
@@ -29,7 +29,7 @@ export function useAdoFieldDefs(ticket: Ticket) {
   return useQuery({ queryKey: ["ado-fields", ticket.id, ticket.externalType], queryFn: () => aiApi.adoItemFields(ticket.id), enabled: isAdo(ticket), staleTime: 10 * 60_000, retry: false });
 }
 
-/** Shown elsewhere in the form, or bookkeeping that nobody edits. */
+/** Only for the fallback without the ADO form layout: shown elsewhere in the form, or bookkeeping that nobody edits. */
 const HIDDEN = new Set([
   "System.Id", "System.Title", "System.State", "System.AssignedTo", "System.WorkItemType", "System.AreaPath", "System.IterationPath",
   "System.Reason", "System.Tags", "System.Description", "System.History", "System.Parent", "System.CreatedBy", "System.CreatedDate",
@@ -51,33 +51,61 @@ export function adoRichFields(ticket: Ticket, defs: AdoFieldDef[] = []) {
   return defs.filter((d) => d.type === "html" && !hidden(d.referenceName));
 }
 
-const isZendesk = (d: AdoFieldDef) => /zendesk/i.test(d.name) || /zendesk/i.test(d.referenceName);
 const filled = (v: unknown) => v !== undefined && v !== null && v !== "";
 
-/** Side column: the fields that have a value; the empty ones wait behind a disclosure, Zendesk data in its own group. */
-export function AdoFieldsSection({ ticket, defs, loading }: { ticket: Ticket; defs: AdoFieldDef[]; loading: boolean }) {
+export function useAdoLayout(ticket: Ticket) {
+  return useQuery({ queryKey: ["ado-layout", ticket.id, ticket.externalType], queryFn: () => aiApi.adoItemLayout(ticket.id), enabled: isAdo(ticket), staleTime: 10 * 60_000, retry: false });
+}
+
+export interface LayoutGroup { id: string; label: string; controls: { ref: string; label?: string }[] }
+/** Groups of the ADO form (custom pages only), keeping just the controls that are fields of the item type. */
+export function layoutGroups(layout: AdoFormLayout | null | undefined, defs: AdoFieldDef[]): LayoutGroup[] {
+  const known = new Set(defs.map((d) => d.referenceName));
+  const out: LayoutGroup[] = [];
+  for (const page of layout?.pages ?? []) {
+    if (page.pageType !== "custom" || page.visible === false) continue;
+    for (const section of page.sections ?? []) for (const g of section.groups ?? []) {
+      if (g.visible === false) continue;
+      const controls = (g.controls ?? []).filter((c) => c.visible !== false && known.has(c.id)).map((c) => ({ ref: c.id, label: c.label }));
+      if (controls.length) out.push({ id: g.id, label: g.label, controls });
+    }
+  }
+  return out;
+}
+
+/**
+ * Side column of a linked item. With the ADO form layout: the same groups and fields, in the same order, as the form in
+ * Azure DevOps. Without it (token cannot read the process): one list of the fields that have a value.
+ */
+export function AdoFieldsSection({ ticket, defs, groups, loading }: { ticket: Ticket; defs: AdoFieldDef[]; groups: LayoutGroup[]; loading: boolean }) {
   const update = useAdoUpdate(ticket);
-  const [showEmpty, setShowEmpty] = useState(false);
+  const [showEmpty, setShowEmpty] = useState<Record<string, boolean>>({});
   const values = ticket.externalFields ?? {};
-  if (loading) return <p className="flex items-center gap-2 pl-[18px] text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />Lendo os campos do Azure DevOps…</p>;
-  const visible = defs.filter((d) => d.type !== "html" && !hidden(d.referenceName));
-  const zendesk = visible.filter((d) => isZendesk(d) && filled(values[d.referenceName]));
-  const main = visible.filter((d) => !isZendesk(d) && filled(values[d.referenceName]));
-  const empty = visible.filter((d) => isCustom(d.referenceName) && !d.readOnly && !filled(values[d.referenceName]));
-  if (!main.length && !zendesk.length && !empty.length) return null;
-  const row = (d: AdoFieldDef) => <AdoField key={d.referenceName} def={d} value={values[d.referenceName]} saving={update.isPending} onSave={(v) => update.mutate({ [d.referenceName]: v })} />;
+  if (loading) return <p className="flex items-center gap-2 pl-[18px] text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />Lendo o formulário do Azure DevOps…</p>;
+  const byRef = new Map(defs.map((d) => [d.referenceName, d]));
+  const row = (d: AdoFieldDef, label?: string) => <AdoField key={d.referenceName} def={d} label={label} value={values[d.referenceName]} saving={update.isPending} onSave={(v) => update.mutate({ [d.referenceName]: v })} />;
+  const list = groups.length
+    ? groups.map((g) => ({ id: g.id, label: g.label, fields: g.controls.map((c) => ({ def: byRef.get(c.ref)!, label: c.label })).filter((x) => x.def && x.def.type !== "html") }))
+    : [{ id: "all", label: "Campos", fields: defs.filter((d) => d.type !== "html" && !hidden(d.referenceName)).map((def) => ({ def, label: undefined as string | undefined })) }];
   return (
     <>
-      <Group id="ado-fields" title="Campos">
-        {main.map(row)}
-        {showEmpty && empty.map(row)}
-        {empty.length > 0 && (
-          <button type="button" onClick={() => setShowEmpty(!showEmpty)} className="ml-[18px] mt-1 text-xs text-muted-foreground hover:text-primary hover:underline">
-            {showEmpty ? "Ocultar campos vazios" : `Mostrar ${empty.length} ${empty.length === 1 ? "campo vazio" : "campos vazios"}`}
-          </button>
-        )}
-      </Group>
-      {zendesk.length > 0 && <Group id="ado-zendesk" title="Zendesk" count={zendesk.length} defaultOpen={false}>{zendesk.map(row)}</Group>}
+      {list.map((g) => {
+        const present = g.fields.filter((x) => filled(values[x.def.referenceName]) || x.def.required);
+        const empty = g.fields.filter((x) => !filled(values[x.def.referenceName]) && !x.def.required && !x.def.readOnly);
+        if (!present.length && !empty.length) return null;
+        const open = showEmpty[g.id];
+        return (
+          <Group key={g.id} id={`ado-${g.label}`} title={g.label}>
+            {present.map((x) => row(x.def, x.label))}
+            {open && empty.map((x) => row(x.def, x.label))}
+            {empty.length > 0 && (
+              <button type="button" onClick={() => setShowEmpty((s) => ({ ...s, [g.id]: !open }))} className="ml-[18px] mt-1 text-xs text-muted-foreground hover:text-primary hover:underline">
+                {open ? "Ocultar campos vazios" : `Mostrar ${empty.length} ${empty.length === 1 ? "campo vazio" : "campos vazios"}`}
+              </button>
+            )}
+          </Group>
+        );
+      })}
     </>
   );
 }
@@ -90,11 +118,11 @@ function display(def: AdoFieldDef, value: unknown) {
   return String(value);
 }
 
-function AdoField({ def, value, onSave, saving }: { def: AdoFieldDef; value: unknown; onSave: (v: unknown) => void; saving: boolean }) {
+function AdoField({ def, label: layoutLabel, value, onSave, saving }: { def: AdoFieldDef; label?: string; value: unknown; onSave: (v: unknown) => void; saving: boolean }) {
   const initial = def.type === "dateTime" && typeof value === "string" ? value.slice(0, 10) : value == null ? "" : String(value);
   const [draft, setDraft] = useState(initial);
   useEffect(() => setDraft(initial), [initial]);
-  const label = def.name.replace(/^SR[_ ]/i, "");
+  const label = layoutLabel || def.name;
   const hint = `${def.name}${def.helpText ? `: ${def.helpText}` : ""}`;
 
   if (def.readOnly || def.identity) {

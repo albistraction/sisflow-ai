@@ -1,5 +1,22 @@
 import { api, type Ticket } from "@/lib/api";
 
+/** A team board exactly as Azure DevOps defines it (raw API objects). */
+export interface AdoBoardColumn { id: string; name: string; itemLimit?: number; columnType: "incoming" | "inProgress" | "outgoing"; isSplit?: boolean; stateMappings: Record<string, string>; description?: string }
+export interface AdoCardRule { name: string; isEnabled: string | boolean; filter?: string; clauses?: { fieldName: string; index: number; logicalOperator: string; operator: string; value: string }[]; settings: Record<string, string> }
+export interface AdoBoardDefinition {
+  team: string; boardName: string;
+  board: { name: string; columns: AdoBoardColumn[]; rows: { id: string; name: string | null; color?: string }[];
+    fields: { columnField: { referenceName: string }; rowField: { referenceName: string }; doneField: { referenceName: string } } };
+  cardSettings?: { cards?: Record<string, { fieldIdentifier?: string; displayFormat?: string; displayType?: string; showEmptyFields?: string }[]> };
+  cardRules?: { rules?: { fill?: AdoCardRule[]; tagStyle?: AdoCardRule[] } };
+  backlog?: { backlogFields?: { typeFields?: Record<string, string> } };
+}
+/** The work item form as the ADO process defines it. */
+export interface AdoFormLayout {
+  pages?: { id: string; label: string; pageType: string; visible?: boolean; sections?: { id: string; groups?: { id: string; label: string; visible?: boolean;
+    controls?: { id: string; label?: string; controlType?: string; visible?: boolean; readOnly?: boolean }[] }[] }[] }[];
+}
+
 /** A field of the Azure DevOps work item type. */
 export interface AdoFieldDef {
   referenceName: string; name: string; type: string; readOnly: boolean; required: boolean;
@@ -16,6 +33,7 @@ export interface AgentTokenView {
 }
 export interface AdoConnectionView {
   id: string; name: string; organizationUrl: string; projectName: string; defaultRepository?: string; defaultTargetBranch: string;
+  boardTeam?: string; boardName?: string;
   activeState: string; reviewState?: string; doneState?: string; defaultQuery?: string; enabled: boolean; verified: boolean;
   lastError?: string; lastCheckedAt?: string; projectId?: string;
   syncEnabled: boolean; syncQuery?: string; lastSyncedAt?: string; syncError?: string; syncStats?: string;
@@ -109,6 +127,13 @@ export const aiApi = {
   adoConnections: () => j<AdoConnectionView[]>(api.get("/ai/ado/connections")),
   saveAdo: (id: string | undefined, body: Record<string, unknown>) =>
     j<AdoConnectionView>(id ? api.put(`/ai/ado/connections/${id}`, body) : api.post("/ai/ado/connections", body)),
+  adoDiscover: (body: { connectionId?: string; organizationUrl?: string; personalAccessToken?: string; project?: string; team?: string }) =>
+    j<{ projects: string[]; teams: string[]; boards: string[] }>(api.post("/ai/ado/discover", body)),
+  selectAdoBoard: (connectionId: string, body: { project: string; team: string; board: string }) => j<AdoConnectionView>(api.put(`/ai/ado/connections/${connectionId}/board`, body)),
+  adoBoard: (connectionId: string, refresh = false) => j<AdoBoardDefinition | null>(api.get(`/ai/ado/connections/${connectionId}/board${refresh ? "?refresh=true" : ""}`)),
+  adoItemStates: (ticketId: string) => j<{ name: string; category: string; color?: string }[]>(api.get(`/ai/ado/items/${ticketId}/states`)),
+  adoItemLayout: (ticketId: string) => j<AdoFormLayout | null>(api.get(`/ai/ado/items/${ticketId}/layout`)),
+  adoItemMove: (ticketId: string, body: { column: string; done?: boolean; lane?: string }) => j<Ticket>(api.post(`/ai/ado/items/${ticketId}/move`, body)),
   adoItemFields: (ticketId: string) => j<AdoFieldDef[]>(api.get(`/ai/ado/items/${ticketId}/fields`)),
   adoItemPeople: (ticketId: string) => j<{ name: string; email?: string }[]>(api.get(`/ai/ado/items/${ticketId}/people`)),
   adoItemUpdate: (ticketId: string, fields: Record<string, unknown>) => j<Ticket>(api.patch(`/ai/ado/items/${ticketId}`, { fields })),

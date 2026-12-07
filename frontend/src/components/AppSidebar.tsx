@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useQuery } from "@tanstack/react-query";
 import {
   BarChart3, BookOpen, Bot, Check, MonitorSmartphone, SlidersHorizontal, Boxes, ChevronDown, CircleDot, Clock3, Columns3,
@@ -158,10 +160,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="border-b border-sidebar-border p-0">
         <Link to="/app" className={`flex h-14 items-center gap-2.5 overflow-hidden ${collapsed ? "justify-center" : "px-4"}`}>
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#0078d4] shadow-sm">
-            <Workflow className="h-[18px] w-[18px] text-white" />
-          </span>
-          {!collapsed && <span className="text-[15px] font-bold tracking-tight text-white">SisFlow</span>}
+          <Logo markOnly={collapsed} height={collapsed ? 24 : 30} className="text-sidebar-accent-foreground" />
         </Link>
         {!collapsed && (
           <DropdownMenu>
@@ -172,7 +171,7 @@ export function AppSidebar() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[11px] text-sidebar-foreground/60">Projeto atual</span>
-                  <span className="block truncate text-xs font-semibold text-white">{currentProject?.name ?? "Todos os projetos"}</span>
+                  <span className="block truncate text-xs font-semibold text-sidebar-accent-foreground">{currentProject?.name ?? "Todos os projetos"}</span>
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 text-sidebar-foreground/60" />
               </button>
@@ -218,6 +217,7 @@ export function AppSidebar() {
 
       <SidebarFooter className="border-t border-sidebar-border p-2">
         <NavItems items={[{ title: "Documentação", url: "/app/docs", icon: BookOpen }, { title: "Base de conhecimento", url: "/app/knowledge-base", icon: BookOpen }]} collapsed={collapsed} />
+        <ThemeToggle collapsed={collapsed} />
       </SidebarFooter>
     </Sidebar>
   );

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Logo } from "@/components/Logo";
 import { motion } from "framer-motion";
 import { api, translateError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -143,6 +144,7 @@ const Auth = () => {
         className="w-full max-w-md"
       >
         <div className="rounded-xl border border-border bg-card p-8">
+          <Logo height={34} className="mb-6 text-foreground" />
           <h1 className="text-2xl font-bold text-foreground mb-2 font-serif-display">
             {titles[mode]}
           </h1>

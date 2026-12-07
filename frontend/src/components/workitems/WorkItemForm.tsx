@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { TicketGitLink, TicketPlayButton } from "@/components/ai/TicketAiPanel";
 import { Avatar, KINDS, KIND_META, PRIORITY_LABEL, StateDot, adoTags, assigneeName, displayId, kindOf } from "./workItemMeta";
-import { AdoFieldsSection, DevelopmentLinks, RelatedWork, adoRichFields, isAdo, useAdoFieldDefs, useAdoUpdate } from "./AdoPanels";
+import { AdoFieldsSection, DevelopmentLinks, RelatedWork, adoRichFields, isAdo, layoutGroups, useAdoFieldDefs, useAdoLayout, useAdoUpdate } from "./AdoPanels";
 import { RichText } from "./RichText";
 import { Field, Group, QUIET, QUIET_SELECT } from "./fields";
 
@@ -60,6 +60,7 @@ export function WorkItemHeader({ ticket, onTransfer, onEditAll }: { ticket: Tick
   const { data: sprints = [] } = useQuery({ queryKey: ["sprints"], queryFn: api.listSprints });
   const { data: users = [] } = useQuery({ queryKey: ["admin-users"], queryFn: api.listUsers, retry: false, staleTime: 300_000, enabled: !ado });
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: api.getMe, staleTime: 300_000 });
+  const { data: adoStates = [] } = useQuery({ queryKey: ["ado-states", ticket.id, ticket.externalType], queryFn: () => aiApi.adoItemStates(ticket.id), enabled: ado, staleTime: 600_000, retry: false });
   const { data: adoPeople = [] } = useQuery({ queryKey: ["ado-people", ticket.id], queryFn: () => aiApi.adoItemPeople(ticket.id), enabled: ado, staleTime: 300_000, retry: false });
 
   const people = new Map<string, string>();
@@ -134,12 +135,21 @@ export function WorkItemHeader({ ticket, onTransfer, onEditAll }: { ticket: Tick
           </Select>
         )}
 
-        <Select value={ticket.status?.id} onValueChange={(v) => patch.mutate({ statusId: v })}>
-          <SelectTrigger className={`${QUIET_SELECT} w-auto`} aria-label="Estado" title={stateDiffers ? `No Azure DevOps este item está em "${ticket.externalState}"` : undefined}>
-            <span><StateDot color={ticket.status?.color} />{ticket.status?.name}{stateDiffers && <span className="text-muted-foreground">({ticket.externalState})</span>}</span>
-          </SelectTrigger>
-          <SelectContent>{flow.map((s) => <SelectItem key={s.id} value={s.id}><span className="flex items-center gap-2"><StateDot color={s.color} />{s.name}</span></SelectItem>)}</SelectContent>
-        </Select>
+        {ado && adoStates.length > 0 ? (
+          <Select value={ticket.externalState ?? ""} onValueChange={(v) => adoUpdate.mutate({ "System.State": v })}>
+            <SelectTrigger className={`${QUIET_SELECT} w-auto`} aria-label="Estado">
+              <span><StateDot color={adoColor(adoStates.find((x) => x.name === ticket.externalState)?.color) ?? ticket.status?.color} />{ticket.externalState}</span>
+            </SelectTrigger>
+            <SelectContent>{adoStates.map((x) => <SelectItem key={x.name} value={x.name}><span className="flex items-center gap-2"><StateDot color={adoColor(x.color)} />{x.name}</span></SelectItem>)}</SelectContent>
+          </Select>
+        ) : (
+          <Select value={ticket.status?.id} onValueChange={(v) => patch.mutate({ statusId: v })}>
+            <SelectTrigger className={`${QUIET_SELECT} w-auto`} aria-label="Estado" title={stateDiffers ? `No Azure DevOps este item está em "${ticket.externalState}"` : undefined}>
+              <span><StateDot color={ticket.status?.color} />{ticket.status?.name}{stateDiffers && <span className="text-muted-foreground">({ticket.externalState})</span>}</span>
+            </SelectTrigger>
+            <SelectContent>{flow.map((x) => <SelectItem key={x.id} value={x.id}><span className="flex items-center gap-2"><StateDot color={x.color} />{x.name}</span></SelectItem>)}</SelectContent>
+          </Select>
+        )}
 
         {ado ? (
           <>
@@ -164,6 +174,8 @@ export function WorkItemHeader({ ticket, onTransfer, onEditAll }: { ticket: Tick
   );
 }
 
+const adoColor = (c?: string) => (c ? `#${c.replace(/^#/, "").slice(-6)}` : undefined);
+
 function PathChip({ label, value }: { label: string; value: string }) {
   const leaf = value.split("\\").pop() ?? value;
   return <span className="flex h-7 max-w-[260px] items-center gap-1.5 px-1.5 text-[13px]" title={value}><span className="text-muted-foreground">{label}</span><span className="truncate">{leaf}</span></span>;
@@ -178,6 +190,9 @@ export function WorkItemDetails({ ticket }: { ticket: Ticket }) {
   const { data: customers = [] } = useQuery({ queryKey: ["customers"], queryFn: api.listCustomers });
   const { data: slas = [] } = useQuery({ queryKey: ["slas"], queryFn: api.listSlas });
   const { data: defs = [], isLoading: defsLoading } = useAdoFieldDefs(ticket);
+  const { data: layout, isLoading: layoutLoading } = useAdoLayout(ticket);
+  const groups = layoutGroups(layout, defs);
+  const fromLayout = ado && groups.length > 0;
   const { data: children = [] } = useQuery({ queryKey: ["work-item-children", ticket.id], queryFn: () => api.listChildren(ticket.id), enabled: !ado });
   const [points, setPoints] = useState(ticket.storyPoints?.toString() ?? "");
   useEffect(() => setPoints(ticket.storyPoints?.toString() ?? ""), [ticket.storyPoints]);
@@ -218,7 +233,7 @@ export function WorkItemDetails({ ticket }: { ticket: Ticket }) {
       </div>
 
       <aside className="space-y-5 lg:border-l lg:pl-6">
-        <Group id="planning" title="Planejamento">
+        {!fromLayout && <Group id="planning" title="Planejamento">
           <Field label={pointsRef.endsWith("Effort") ? "Esforço" : "Story points"}>
             <input type="number" min={0} value={points} placeholder="—" className={QUIET} onChange={(e) => setPoints(e.target.value)}
               onBlur={() => { const n = points === "" ? null : Number(points); if (n != null && n >= 0 && n !== ticket.storyPoints) save({ storyPoints: n }, pointsRef, n); }}
@@ -243,9 +258,9 @@ export function WorkItemDetails({ ticket }: { ticket: Ticket }) {
               <input type="date" value={ticket.dueDate?.slice(0, 10) ?? ""} className={QUIET} onChange={(e) => e.target.value && patch.mutate({ dueDate: e.target.value })} />
             </Field>
           )}
-        </Group>
+        </Group>}
 
-        {ado && <AdoFieldsSection ticket={ticket} defs={defs} loading={defsLoading} />}
+        {ado && <AdoFieldsSection ticket={ticket} defs={defs} groups={groups} loading={defsLoading || layoutLoading} />}
 
         {hasRelated && <Group id="related" title="Trabalho relacionado"><RelatedWork ticket={ticket} localChildren={children} /></Group>}
 

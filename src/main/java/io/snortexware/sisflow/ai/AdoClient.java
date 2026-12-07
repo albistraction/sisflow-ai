@@ -24,7 +24,7 @@ import java.util.*;
 @Component
 public class AdoClient {
     private static final String API = "api-version=7.1";
-    private static final int MAX_BODY = 2_000_000;
+    private static final int MAX_BODY = 12_000_000;
 
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
@@ -95,7 +95,7 @@ public class AdoClient {
             ArrayNode fields = req.putArray("fields");
             List.of("System.Id", "System.WorkItemType", "System.Title", "System.State", "System.AssignedTo", "System.Tags",
                     "System.AreaPath", "System.IterationPath", "Microsoft.VSTS.Common.Priority").forEach(fields::add);
-            JsonNode batchResult = send(c, "POST", projectUrl(c) + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
+            JsonNode batchResult = send(c, "POST", c.getOrganizationUrl() + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
             for (JsonNode wi : batchResult.path("value")) items.add(toWorkItem(wi));
         }
         return items;
@@ -116,7 +116,7 @@ public class AdoClient {
     public record FieldDef(String referenceName, String name, String type, boolean readOnly, boolean required,
                            List<String> allowedValues, String helpText, boolean identity) {}
     /** A state of a work item type and its category: Proposed, InProgress, Resolved, Completed or Removed. */
-    public record StateInfo(String name, String category) {}
+    public record StateInfo(String name, String category, String color) {}
 
     /** Ids matched by a WIQL query (at most {@code top}). */
     public List<Long> queryIds(AdoConnection c, String wiql, int top) {
@@ -132,13 +132,14 @@ public class AdoClient {
     public List<SyncItem> syncItems(AdoConnection c, Collection<Long> ids) {
         List<Long> all = new ArrayList<>(new LinkedHashSet<>(ids));
         List<SyncItem> items = new ArrayList<>();
-        for (int i = 0; i < all.size(); i += 100) {
+        // full items carry every field and link: small batches keep each response well under the size limit
+        for (int i = 0; i < all.size(); i += 25) {
             ObjectNode req = mapper.createObjectNode();
             ArrayNode idArray = req.putArray("ids");
-            all.subList(i, Math.min(all.size(), i + 100)).forEach(idArray::add);
+            all.subList(i, Math.min(all.size(), i + 25)).forEach(idArray::add);
             req.put("errorPolicy", "omit");
             req.put("$expand", "relations");
-            JsonNode res = send(c, "POST", projectUrl(c) + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
+            JsonNode res = send(c, "POST", c.getOrganizationUrl() + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
             for (JsonNode wi : res.path("value")) {
                 if (wi.isNull() || !wi.has("fields")) continue;
                 JsonNode f = wi.path("fields");
@@ -152,11 +153,28 @@ public class AdoClient {
                         text(f, "Microsoft.VSTS.TCM.ReproSteps"),
                         f.has("Microsoft.VSTS.Common.Priority") ? f.path("Microsoft.VSTS.Common.Priority").asInt() : null,
                         f.has("Microsoft.VSTS.Scheduling.StoryPoints") ? f.path("Microsoft.VSTS.Scheduling.StoryPoints").asDouble() : null,
-                        text(f, "System.ChangedDate"), projectUrl(c) + "/_workitems/edit/" + id,
+                        text(f, "System.ChangedDate"), c.getOrganizationUrl() + "/" + enc(f.path("System.TeamProject").asText(c.getProjectName())) + "/_workitems/edit/" + id,
                         f, wi.path("relations"), wi.path("multilineFieldsFormat")));
             }
         }
         return items;
+    }
+
+    /** When each item last changed in ADO (cheap: one field per item), to fetch in full only what changed. */
+    public Map<Long, String> changedDates(AdoConnection c, Collection<Long> ids) {
+        List<Long> all = new ArrayList<>(new LinkedHashSet<>(ids));
+        Map<Long, String> out = new HashMap<>();
+        for (int i = 0; i < all.size(); i += 200) {
+            ObjectNode req = mapper.createObjectNode();
+            ArrayNode idArray = req.putArray("ids");
+            all.subList(i, Math.min(all.size(), i + 200)).forEach(idArray::add);
+            req.put("errorPolicy", "omit");
+            req.putArray("fields").add("System.Id").add("System.ChangedDate");
+            JsonNode res = send(c, "POST", c.getOrganizationUrl() + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
+            for (JsonNode wi : res.path("value"))
+                if (!wi.isNull() && wi.has("fields")) out.put(wi.path("id").asLong(), wi.path("fields").path("System.ChangedDate").asText(""));
+        }
+        return out;
     }
 
     /** Title, type and state of linked items. */
@@ -170,7 +188,7 @@ public class AdoClient {
             req.put("errorPolicy", "omit");
             ArrayNode fields = req.putArray("fields");
             List.of("System.Id", "System.WorkItemType", "System.Title", "System.State", "System.AssignedTo").forEach(fields::add);
-            JsonNode res = send(c, "POST", projectUrl(c) + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
+            JsonNode res = send(c, "POST", c.getOrganizationUrl() + "/_apis/wit/workitemsbatch?" + API, req.toString(), "application/json");
             for (JsonNode wi : res.path("value")) {
                 if (wi.isNull() || !wi.has("fields")) continue;
                 JsonNode f = wi.path("fields");
@@ -202,6 +220,65 @@ public class AdoClient {
         return out;
     }
 
+    // ── Discovery: what the token can reach ──────────────────────────────────
+
+    private List<String> names(JsonNode res) {
+        List<String> out = new ArrayList<>();
+        for (JsonNode n : res.path("value")) out.add(n.path("name").asText());
+        out.sort(String.CASE_INSENSITIVE_ORDER);
+        return out;
+    }
+
+    /** Projects of the organization that the token can see. */
+    public List<String> projects(AdoConnection c) {
+        return names(send(c, "GET", c.getOrganizationUrl() + "/_apis/projects?$top=1000&" + API, null, null));
+    }
+
+    public List<String> teams(AdoConnection c, String project) {
+        return names(send(c, "GET", c.getOrganizationUrl() + "/_apis/projects/" + enc(project) + "/teams?$top=1000&" + API, null, null));
+    }
+
+    public List<String> boards(AdoConnection c, String project, String team) {
+        return names(send(c, "GET", c.getOrganizationUrl() + "/" + enc(project) + "/" + enc(team) + "/_apis/work/boards?" + API, null, null));
+    }
+
+    /**
+     * Everything that defines a team board, as ADO returns it: the board (columns, lanes, the fields that hold them),
+     * card fields, card style rules, the team's areas and its backlog configuration.
+     */
+    public ObjectNode boardDefinition(AdoConnection c, String team, String board) {
+        String teamUrl = projectUrl(c) + "/" + enc(team);
+        ObjectNode out = mapper.createObjectNode();
+        out.put("team", team).put("boardName", board);
+        out.set("board", send(c, "GET", teamUrl + "/_apis/work/boards/" + enc(board) + "?" + API, null, null));
+        out.set("cardSettings", optional(c, teamUrl + "/_apis/work/boards/" + enc(board) + "/cardsettings?" + API));
+        out.set("cardRules", optional(c, teamUrl + "/_apis/work/boards/" + enc(board) + "/cardrulesettings?" + API));
+        out.set("teamFieldValues", optional(c, teamUrl + "/_apis/work/teamsettings/teamfieldvalues?" + API));
+        out.set("teamSettings", optional(c, teamUrl + "/_apis/work/teamsettings?" + API));
+        out.set("backlog", optional(c, teamUrl + "/_apis/work/backlogconfiguration?" + API));
+        // display names of fields (for card fields) and each type's colour, as the project defines them
+        ObjectNode fieldNames = out.putObject("fieldNames");
+        for (JsonNode f : optional(c, projectUrl(c) + "/_apis/wit/fields?" + API).path("value"))
+            fieldNames.put(f.path("referenceName").asText(), f.path("name").asText());
+        ObjectNode types = out.putObject("types");
+        for (JsonNode t : optional(c, projectUrl(c) + "/_apis/wit/workitemtypes?" + API).path("value"))
+            types.putObject(t.path("name").asText()).put("color", t.path("color").asText("")).put("icon", t.path("icon").path("id").asText(""));
+        return out;
+    }
+
+    private JsonNode optional(AdoConnection c, String url) {
+        try { return send(c, "GET", url, null, null); } catch (AdoException e) { return mapper.createObjectNode(); }
+    }
+
+    /** The work item form of a type as the process defines it: pages, groups and the controls (fields) in each. */
+    public JsonNode formLayout(AdoConnection c, String workItemType) {
+        JsonNode project = send(c, "GET", c.getOrganizationUrl() + "/_apis/projects/" + enc(c.getProjectName()) + "?includeCapabilities=true&" + API, null, null);
+        String processId = project.path("capabilities").path("processTemplate").path("templateTypeId").asText("");
+        String witRef = send(c, "GET", projectUrl(c) + "/_apis/wit/workitemtypes/" + enc(workItemType) + "?" + API, null, null).path("referenceName").asText("");
+        if (processId.isBlank() || witRef.isBlank()) throw new AdoException(404, "ADO_NOT_FOUND");
+        return send(c, "GET", c.getOrganizationUrl() + "/_apis/work/processes/" + processId + "/workItemTypes/" + enc(witRef) + "/layout?" + API, null, null);
+    }
+
     /** One field change: rich text in Markdown is sent as Markdown when ADO keeps that field as Markdown, else as HTML. */
     public record FieldChange(String referenceName, Object value, boolean markdownField) {}
 
@@ -221,7 +298,7 @@ public class AdoClient {
     public List<StateInfo> states(AdoConnection c, String workItemType) {
         JsonNode res = send(c, "GET", projectUrl(c) + "/_apis/wit/workitemtypes/" + enc(workItemType) + "/states?" + API, null, null);
         List<StateInfo> out = new ArrayList<>();
-        for (JsonNode s : res.path("value")) out.add(new StateInfo(s.path("name").asText(), s.path("category").asText("")));
+        for (JsonNode s : res.path("value")) out.add(new StateInfo(s.path("name").asText(), s.path("category").asText(""), s.path("color").asText("")));
         return out;
     }
 

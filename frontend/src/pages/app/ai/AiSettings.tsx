@@ -106,7 +106,50 @@ function TokensTab() {
 
 // ── Azure DevOps ──────────────────────────────────────────────────────────
 
-const emptyAdo = { name: "", organizationUrl: "https://dev.azure.com/", projectName: "", personalAccessToken: "", defaultRepository: "", defaultTargetBranch: "main", activeState: "Active", reviewState: "", doneState: "", defaultQuery: "", projectId: "", syncEnabled: false as boolean, syncQuery: "" };
+const emptyAdo = { name: "", organizationUrl: "https://dev.azure.com/", projectName: "", personalAccessToken: "", defaultRepository: "", defaultTargetBranch: "main", activeState: "Active", reviewState: "", doneState: "", defaultQuery: "", projectId: "", boardTeam: "", boardName: "", syncEnabled: false as boolean, syncQuery: "" };
+
+/** Project, team and board chosen from what the token can reach in Azure DevOps (nothing typed by hand). */
+function AdoBoardPicker({ connectionId, form, set }: { connectionId?: string; form: typeof emptyAdo; set: (k: keyof typeof emptyAdo, v: string | boolean) => void }) {
+  const [asked, setAsked] = useState(!!connectionId);
+  const pat = form.personalAccessToken;
+  const can = !!connectionId || (!!pat && form.organizationUrl.length > 22);
+  const { data, isFetching, error } = useQuery({
+    queryKey: ["ai-ado-discover", connectionId, form.organizationUrl, !!pat, form.projectName, form.boardTeam],
+    queryFn: () => aiApi.adoDiscover({ connectionId: pat ? undefined : connectionId, organizationUrl: form.organizationUrl, personalAccessToken: pat || undefined, project: form.projectName || undefined, team: form.boardTeam || undefined }),
+    enabled: asked && can, retry: false, staleTime: 60_000, placeholderData: (prev) => prev,
+  });
+  const NONE = "__none";
+  const pick = (label: string, value: string, options: string[], onPick: (v: string) => void, empty: string) => (
+    <F label={label}>
+      <Select value={value || NONE} onValueChange={(v) => onPick(v === NONE ? "" : v)}>
+        <SelectTrigger><SelectValue /></SelectTrigger>
+        <SelectContent className="max-h-72">
+          <SelectItem value={NONE}>{empty}</SelectItem>
+          {(value && !options.includes(value) ? [value, ...options] : options).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </F>
+  );
+  return (
+    <div className="space-y-2 rounded-md border p-3">
+      <div className="flex items-center gap-2">
+        <p className="text-sm font-medium">Board do Azure DevOps</p>
+        {isFetching && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+        {!asked && <Button type="button" variant="outline" size="sm" className="ml-auto h-7" disabled={!can} onClick={() => setAsked(true)}>Listar projetos do token</Button>}
+      </div>
+      {!can && <p className="text-xs text-muted-foreground">Informe a URL da organização e o token para listar os projetos.</p>}
+      {error && <p className="text-xs text-red-700">Não foi possível listar: {errorMessage(error)}</p>}
+      {data && (
+        <div className="grid grid-cols-3 gap-3">
+          {pick("Projeto", form.projectName, data.projects, (v) => { set("projectName", v); set("boardTeam", ""); set("boardName", ""); }, "Escolha")}
+          {pick("Time", form.boardTeam, data.teams, (v) => { set("boardTeam", v); set("boardName", ""); }, form.projectName ? "Sem board" : "Escolha o projeto")}
+          {pick("Board", form.boardName, data.boards, (v) => set("boardName", v), form.boardTeam ? "Escolha" : "Escolha o time")}
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground">Com time e board escolhidos, o board do SisFlow passa a ser o do Azure: mesmas colunas, raias, limites, tipos de item e estilos de card, lidos de lá.</p>
+    </div>
+  );
+}
 
 function AdoTab() {
   const qc = useQueryClient();
@@ -151,9 +194,10 @@ function AdoTab() {
         <DialogContent className="max-w-xl">
           <DialogHeader><DialogTitle>{editing?.id ? "Editar" : "Conectar"} Azure DevOps</DialogTitle></DialogHeader>
           {f && <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3"><F label="Nome"><Input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Minha org" /></F><F label="Projeto"><Input value={f.projectName} onChange={(e) => set("projectName", e.target.value)} /></F></div>
+            <div className="grid grid-cols-2 gap-3"><F label="Nome"><Input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="Minha org" /></F><F label="Projeto do Azure DevOps"><Input value={f.projectName} onChange={(e) => set("projectName", e.target.value)} placeholder="escolha abaixo ou digite" /></F></div>
             <F label="URL da organização"><Input value={f.organizationUrl} onChange={(e) => set("organizationUrl", e.target.value)} placeholder="https://dev.azure.com/minha-org" /></F>
             <F label={editing?.id ? "Personal Access Token (deixe vazio para manter)" : "Personal Access Token"}><Input type="password" value={f.personalAccessToken} onChange={(e) => set("personalAccessToken", e.target.value)} /></F>
+            <AdoBoardPicker connectionId={editing?.id} form={f} set={set} />
             <p className="text-xs text-muted-foreground">Escopos do PAT: Work Items (Read &amp; Write) e Code (Read &amp; Write) para abrir PRs. O token é criptografado e nunca volta pela API.</p>
             <F label="Projeto do SisFlow que recebe estes cards (define repositório e cliente)">
               <Select value={f.projectId || NO_PROJECT} onValueChange={(v) => set("projectId", v === NO_PROJECT ? "" : v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value={NO_PROJECT}>Nenhum (usar repositório padrão abaixo)</SelectItem>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.projectKey ? `${p.projectKey} · ` : ""}{p.name}</SelectItem>)}</SelectContent></Select>
@@ -167,11 +211,11 @@ function AdoTab() {
               <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" className="mt-1" checked={!!f.syncEnabled} onChange={(e) => set("syncEnabled", e.target.checked)} />
                 <span><span className="font-medium">Sincronizar com o board</span><span className="block text-xs text-muted-foreground">
-                  Os work items da consulta abaixo viram itens do projeto do SisFlow escolhido e são atualizados a cada 2 minutos.
-                  Mover o card no board muda o estado no ADO (mesmo nome de estado, ou a categoria equivalente).</span></span>
+                  Os itens do board do Azure escolhido acima (ou da consulta abaixo, se preenchida) viram itens do projeto do SisFlow e são atualizados a cada 2 minutos.
+                  Mover o card muda a coluna no board do Azure.</span></span>
               </label>
               {f.syncEnabled && !f.projectId && <p className="text-xs text-amber-700">Escolha o projeto do SisFlow acima para sincronizar.</p>}
-              {f.syncEnabled && <F label="Consulta WIQL da sincronização (vazio = a consulta da lista, ou itens abertos atribuídos a você)">
+              {f.syncEnabled && <F label="Consulta WIQL da sincronização (opcional: substitui os itens do board)">
                 <Textarea rows={3} className="font-mono text-xs" value={f.syncQuery} onChange={(e) => set("syncQuery", e.target.value)}
                   placeholder="SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.AreaPath] UNDER 'ERP - Senior\Meu time' AND [System.State] <> 'Closed'" />
               </F>}

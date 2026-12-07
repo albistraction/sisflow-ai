@@ -38,7 +38,7 @@ import java.util.concurrent.Executors;
 public class AdoBoardSyncService {
     private static final Logger log = LoggerFactory.getLogger(AdoBoardSyncService.class);
     static final String SOURCE = "ADO";
-    private static final int MAX_QUERY_ITEMS = 500;
+    private static final int MAX_QUERY_ITEMS = 1000;
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final AdoConnectionRepository connections;
@@ -97,14 +97,23 @@ public class AdoBoardSyncService {
         AdoConnection c = connectionService.get(tenantId, connectionId);
         if (c.getProjectId() == null) throw AiException.badRequest("ADO_SYNC_PROJECT_REQUIRED");
         try {
-            String query = firstNonBlank(c.getSyncQuery(), c.getDefaultQuery(), AdoConnectionService.DEFAULT_QUERY);
+            // An explicit sync query wins; else the items of the mirrored ADO board; else the connection's default query.
+            String boardQuery = c.getBoardTeam() == null ? null : AdoConnectionService.boardQuery(connectionService.board(c, false));
+            String query = firstNonBlank(c.getSyncQuery(), boardQuery, c.getDefaultQuery(), AdoConnectionService.DEFAULT_QUERY);
             List<Long> ids = new ArrayList<>(client.queryIds(c, query, MAX_QUERY_ITEMS));
             for (Ticket t : tickets.findByExternalConnectionId(c.getId())) {
                 try { ids.add(Long.parseLong(t.getExternalId())); } catch (NumberFormatException ignored) { /* skip */ }
             }
-            List<AdoClient.SyncItem> items = new ArrayList<>(ids.isEmpty() ? List.of() : client.syncItems(c, ids));
-            addAncestors(c, items);
-            SyncResult result = tx.execute(s -> apply(c, items));
+            // Only items that changed in ADO since they were last stored are fetched in full.
+            Map<Long, String> stored = new HashMap<>();
+            jdbc.query("SELECT external_id, external_fields::jsonb ->> 'System.ChangedDate' FROM tickets WHERE external_connection_id = ? AND external_fields IS NOT NULL",
+                    rs -> { try { stored.put(Long.parseLong(rs.getString(1)), rs.getString(2)); } catch (NumberFormatException ignored) { /* skip */ } }, c.getId());
+            Map<Long, String> current = ids.isEmpty() ? Map.of() : client.changedDates(c, ids);
+            List<Long> changed = current.entrySet().stream().filter(e -> !e.getValue().equals(stored.get(e.getKey()))).map(Map.Entry::getKey).toList();
+            List<AdoClient.SyncItem> items = new ArrayList<>(changed.isEmpty() ? List.of() : client.syncItems(c, changed));
+            addAncestors(c, items, stored.keySet());
+            SyncResult applied = tx.execute(s -> apply(c, items));
+            SyncResult result = new SyncResult(applied.created(), applied.updated(), current.size());
             markSynced(c.getId(), null, result);
             return result;
         } catch (AdoClient.AdoException e) {
@@ -155,7 +164,8 @@ public class AdoBoardSyncService {
             Ticket t = tickets.findByExternalConnectionIdAndExternalId(c.getId(), externalId).orElse(null);
             boolean isNew = t == null;
             if (isNew) {
-                if (isTerminal(c, item)) continue; // do not import items that are already closed
+                // without a mirrored board, closed items are not imported; a mirrored board shows them in its last column
+                if (c.getBoardTeam() == null && isTerminal(c, item)) continue;
                 t = Ticket.builder()
                         .code(jdbc.queryForObject("SELECT nextval('ticket_code_seq')", Long.class))
                         .customer(customer).sla(sla).createdBy(owner).project(project).team(project.getDefaultTeam())
@@ -202,12 +212,12 @@ public class AdoBoardSyncService {
     private static final java.util.regex.Pattern HTML_LIKE = java.util.regex.Pattern.compile("<(div|p|br|span|ul|ol|li|b|strong|i|em|a|table|h[1-6]|img)[\\s>/]", java.util.regex.Pattern.CASE_INSENSITIVE);
     private static final Set<String> SKIPPED_FIELDS = Set.of("System.Description", "Microsoft.VSTS.Common.AcceptanceCriteria",
             "Microsoft.VSTS.TCM.ReproSteps", "System.History", "System.Watermark", "System.Rev", "System.AuthorizedAs",
-            "System.PersonId", "System.RevisedDate", "System.AuthorizedDate", "System.TeamProject", "System.NodeName",
-            "System.AreaId", "System.IterationId", "System.CommentCount", "System.BoardColumnDone");
+            "System.PersonId", "System.RevisedDate", "System.AuthorizedDate", "System.NodeName",
+            "System.AreaId", "System.IterationId", "System.CommentCount");
 
     /** Also brings the parents (Feature, Epic…) of the synced items, so the hierarchy exists in SisFlow. */
-    private void addAncestors(AdoConnection c, List<AdoClient.SyncItem> items) {
-        Set<Long> known = new HashSet<>();
+    private void addAncestors(AdoConnection c, List<AdoClient.SyncItem> items, Set<Long> alreadyStored) {
+        Set<Long> known = new HashSet<>(alreadyStored);
         items.forEach(i -> known.add(i.id()));
         List<AdoClient.SyncItem> level = items;
         for (int depth = 0; depth < MAX_ANCESTOR_LEVELS && !level.isEmpty(); depth++) {
