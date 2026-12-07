@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 /** App side of the remote workspace: machines (RustDesk), a run's files/diff served by its runner, follow-ups. */
@@ -18,8 +19,11 @@ public class RemoteWorkspaceController {
     private final TenantContext tenant;
     private final RemoteWorkspaceService workspace;
     private final AgentRunService runs;
+    private final RunnerGitAccountService runnerAccounts;
 
-    public RemoteWorkspaceController(TenantContext tenant, RemoteWorkspaceService workspace, AgentRunService runs) {
+    public RemoteWorkspaceController(TenantContext tenant, RemoteWorkspaceService workspace, AgentRunService runs,
+                                     RunnerGitAccountService runnerAccounts) {
+        this.runnerAccounts = runnerAccounts;
         this.tenant = tenant;
         this.workspace = workspace;
         this.runs = runs;
@@ -30,6 +34,12 @@ public class RemoteWorkspaceController {
 
     @GetMapping("/runners")
     public List<AiDtos.RunnerView> runners() { return workspace.list(tenantId(), userId()); }
+
+    /** Which of the caller's Git accounts one of their machines uses (one per host). */
+    @PutMapping("/runners/{id}/git-accounts")
+    public Map<String, UUID> setRunnerGitAccounts(@PathVariable UUID id, @jakarta.validation.Valid @RequestBody AiDtos.RunnerGitAccountsRequest req) {
+        return runnerAccounts.set(tenantId(), userId(), id, req.accountIds());
+    }
 
     @GetMapping("/runs/{id}/runner")
     public ResponseEntity<AiDtos.RunnerView> runnerOf(@PathVariable UUID id) {

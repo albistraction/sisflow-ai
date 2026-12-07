@@ -48,6 +48,7 @@ public class AgentRunService {
     private final io.snortexware.sisflow.repositories.ProjectRepository projects;
     private final RunNotifier notifier;
     private final TaskContextService taskContext;
+    private final RunnerGitAccountService runnerAccounts;
     private final String appBaseUrl;
     private final int staleMinutes;
 
@@ -57,7 +58,7 @@ public class AgentRunService {
                            UserProfileRepository users, AuthorizationService authorization, ObjectMapper mapper,
                            RepositoryService repositories, GitAccountService gitAccounts, GitHubClient github,
                            io.snortexware.sisflow.repositories.ProjectRepository projects, RunNotifier notifier,
-                           TaskContextService taskContext,
+                           TaskContextService taskContext, RunnerGitAccountService runnerAccounts,
                            @Value("${app.base.url:http://localhost:3000}") String appBaseUrl,
                            @Value("${ai.runner.stale-minutes:10}") int staleMinutes) {
         this.runs = runs;
@@ -77,6 +78,7 @@ public class AgentRunService {
         this.projects = projects;
         this.notifier = notifier;
         this.taskContext = taskContext;
+        this.runnerAccounts = runnerAccounts;
         this.appBaseUrl = appBaseUrl.replaceAll("/+$", "");
         this.staleMinutes = staleMinutes;
     }
@@ -443,8 +445,9 @@ public class AgentRunService {
                 url = ado.createPullRequest(c, orgProject.length == 2 ? orgProject[1] : c.getProjectName(), repo.getRepositoryName(),
                         source, target, req.title(), description, workItem, draft);
             } else {
-                GitAccount account = repositories.accountFor(repo, run.getTenantId(), run.getStartedBy())
-                        .filter(GitAccountService::serverUsable)
+                // The account chosen for the machine that pushed the branch opens the PR too; else the usual one.
+                GitAccount account = runnerAccounts.chosenForRun(run, token, repo.getHost()).filter(GitAccountService::serverUsable)
+                        .or(() -> repositories.accountFor(repo, run.getTenantId(), run.getStartedBy()).filter(GitAccountService::serverUsable))
                         .orElseThrow(() -> new AiException(HttpStatus.CONFLICT, "PULL_REQUEST_VIA_RUNNER"));
                 url = github.createPullRequest(account, repo.getRepositoryOwner(), repo.getRepositoryName(), source, target,
                         req.title(), description, draft);
@@ -569,7 +572,7 @@ public class AgentRunService {
                 // GitHub MCP for the agent: only with the claiming user's own stored token (never another user's secret).
                 boolean wantsMcp = workflow != null && workflow.path("githubMcp").asBoolean(false);
                 if (wantsMcp && token != null && repo.getProvider() != io.snortexware.sisflow.entities.ScmIntegration.Provider.AZURE_REPOS) {
-                    gitAccounts.forHost(run.getTenantId(), token.getUserId(), repo.getHost()).filter(GitAccountService::serverUsable)
+                    runnerAccounts.forRun(run, token, repo.getHost()).filter(GitAccountService::serverUsable)
                             .ifPresent(a -> node.putObject("githubMcp").put("host", a.getHost()).put("token", gitAccounts.decryptToken(a)));
                 }
             });
@@ -592,7 +595,7 @@ public class AgentRunService {
         if (token == null || run.getRepositoryId() == null) return Optional.empty();
         return repositories.find(run.getTenantId(), run.getRepositoryId())
                 .filter(repo -> repo.getProvider() != io.snortexware.sisflow.entities.ScmIntegration.Provider.AZURE_REPOS)
-                .flatMap(repo -> gitAccounts.forHost(run.getTenantId(), token.getUserId(), repo.getHost()))
+                .flatMap(repo -> runnerAccounts.forRun(run, token, repo.getHost()))
                 .filter(GitAccountService::serverUsable)
                 .map(a -> Map.of("host", a.getHost(), "token", gitAccounts.decryptToken(a)));
     }

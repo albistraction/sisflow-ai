@@ -258,7 +258,7 @@ function GitAccounts() {
     <aside className="space-y-3">
       <div className="sf-panel space-y-3 p-4">
         <div className="flex items-center justify-between"><h2 className="font-semibold">Minhas contas Git</h2><Button size="sm" variant="outline" onClick={() => setEditing({ name: "", host: "github.com", token: "" })}><Plus className="mr-1 h-3.5 w-3.5" />Conta</Button></div>
-        <p className="text-xs text-muted-foreground">github.com: o token fica criptografado e o servidor lista repositórios e abre PRs. GitHub Enterprise na VPN: nada é salvo; o seu runner faz tudo com o <code>gh</code> local.</p>
+        <p className="text-xs text-muted-foreground">github.com: o token fica criptografado e o servidor lista repositórios e abre PRs. GitHub Enterprise na VPN: nada é salvo; o seu runner faz tudo com o <code>gh</code> local. Dá para ter mais de uma conta no mesmo host, com nomes diferentes, e escolher em <b>Máquinas</b> qual cada runner usa.</p>
         <div className="divide-y rounded-lg border">
           {accounts.map((a: GitAccountView) => (
             <div key={a.id} className="flex items-center gap-2 px-3 py-2 text-sm">

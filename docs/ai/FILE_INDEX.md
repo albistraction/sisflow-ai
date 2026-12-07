@@ -248,6 +248,7 @@
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommand.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommandRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommandService.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunnerGitAccountService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunNotifier.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/TaskContextService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/WorkflowDefinition.java` | Project source or configuration file. |
@@ -524,6 +525,7 @@
 | `src/test/java/io/snortexware/sisflow/ai/ItemKeyTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RepoRefTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RunInsightsServiceTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/RunnerGitAccountServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/TaskContextServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfigTest.java` | Runtime wiring and infrastructure configuration. |
 | `src/test/java/io/snortexware/sisflow/security/AgentTokenAuthFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
@@ -532,4 +534,4 @@
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **527**.
+Total indexed source files: **529**.

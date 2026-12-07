@@ -99,6 +99,8 @@ export interface StartRunInput {
 export interface RunnerView {
   id: string; name: string; hostname?: string; os?: string; version?: string; rustdeskId?: string; online: boolean; lastSeenAt?: string;
   tokenName: string; customerName?: string; ownerName?: string; mine: boolean; activeRunId?: string; activeRunKey?: string; activeRunTitle?: string;
+  /** host → Git account chosen for this machine (own machines only). */
+  gitAccounts?: Record<string, string>;
 }
 export interface RemoteAccess {
   idServer?: string; relayServer?: string; apiServer?: string; publicKey?: string; webClientUrl?: string; linkTemplate?: string;
@@ -120,6 +122,7 @@ const j = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
 export const aiApi = {
   runners: () => j<RunnerView[]>(api.get("/ai/runners")),
   runnerOf: (runId: string) => j<RunnerView | "">(api.get(`/ai/runs/${runId}/runner`)).then((r) => (r ? r : null)),
+  setRunnerGitAccounts: (runnerId: string, accountIds: string[]) => j<Record<string, string>>(api.put(`/ai/runners/${runnerId}/git-accounts`, { accountIds })),
   remoteAccess: () => j<RemoteAccess>(api.get("/ai/remote-access")),
   saveRemoteAccess: (body: Partial<RemoteAccess>) => j<RemoteAccess>(api.put("/ai/remote-access", body)),
   workspaceStart: (runId: string, op: WorkspaceOp, body?: { path?: string; content?: string; message?: string; push?: boolean }) =>

@@ -38,20 +38,22 @@ public class GitAccountService {
     /** The user's account for a host, if any. */
     public Optional<GitAccount> forHost(UUID tenantId, UUID userId, String host) {
         if (host == null) return Optional.empty();
-        return accounts.findByTenantIdAndUserIdAndHost(tenantId, userId, host.toLowerCase(Locale.ROOT));
+        return accounts.findFirstByTenantIdAndUserIdAndHostOrderByCreatedAtAsc(tenantId, userId, host.toLowerCase(Locale.ROOT));
     }
 
     @Transactional(noRollbackFor = AiException.class)
     public GitAccount save(UUID tenantId, UUID userId, UUID id, AiDtos.SaveGitAccountRequest req) {
         String host = normalizeHost(req.host());
-        GitAccount a = id == null ? forHost(tenantId, userId, host).orElseGet(() -> GitAccount.builder().tenantId(tenantId).userId(userId).build())
+        // Several accounts may share a host; the name tells them apart. Saving without an id updates the one with that name.
+        String name = req.name() == null || req.name().isBlank() ? defaultName(host) : req.name().trim();
+        Optional<GitAccount> sameName = accounts.findFirstByTenantIdAndUserIdAndHostAndNameIgnoreCase(tenantId, userId, host, name);
+        GitAccount a = id == null ? sameName.orElseGet(() -> GitAccount.builder().tenantId(tenantId).userId(userId).build())
                 : get(tenantId, userId, id);
-        if (a.getId() != null && !host.equals(a.getHost()) && forHost(tenantId, userId, host).isPresent())
-            throw AiException.conflict("GIT_ACCOUNT_HOST_TAKEN");
+        if (id != null && sameName.isPresent() && !sameName.get().getId().equals(id)) throw AiException.conflict("GIT_ACCOUNT_NAME_TAKEN");
         a.setHost(host);
         a.setProvider(host.equals("github.com") ? GitAccount.Provider.GITHUB : GitAccount.Provider.GITHUB_ENTERPRISE);
         a.setApiUrl(GitHubClient.apiUrl(host));
-        a.setName(req.name() == null || req.name().isBlank() ? defaultName(host) : req.name().trim());
+        a.setName(name);
         boolean serverReachable = github.serverCanReach(host);
         a.setExecutor(serverReachable ? GitAccount.Executor.SERVER : GitAccount.Executor.RUNNER);
         if (!serverReachable) {

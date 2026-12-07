@@ -33,10 +33,13 @@ public class RemoteWorkspaceService {
     private final ObjectMapper mapper;
     private final RepositoryService repositories;
 
+    private final RunnerGitAccountService runnerAccounts;
+
     public RemoteWorkspaceService(RepositoryService repositories, AgentRunnerRepository runners, RemoteAccessSettingsRepository settings, AgentTokenRepository tokens,
                                   AgentRunRepository runRepository, AgentRunService runs, RunnerCommandService commands,
                                   CustomerRepository customers, UserProfileRepository users, AuthorizationService authorization,
-                                  ObjectMapper mapper) {
+                                  ObjectMapper mapper, RunnerGitAccountService runnerAccounts) {
+        this.runnerAccounts = runnerAccounts;
         this.runners = runners;
         this.settings = settings;
         this.tokens = tokens;
@@ -98,7 +101,8 @@ public class RemoteWorkspaceService {
             out.add(new AiDtos.RunnerView(r.getId(), r.getName(), r.getHostname(), r.getOs(), r.getVersion(), r.getRustdeskId(),
                     r.getLastSeenAt() != null && r.getLastSeenAt().isAfter(onlineAfter), r.getLastSeenAt(), t.getName(), customer, owner,
                     r.getUserId().equals(userId), run == null ? null : run.getId(), run == null ? null : run.getItemKey(),
-                    run == null ? null : run.getTitle()));
+                    run == null ? null : run.getTitle(),
+                    r.getUserId().equals(userId) ? runnerAccounts.chosen(r.getId()) : Map.of()));
         }
         return out;
     }

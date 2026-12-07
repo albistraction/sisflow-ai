@@ -1,13 +1,16 @@
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { Bot, Loader2, MonitorSmartphone } from "lucide-react";
-import { aiApi } from "@/lib/ai";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Bot, KeyRound, Loader2, MonitorSmartphone } from "lucide-react";
+import { aiApi, errorMessage, type GitAccountView, type RunnerView } from "@/lib/ai";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RemoteAccessButton } from "@/components/ai/RemoteAccessButton";
 
 /** Machines running sisflow-agent: online status, what they are doing, and remote access (RustDesk). */
 export default function AiRunners() {
   const { data: runners = [], isLoading } = useQuery({ queryKey: ["ai-runners"], queryFn: aiApi.runners, refetchInterval: 15_000 });
   const { data: ra } = useQuery({ queryKey: ["ai-remote-access"], queryFn: aiApi.remoteAccess, staleTime: 5 * 60_000 });
+  const { data: accounts = [] } = useQuery({ queryKey: ["ai-git-accounts"], queryFn: aiApi.gitAccounts, staleTime: 60_000 });
   return (
     <div className="sf-page max-w-6xl">
       <div className="sf-page-header">
@@ -44,6 +47,7 @@ export default function AiRunners() {
                 </div>
                 <RemoteAccessButton runner={r} />
               </div>
+              {r.mine && <RunnerGitAccounts runner={r} accounts={accounts} />}
               {r.activeRunId && (
                 <Link to={`/app/ai/runs/${r.activeRunId}`} className="flex items-center gap-2 rounded-md bg-primary/5 px-3 py-2 text-sm hover:bg-primary/10">
                   <Bot className="h-4 w-4 animate-pulse text-primary" /><span className="font-mono text-xs">{r.activeRunKey}</span><span className="truncate">{r.activeRunTitle}</span>
@@ -53,6 +57,44 @@ export default function AiRunners() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Which of my Git accounts this machine uses on each host: the token sent to it for git, gh and the pull request. */
+function RunnerGitAccounts({ runner, accounts }: { runner: RunnerView; accounts: GitAccountView[] }) {
+  const qc = useQueryClient();
+  const chosen = runner.gitAccounts ?? {};
+  const save = useMutation({
+    mutationFn: (ids: string[]) => aiApi.setRunnerGitAccounts(runner.id, ids),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["ai-runners"] }); toast.success(`Conta Git de ${runner.name} atualizada`); },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const hosts = [...new Set(accounts.map((a) => a.host))].sort();
+  if (!hosts.length) return null;
+  const pick = (host: string, accountId: string) => {
+    const next = { ...chosen };
+    if (accountId === "default") delete next[host]; else next[host] = accountId;
+    save.mutate(Object.values(next));
+  };
+  return (
+    <div className="space-y-1.5 border-t pt-3">
+      <p className="flex items-center gap-1.5 text-xs font-medium"><KeyRound className="h-3.5 w-3.5" />Conta Git usada nesta máquina</p>
+      {hosts.map((host) => {
+        const options = accounts.filter((a) => a.host === host);
+        return (
+          <div key={host} className="flex items-center gap-2 text-xs">
+            <span className="w-32 shrink-0 truncate text-muted-foreground" title={host}>{host}</span>
+            <Select value={chosen[host] ?? "default"} onValueChange={(v) => pick(host, v)} disabled={save.isPending}>
+              <SelectTrigger className="h-8 flex-1 text-xs" aria-label={`Conta Git para ${host}`}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">Padrão ({options[0].name}{options[0].login ? ` · ${options[0].login}` : ""})</SelectItem>
+                {options.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}{a.login ? ` · ${a.login}` : ""}{a.executor === "RUNNER" ? " · gh local" : !a.hasToken ? " · sem token" : ""}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      })}
     </div>
   );
 }

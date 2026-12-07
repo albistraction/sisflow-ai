@@ -6,6 +6,7 @@ import jakarta.validation.constraints.*;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Request/response contracts of the AI pipeline. Responses never carry token hashes or PATs. */
@@ -111,7 +112,9 @@ public final class AiDtos {
                                      @Size(max = 50) List<@Size(max = 255) String> ghHosts) {}
     public record RunnerView(UUID id, String name, String hostname, String os, String version, String rustdeskId, boolean online,
                              OffsetDateTime lastSeenAt, String tokenName, String customerName, String ownerName, boolean mine,
-                             UUID activeRunId, String activeRunKey, String activeRunTitle) {}
+                             UUID activeRunId, String activeRunKey, String activeRunTitle, Map<String, UUID> gitAccounts) {}
+    /** The Git accounts (the caller's own, at most one per host) a machine uses. */
+    public record RunnerGitAccountsRequest(@NotNull @Size(max = 20) List<UUID> accountIds) {}
     public record RemoteAccessView(String idServer, String relayServer, String apiServer, String publicKey, String webClientUrl,
                                    String linkTemplate, String configString, boolean configured) {}
     public record SaveRemoteAccessRequest(@Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9.:-]*$") String idServer,
