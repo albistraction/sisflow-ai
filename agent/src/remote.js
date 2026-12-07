@@ -211,11 +211,17 @@ async function ensureWorktree(ws, key) {
 }
 
 /** Handles WS_* commands from the app. Returns the result object (or throws). */
+/** Diff uploads still running, by worktree. */
+const backgroundDiffs = new Map();
+
 export async function handleWorkspaceCommand(api, cmd, log = console.log, config = {}) {
   const p = cmd.payload || {};
   const key = p.workspaceKey;
   const ws = findWorkspace(key) || await discoverWorkspace(key, p, config.worktreesDir) || cloneWorkspace(key, p, config);
   if (!ws) throw new Error(`Esta máquina não tem o workspace do ${p.itemKey || "run"} (ele rodou em outro runner ou foi limpo).`);
+  // The diff upload after a save runs in the background and touches the git index: let it finish before
+  // the next command, or a quick save-then-commit fails on index.lock.
+  await backgroundDiffs.get(ws.dir);
   switch (cmd.type) {
     case "WS_TREE": return tree(ws, p.path || "");
     case "WS_FILE": return readFile(ws, p.path);
@@ -227,7 +233,8 @@ export async function handleWorkspaceCommand(api, cmd, log = console.log, config
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, p.content ?? "", "utf8");
       log(`✎ ${p.itemKey}: ${p.path} salvo pelo app`);
-      uploadDiff(api, p.runId, ws);
+      const upload = uploadDiff(api, p.runId, ws).finally(() => { if (backgroundDiffs.get(ws.dir) === upload) backgroundDiffs.delete(ws.dir); });
+      backgroundDiffs.set(ws.dir, upload);
       return { path: p.path, size: Buffer.byteLength(p.content ?? "") };
     }
     case "WS_COMMIT": {
