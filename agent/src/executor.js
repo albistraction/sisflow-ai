@@ -148,6 +148,7 @@ async function executeStep(ctx) {
         model: step.model || workflow.model,
         permissionMode: step.permissionMode || workflow.permissionMode || "acceptEdits",
         allowedTools: workflow.allowedTools,
+        allMcp: true,
         maxTurns: step.maxTurns,
         timeoutMinutes: step.timeoutMinutes,
         signal,

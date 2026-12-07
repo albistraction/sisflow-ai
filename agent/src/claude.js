@@ -36,7 +36,28 @@ function sanitizeTools(value) {
  * Runs Claude Code headless. Streams progress through onEvent(level, kind, message).
  * Returns { result, sessionId, isError, cost, turns }.
  */
-export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, model, permissionMode, allowedTools, maxTurns, timeoutMinutes, signal, onEvent }) {
+/**
+ * Names of the MCP servers Claude Code loads on this machine for a run: the run's own config (workflow servers),
+ * the user's servers (~/.claude.json, global and per project) and the repository's .mcp.json.
+ * Used to allow all of them at once (runner option allowAllMcp); a name that does not load is harmless.
+ */
+export function mcpServerNames({ cwd, mcpConfig, home = os.homedir(), extra = [] } = {}) {
+  const names = new Set();
+  const add = (servers) => { for (const n of Object.keys(servers || {})) if (/^[A-Za-z0-9_-]{1,100}$/.test(n)) names.add(n); };
+  const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
+  if (mcpConfig) add(read(mcpConfig)?.mcpServers);
+  if (cwd) add(read(path.join(cwd, ".mcp.json"))?.mcpServers);
+  const dirs = [home, process.env.CLAUDE_CONFIG_DIR].filter(Boolean);
+  for (const dir of dirs) {
+    const user = read(path.join(dir, ".claude.json"));
+    add(user?.mcpServers);
+    for (const project of Object.values(user?.projects || {})) add(project?.mcpServers);
+  }
+  add(Object.fromEntries((Array.isArray(extra) ? extra : String(extra || "").split(/[,\s]+/)).filter(Boolean).map((n) => [n, true])));
+  return [...names].sort();
+}
+
+export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, model, permissionMode, allowedTools, allMcp, maxTurns, timeoutMinutes, signal, onEvent }) {
   const { cmd, pre, shell } = resolveClaude(config);
   const q = (s) => (shell ? `"${String(s).replace(/"/g, '\\"')}"` : String(s));
   const args = [...pre, "-p", "--output-format", "stream-json", "--verbose"];
@@ -47,7 +68,11 @@ export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, mod
   if (maxTurns) args.push("--max-turns", String(maxTurns));
   const tools = sanitizeTools(allowedTools);
   // The sisflow MCP tools are always allowed so the agent can log progress without prompting.
-  args.push("--allowedTools", q(["mcp__sisflow", tools].filter(Boolean).join(",")));
+  // Runner option allowAllMcp (on by default): every MCP server this machine has is allowed, not only the ones the workflow lists.
+  const mcp = allMcp && config.allowAllMcp !== false
+    ? mcpServerNames({ cwd, mcpConfig, extra: config.mcpServers }).map((n) => `mcp__${n}`)
+    : [];
+  args.push("--allowedTools", q([...new Set(["mcp__sisflow", ...mcp, ...tools.split(",")])].filter(Boolean).join(",")));
 
   let result = "";
   let newSession = sessionId;

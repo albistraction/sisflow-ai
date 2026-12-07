@@ -19,6 +19,8 @@ const DEFAULTS = {
   defaultRepo: "",      // used when the run has no repository
   worktreesDir: path.join(CONFIG_DIR, "worktrees"),
   keepWorktrees: false, // keep successful worktrees (failed ones are always kept for inspection)
+  allowAllMcp: true,    // AGENT steps may use every MCP server configured on this machine (false: only what the workflow allows)
+  mcpServers: "",       // extra MCP server names to allow that are not in ~/.claude.json or .mcp.json (plugins, connectors)
   allowShell: false,    // SHELL steps run arbitrary commands from the workflow: opt-in per machine
   pollSeconds: 10,
   concurrency: 1,
