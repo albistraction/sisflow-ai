@@ -172,6 +172,7 @@ test("PR on the runner: GitHub MCP first, and a clear failure when there is no M
       calls.push({ url: req.url, json: body ? JSON.parse(body) : null });
       res.setHeader("Content-Type", "application/json");
       if (req.url.endsWith("/events")) { res.statusCode = 204; return res.end(); }
+      if (req.url.endsWith("/pull-request")) { res.statusCode = 404; return res.end(JSON.stringify({ code: "GITHUB_NOT_FOUND: o token não enxerga o repositório" })); }
       res.end(JSON.stringify({ status: "RUNNING" }));
     });
   });
@@ -202,6 +203,23 @@ test("PR on the runner: GitHub MCP first, and a clear failure when there is no M
     done = calls.find((c) => c.url.endsWith("/complete"));
     assert.equal(done.json.status, "FAILED");
     assert.match(done.json.error, /Contas Git.*MCP do GitHub.*gh auth login/s);
+
+    // The server's token cannot see the repository (the fake API answers 404): the runner opens the PR itself.
+    const viaServer = { ...repositoryInfo, pullRequestVia: "SERVER" };
+    calls.length = 0;
+    await executeRun(createClient(config), config, { ...base, repositoryInfo: viaServer, id: "dddddddd-0000-0000-0000-000000000005",
+      workflow: { steps, mcpServers: { github: { type: "stdio", command: "none" } } } }, quiet);
+    done = calls.find((c) => c.url.endsWith("/complete"));
+    assert.equal(done.json.status, "SUCCEEDED", JSON.stringify(done.json));
+    assert.ok(calls.some((c) => c.url.endsWith("/pull-request")), "the server is tried first");
+    assert.equal(calls.find((c) => c.url.endsWith("/result") && c.json.pullRequestUrl)?.json.pullRequestUrl, "https://github.com/acme/app/pull/42");
+
+    // Neither the server nor this machine can: the error carries both reasons.
+    calls.length = 0;
+    await executeRun(createClient(config), config, { ...base, repositoryInfo: viaServer, id: "dddddddd-0000-0000-0000-000000000006", workflow: { steps } }, quiet);
+    done = calls.find((c) => c.url.endsWith("/complete"));
+    assert.equal(done.json.status, "FAILED");
+    assert.match(done.json.error, /GITHUB_NOT_FOUND[\s\S]*A partir desta máquina também não deu/);
   } finally {
     delete process.env.SISFLOW_NO_GH;
     server.close();

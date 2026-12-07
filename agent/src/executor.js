@@ -226,18 +226,34 @@ async function executeStep(ctx) {
       const target = step.targetBranch || state.baseBranch;
       const repo = run.repositoryInfo;
       const viaServer = repo?.pullRequestVia === "SERVER" || (!repo && run.ado?.canOpenPullRequest);
+      let serverPrError = null;
       if (viaServer) {
         // Token saved in SisFlow (GitHub) or the ADO connection's PAT: the server opens it.
-        const res = await api.pullRequest(run.id, { title, description, draft, targetBranch: target, sourceBranch: run.branchName });
-        state.prUrl = res.url;
-        return { summary: `PR: ${res.url}` };
+        try {
+          const res = await api.pullRequest(run.id, { title, description, draft, targetBranch: target, sourceBranch: run.branchName });
+          state.prUrl = res.url;
+          return { summary: `PR: ${res.url}` };
+        } catch (e) {
+          // GitHub hid the repository from the SisFlow server (organizations that only accept their own network, or a token
+          // that works for git but not from outside). This machine pushed the branch, so try from here before giving up.
+          const github = repo && repo.provider !== "AZURE_REPOS";
+          if (!github || !/GITHUB_(NOT_FOUND|FORBIDDEN|UNAUTHORIZED)/.test(e.message)) throw e;
+          serverPrError = e;
+          emit("WARN", "PULL_REQUEST", `O servidor do SisFlow não conseguiu abrir o PR (${e.message.slice(0, 200)}). Tentando a partir desta máquina…`);
+        }
       }
       const ref = repo && repo.provider !== "AZURE_REPOS" ? repo
         : parseRemote(await git(ws.dir, ["remote", "get-url", "origin"]).catch(() => ""));
       const pr = { title, draft, target, body: `${description}\n\n---\n🤖 Gerado pela esteira de IA do SisFlow · ${run.runUrl}` };
       let url;
       if (ref && ref.provider !== "AZURE_REPOS") {
-        url = await openGithubPrOnRunner(ctx, ref, pr);
+        try {
+          url = await openGithubPrOnRunner(ctx, ref, pr);
+        } catch (e) {
+          // Both ways failed: show both reasons, the server's first.
+          if (serverPrError) throw new Error(`${serverPrError.message}\n\nA partir desta máquina também não deu: ${e.message}`);
+          throw e;
+        }
       } else {
         url = await openAzurePrWithCli(ws, run, { title, description, draft, target });
       }
