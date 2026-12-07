@@ -58,10 +58,23 @@ function gitAuthEnv() {
   return env;
 }
 
+/**
+ * What git said went wrong: progress lines ("Updating files: 37% (12868/34776)") are dropped and the end of the
+ * output is kept, because the reason comes last and a big checkout prints thousands of progress lines first.
+ */
+export function gitErrorDetail(output, max = 1500) {
+  const lines = String(output || "").split(/\r\n|\r|\n/).map((l) => l.trimEnd())
+    .filter((l) => l && !/^(remote: )?[A-Za-z ]+:\s+\d+% \(\d+\/\d+\)/.test(l));
+  const text = lines.join("\n").trim();
+  return text.length <= max ? text : "…" + text.slice(-max);
+}
+
 export async function git(cwd, args, opts = {}) {
-  const res = await run("git", args, { cwd, ...opts, env: { ...NO_PROMPT, ...gitAuthEnv(), ...opts.env } });
+  // Windows: repositories with deep trees pass the 260-character path limit inside a worktree.
+  const pre = process.platform === "win32" ? ["-c", "core.longpaths=true"] : [];
+  const res = await run("git", [...pre, ...args], { cwd, ...opts, env: { ...NO_PROMPT, ...gitAuthEnv(), ...opts.env } });
   if (res.code !== 0) {
-    const detail = (res.stderr || res.stdout).trim().slice(0, 1500);
+    const detail = gitErrorDetail(res.stderr || res.stdout);
     const auth = /terminal prompts disabled|could not read Username|Authentication failed|credential/i.test(detail)
       ? "\n\nO git não tem credencial para este remote. Salve um token do GitHub em Esteira de IA → Configurar → Repositórios → Contas Git (o runner usa ele), ou rode \"gh auth login\"."
       : "";
