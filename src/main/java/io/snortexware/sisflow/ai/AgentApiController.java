@@ -27,11 +27,13 @@ public class AgentApiController {
     private final io.snortexware.sisflow.repositories.CustomerRepository customers;
     private final RemoteWorkspaceService workspace;
     private final RunInsightsService insights;
+    private final io.snortexware.sisflow.services.AuthorizationService authorization;
 
     public AgentApiController(AgentRunService runs, AdoConnectionService adoConnections, AgentWorkflowService workflows,
                               RepositoryService repositories, RunnerCommandService commands,
                               io.snortexware.sisflow.repositories.CustomerRepository customers, RemoteWorkspaceService workspace,
-                              RunInsightsService insights) {
+                              RunInsightsService insights, io.snortexware.sisflow.services.AuthorizationService authorization) {
+        this.authorization = authorization;
         this.workspace = workspace;
         this.insights = insights;
         this.runs = runs;
@@ -92,6 +94,31 @@ public class AgentApiController {
                 .map(w -> Map.<String, Object>of("id", w.getId(), "name", w.getName(), "isDefault", w.isDefault(),
                         "description", w.getDescription() == null ? "" : w.getDescription()))
                 .toList();
+    }
+
+    /** The whole workflow (steps, prompts, options), to review or edit it from Claude Code. */
+    @GetMapping("/workflows/{id}")
+    public AiDtos.WorkflowView workflow(HttpServletRequest request, @PathVariable UUID id) {
+        return workflows.view(workflows.get(token(request).getTenantId(), id));
+    }
+
+    @PostMapping("/workflows")
+    public ResponseEntity<AiDtos.WorkflowView> createWorkflow(HttpServletRequest request, @Valid @RequestBody AiDtos.SaveWorkflowRequest req) {
+        AgentToken t = workflowEditor(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(workflows.view(workflows.save(t.getTenantId(), t.getUserId(), null, req)));
+    }
+
+    @PutMapping("/workflows/{id}")
+    public AiDtos.WorkflowView updateWorkflow(HttpServletRequest request, @PathVariable UUID id, @Valid @RequestBody AiDtos.SaveWorkflowRequest req) {
+        AgentToken t = workflowEditor(request);
+        return workflows.view(workflows.save(t.getTenantId(), t.getUserId(), id, req));
+    }
+
+    /** Same policy as the browser API (EndpointPolicyFilter): only a moderator or above changes workflows. */
+    private AgentToken workflowEditor(HttpServletRequest request) {
+        AgentToken t = token(request);
+        if (!authorization.isModeratorOrAbove(t.getUserId())) throw AiException.forbidden();
+        return t;
     }
 
     @GetMapping("/ado/connections")

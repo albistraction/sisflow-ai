@@ -4,6 +4,8 @@ import { z } from "zod";
 import { createClient, sleep } from "./api.js";
 
 const text = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
+const PERMISSION_MODES = ["acceptEdits", "auto", "plan", "manual", "dontAsk", "bypassPermissions"];
+const DEFAULT_ALLOWED_TOOLS = "Read,Edit,Write,Glob,Grep,Bash,TodoWrite,WebFetch"; // same as the built-in templates
 const fail = (e) => ({ isError: true, content: [{ type: "text", text: `Erro SisFlow: ${e.message}` }] });
 
 /**
@@ -78,6 +80,57 @@ export async function startMcp(config) {
 
   tool("sisflow_list_workflows", "Lista os workflows configurados (o padrão é usado quando nenhum é informado).", {},
     async () => text(await api.workflows()));
+
+  tool("sisflow_get_workflow", "Lê um workflow por inteiro: passos (com prompts), prompt de sistema, ferramentas, modelo e opções. Use antes de editar.",
+    { workflowId: z.string().uuid() },
+    async ({ workflowId }) => text(await api.workflow(workflowId)));
+
+  // Changing workflows is for a person's own Claude Code session. Inside a run the agent reads untrusted card text,
+  // so it must not be able to rewrite the steps (shell commands, permission modes) of the pipeline it runs in.
+  if (!envRun) {
+    const step = z.object({
+      type: z.enum(["AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL", "PR_CHECKS"]),
+      name: z.string().min(1).max(120),
+      prompt: z.string().max(20000).optional().describe("AGENT (obrigatório): o que o Claude Code faz neste passo."),
+      command: z.string().max(2000).optional().describe("SHELL (obrigatório): comando rodado no worktree; o runner precisa ter allowShell ligado."),
+      message: z.string().max(8000).optional().describe("GIT_COMMIT: mensagem do commit. OPEN_PR: descrição do PR. COMMENT (obrigatório): texto do comentário. APPROVAL: aviso a quem aprova."),
+      state: z.string().max(80).optional().describe("SET_STATE (obrigatório): estado literal ou {active}, {review}, {done}."),
+      draft: z.boolean().optional().describe("OPEN_PR: abre o PR em draft."),
+      targetBranch: z.string().max(255).optional().describe("OPEN_PR: branch de destino (padrão: a branch base do run)."),
+      permissionMode: z.enum(PERMISSION_MODES).optional().describe("AGENT: sobrepõe o modo do workflow neste passo (ex.: plan)."),
+      model: z.string().max(80).optional().describe("AGENT: sobrepõe o modelo do workflow neste passo."),
+      maxTurns: z.number().int().min(1).max(500).optional(),
+      continueOnError: z.boolean().optional().describe("O run segue mesmo se este passo falhar."),
+      timeoutMinutes: z.number().int().min(1).max(600).optional(),
+    });
+    const fields = {
+      description: z.string().max(1000).optional(),
+      systemPrompt: z.string().max(20000).optional().describe("Instruções que valem para todos os passos AGENT."),
+      allowedTools: z.string().max(2000).optional().describe(`Ferramentas que o agente usa sem pedir permissão, separadas por vírgula. Padrão ao criar: ${DEFAULT_ALLOWED_TOOLS}.`),
+      model: z.string().max(80).optional(),
+      permissionMode: z.enum(PERMISSION_MODES).optional().describe("Padrão: acceptEdits."),
+      branchPattern: z.string().max(255).optional().describe("Padrão: ai/{key}-{slug}."),
+      keyPattern: z.string().max(40).optional().describe("Chave do card, com {id} ou {code} (e {project}). Ex.: AB#{id}."),
+      githubMcp: z.boolean().optional().describe("Liga o MCP do GitHub com o token salvo no SisFlow."),
+      sisflowMcp: z.boolean().optional().describe("MCP do SisFlow dentro do run (ligado por padrão)."),
+      mcpServers: z.record(z.string(), z.record(z.string(), z.any())).optional().describe("Outros servidores MCP, no formato do Claude Code: { nome: { command, args, env } }."),
+    };
+    const stepsHelp = "Passos, em ordem (até 30). Tipos: AGENT (Claude Code com prompt), SHELL, GIT_COMMIT, GIT_PUSH, OPEN_PR, SET_STATE, COMMENT, "
+      + "APPROVAL (pausa até alguém aprovar no app), PR_CHECKS (acompanha o pipeline do PR). "
+      + "Textos aceitam {key} {title} {branch} {baseBranch} {repository} {prUrl} {summary} {workItemId}.";
+    const saved = (verb, w) => text(`Workflow ${verb}: "${w.name}" · ${w.steps.length} passos · ${w.steps.map((s) => s.name).join(" → ")} (id ${w.id}).`);
+
+    tool("sisflow_create_workflow", "Cria um workflow da esteira de IA (exige perfil de moderador ou acima). Veja um existente com sisflow_get_workflow para usar de base.",
+      { name: z.string().min(1).max(120), steps: z.array(step).min(1).max(30).describe(stepsHelp), ...fields },
+      async (args) => saved("criado", await api.createWorkflow({ allowedTools: DEFAULT_ALLOWED_TOOLS, ...args })));
+
+    tool("sisflow_update_workflow", "Altera um workflow existente (exige perfil de moderador ou acima). Só os campos informados mudam; steps, quando informado, substitui a lista inteira. Runs em andamento não são afetados.",
+      { workflowId: z.string().uuid(), name: z.string().min(1).max(120).optional(), steps: z.array(step).min(1).max(30).optional().describe(stepsHelp), ...fields },
+      async ({ workflowId, ...changes }) => {
+        const { id, isDefault, updatedAt, ...current } = await api.workflow(workflowId);
+        return saved("atualizado", await api.updateWorkflow(workflowId, { ...current, ...changes }));
+      });
+  }
 
   tool("sisflow_list_ado_work_items", "Lista work items do Azure DevOps (consulta padrão da conexão: abertos e atribuídos a você).",
     { connectionId: z.string().uuid().optional(), top: z.number().int().min(1).max(100).optional() },

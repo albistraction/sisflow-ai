@@ -521,6 +521,7 @@
 | `src/main/java/io/snortexware/sisflow/validation/CnpjValidator.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AdoBoardQueryTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AdoFormatTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/AgentApiWorkflowPolicyTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AiPipelineUnitTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/ItemKeyTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RepoRefTest.java` | Project source or configuration file. |
@@ -534,4 +535,4 @@
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **529**.
+Total indexed source files: **530**.

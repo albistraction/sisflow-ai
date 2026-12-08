@@ -40,6 +40,8 @@ Config em `~/.sisflow/agent.json` (`SISFLOW_URL`, `SISFLOW_TOKEN` e `SISFLOW_HOM
 
 `sisflow_get_task`, `sisflow_log`, `sisflow_comment`, `sisflow_set_state` (dentro de um run) e `sisflow_list_runs`, `sisflow_list_workflows`, `sisflow_list_ado_work_items`, `sisflow_play` (em qualquer sessão — ex.: “dá play no AB#1234 com o workflow padrão”). O comando `/sisflow-next` do repositório usa essas ferramentas.
 
+Workflows: `sisflow_get_workflow` lê um workflow por inteiro; `sisflow_create_workflow` e `sisflow_update_workflow` criam e alteram (perfil de moderador ou acima — ex.: “cria um workflow que planeja, espera aprovação e abre PR”). As duas últimas não existem dentro de um run: o agente da esteira não reescreve a própria esteira.
+
 ## Testes
 
 `npm test` — inclui um teste ponta a ponta com API falsa, repositório git temporário e um `claude` falso.

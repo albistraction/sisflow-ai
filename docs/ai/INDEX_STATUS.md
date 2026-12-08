@@ -2,8 +2,8 @@
 
 This small file lets tools check whether the generated indexes are current.
 
-- Generated (UTC): 2026-12-07T16:15:20Z
-- Source files: 529
-- HTTP endpoints: 295
+- Generated (UTC): 2026-12-08T19:36:16Z
+- Source files: 530
+- HTTP endpoints: 298
 - Documents: 23
 - Generator: `scripts/generate-ai-map.ps1`
