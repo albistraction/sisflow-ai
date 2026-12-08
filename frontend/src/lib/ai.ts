@@ -231,7 +231,7 @@ export const STATUS_CLASS: Record<RunStatus, string> = {
 };
 
 export const STEP_TYPES: Array<{ value: StepType; label: string; hint: string }> = [
-  { value: "AGENT", label: "Agente (Claude Code)", hint: "Executa o Claude Code no worktree com o prompt do passo." },
+  { value: "AGENT", label: "Etapa personalizada (Claude)", hint: "O Claude executa as instruções desta etapa no worktree do card. Dê o nome que quiser." },
   { value: "SHELL", label: "Comando shell", hint: "Roda um comando no worktree (o runner precisa de allowShell=true)." },
   { value: "GIT_COMMIT", label: "Commit", hint: "git add -A e commit com a mensagem." },
   { value: "GIT_PUSH", label: "Push", hint: "Envia a branch do card para origin." },

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, CheckCircle2, Copy, KeyRound, Loader2, Plus, RefreshCw, Star, Trash2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -278,7 +278,8 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft({ ...draft, [k]: v });
   const setStep = (i: number, patch: Partial<WorkflowStep>) => set("steps", draft.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const move = (i: number, d: number) => { const s = [...draft.steps]; const [x] = s.splice(i, 1); s.splice(i + d, 0, x); set("steps", s); };
-  const add = (type: StepType) => set("steps", [...draft.steps, { type, name: STEP_TYPES.find((t) => t.value === type)!.label, ...(type === "SET_STATE" ? { state: "{review}" } : {}), ...(type === "COMMENT" ? { message: "{summary}" } : {}), ...(type === "PR_CHECKS" ? { timeoutMinutes: 30 } : {}), ...(type === "AGENT" ? { prompt: "" } : {}), ...(type === "OPEN_PR" ? { draft: true, message: "{summary}" } : {}) }]);
+  /** Adds a step at a position (default: the end). A custom step is an agent step with its own name and instructions. */
+  const add = (type: StepType, at: number = draft.steps.length) => set("steps", [...draft.steps.slice(0, at), { type, name: type === "AGENT" ? "Nova etapa" : STEP_TYPES.find((t) => t.value === type)!.label, ...(type === "SET_STATE" ? { state: "{review}" } : {}), ...(type === "COMMENT" ? { message: "{summary}" } : {}), ...(type === "PR_CHECKS" ? { timeoutMinutes: 30 } : {}), ...(type === "AGENT" ? { prompt: "" } : {}), ...(type === "OPEN_PR" ? { draft: true, message: "{summary}" } : {}) }, ...draft.steps.slice(at)]);
 
   return (
     <div className="space-y-4">
@@ -287,7 +288,11 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3"><F label="Nome"><Input value={draft.name} onChange={(e) => set("name", e.target.value)} /></F><F label="Descrição"><Input value={draft.description} onChange={(e) => set("description", e.target.value)} /></F></div>
           {draft.steps.map((s, i) => (
-            <div key={i} className="sf-panel space-y-2 p-3">
+            <Fragment key={i}>
+            <div className="-my-1.5 flex justify-center">
+              <Button size="sm" variant="ghost" className="h-6 gap-1 px-2 text-[11px] text-muted-foreground" title="Criar uma etapa personalizada nesta posição" onClick={() => add("AGENT", i)}><Plus className="h-3 w-3" />Etapa aqui</Button>
+            </div>
+            <div className="sf-panel space-y-2 p-3">
               <div className="flex items-center gap-2">
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{i + 1}</span>
                 <Select value={s.type} onValueChange={(v: StepType) => setStep(i, { type: v })}><SelectTrigger className="h-8 w-48"><SelectValue /></SelectTrigger><SelectContent>{STEP_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent></Select>
@@ -298,7 +303,7 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
               </div>
               <p className="text-[11px] text-muted-foreground">{STEP_TYPES.find((t) => t.value === s.type)?.hint}</p>
               {s.type === "AGENT" && <>
-                <Textarea rows={6} className="font-mono text-xs" value={s.prompt ?? ""} onChange={(e) => setStep(i, { prompt: e.target.value })} placeholder="O que o agente deve fazer neste passo…" />
+                <Textarea rows={6} className="font-mono text-xs" value={s.prompt ?? ""} onChange={(e) => setStep(i, { prompt: e.target.value })} placeholder="Instruções desta etapa: o que o Claude deve fazer, como e o que entregar. Aceita os placeholders abaixo." />
                 <div className="grid grid-cols-3 gap-2">
                   <Select value={s.permissionMode ?? "inherit"} onValueChange={(v) => setStep(i, { permissionMode: v === "inherit" ? undefined : v })}><SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="inherit">Permissão do workflow</SelectItem>{["acceptEdits", "auto", "plan", "dontAsk", "bypassPermissions"].map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select>
                   <Input className="h-8 text-xs" placeholder="Modelo (opcional)" value={s.model ?? ""} onChange={(e) => setStep(i, { model: e.target.value || undefined })} />
@@ -314,8 +319,18 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
               {s.type === "OPEN_PR" && <div className="flex items-center gap-4 text-xs"><label className="flex items-center gap-2"><Switch checked={s.draft !== false} onCheckedChange={(v) => setStep(i, { draft: v })} />PR em draft</label><Input className="h-8 w-48 text-xs" placeholder="Branch alvo (padrão: base)" value={s.targetBranch ?? ""} onChange={(e) => setStep(i, { targetBranch: e.target.value || undefined })} /></div>}
               <label className="flex items-center gap-2 text-xs text-muted-foreground"><Switch checked={!!s.continueOnError} onCheckedChange={(v) => setStep(i, { continueOnError: v })} />Continuar se este passo falhar</label>
             </div>
+            </Fragment>
           ))}
-          <div className="flex flex-wrap gap-2">{STEP_TYPES.map((t) => <Button key={t.value} size="sm" variant="outline" onClick={() => add(t.value)}><Plus className="mr-1 h-3.5 w-3.5" />{t.label}</Button>)}</div>
+          <div className="sf-panel space-y-2 p-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="sm" onClick={() => add("AGENT")}><Plus className="mr-1 h-3.5 w-3.5" />Etapa personalizada</Button>
+              <p className="text-xs text-muted-foreground">Você dá o nome e escreve as instruções; o Claude executa no worktree do card. Crie quantas quiser, em qualquer posição.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-muted-foreground">Etapas prontas:</span>
+              {STEP_TYPES.filter((t) => t.value !== "AGENT").map((t) => <Button key={t.value} size="sm" variant="outline" className="h-7 text-xs" onClick={() => add(t.value)}><Plus className="mr-1 h-3 w-3" />{t.label}</Button>)}
+            </div>
+          </div>
           <p className="text-xs text-muted-foreground">Placeholders: <code>{PLACEHOLDERS}</code></p>
         </div>
         <aside className="space-y-3">
