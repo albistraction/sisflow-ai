@@ -67,7 +67,7 @@ export interface AdoWorkItem {
 }
 export interface WorkflowStep {
   type: StepType; name: string; prompt?: string; command?: string; message?: string; state?: string; draft?: boolean;
-  targetBranch?: string; permissionMode?: string; model?: string; maxTurns?: number; continueOnError?: boolean; timeoutMinutes?: number;
+  targetBranch?: string; permissionMode?: string; model?: string; maxTurns?: number; continueOnError?: boolean; timeoutMinutes?: number; newSession?: boolean;
 }
 export interface WorkflowView {
   id: string; name: string; description?: string; steps: WorkflowStep[]; systemPrompt?: string; mcpServers?: Record<string, unknown> | null;

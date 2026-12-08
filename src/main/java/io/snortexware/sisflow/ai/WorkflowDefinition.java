@@ -13,7 +13,8 @@ import java.util.Set;
  * Workflow step contract shared with the runner (agent/src/steps.js).
  *
  * <ul>
- *   <li>AGENT — runs Claude Code headless in the task worktree with {@code prompt}.</li>
+ *   <li>AGENT — runs Claude Code headless in the task worktree with {@code prompt}. AGENT steps share one Claude session;
+ *       {@code newSession} starts this step in a fresh one, which gets the card context again and nothing of what came before.</li>
  *   <li>SHELL — runs {@code command} in the worktree (runner must opt in with allowShell).</li>
  *   <li>GIT_COMMIT / GIT_PUSH — commit all changes with {@code message} / push the task branch.</li>
  *   <li>OPEN_PR — opens a pull request (Azure DevOps via the server, or gh/az CLI locally). {@code draft}, {@code targetBranch}.</li>
@@ -35,7 +36,7 @@ public final class WorkflowDefinition {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Step(String type, String name, String prompt, String command, String message, String state,
                        Boolean draft, String targetBranch, String permissionMode, String model, Integer maxTurns,
-                       Boolean continueOnError, Integer timeoutMinutes) {}
+                       Boolean continueOnError, Integer timeoutMinutes, Boolean newSession) {}
 
     public static List<Step> parseAndValidate(ObjectMapper mapper, JsonNode stepsNode) {
         if (stepsNode == null || !stepsNode.isArray() || stepsNode.isEmpty()) throw AiException.badRequest("WORKFLOW_STEPS_REQUIRED");
@@ -130,18 +131,18 @@ public final class WorkflowDefinition {
             """;
 
     public static List<Template> templates() {
-        Step activate = new Step("SET_STATE", "Mover card para em andamento", null, null, null, "{active}", null, null, null, null, null, true, null);
-        Step implement = new Step("AGENT", "Implementar", IMPLEMENT, null, null, null, null, null, null, null, null, null, 60);
-        Step verify = new Step("AGENT", "Testar e revisar", VERIFY, null, null, null, null, null, null, null, null, null, 45);
-        Step commit = new Step("GIT_COMMIT", "Commit", null, null, "{key}: {title}", null, null, null, null, null, null, null, null);
-        Step push = new Step("GIT_PUSH", "Push da branch", null, null, null, null, null, null, null, null, null, null, null);
-        Step pr = new Step("OPEN_PR", "Abrir pull request", null, null, "{summary}", null, true, null, null, null, null, null, null);
-        Step comment = new Step("COMMENT", "Comentar no card", null, null, "🤖 PR aberto pela esteira de IA: {prUrl}\n\n{summary}", null, null, null, null, null, null, true, null);
-        Step review = new Step("SET_STATE", "Mover card para revisão", null, null, null, "{review}", null, null, null, null, null, true, null);
-        Step plan = new Step("AGENT", "Planejar", PLAN, null, null, null, null, null, "plan", null, null, null, 30);
-        Step planComment = new Step("COMMENT", "Publicar plano no card", null, null, "🤖 Plano proposto pela IA:\n\n{summary}", null, null, null, null, null, null, true, null);
-        Step checks = new Step("PR_CHECKS", "Acompanhar pipeline do PR", null, null, null, null, null, null, null, null, null, null, 30);
-        Step approval = new Step("APPROVAL", "Aguardar aprovação do plano", null, null, "Aprove o plano para continuar", null, null, null, null, null, null, null, null);
+        Step activate = new Step("SET_STATE", "Mover card para em andamento", null, null, null, "{active}", null, null, null, null, null, true, null, null);
+        Step implement = new Step("AGENT", "Implementar", IMPLEMENT, null, null, null, null, null, null, null, null, null, 60, null);
+        Step verify = new Step("AGENT", "Testar e revisar", VERIFY, null, null, null, null, null, null, null, null, null, 45, null);
+        Step commit = new Step("GIT_COMMIT", "Commit", null, null, "{key}: {title}", null, null, null, null, null, null, null, null, null);
+        Step push = new Step("GIT_PUSH", "Push da branch", null, null, null, null, null, null, null, null, null, null, null, null);
+        Step pr = new Step("OPEN_PR", "Abrir pull request", null, null, "{summary}", null, true, null, null, null, null, null, null, null);
+        Step comment = new Step("COMMENT", "Comentar no card", null, null, "🤖 PR aberto pela esteira de IA: {prUrl}\n\n{summary}", null, null, null, null, null, null, true, null, null);
+        Step review = new Step("SET_STATE", "Mover card para revisão", null, null, null, "{review}", null, null, null, null, null, true, null, null);
+        Step plan = new Step("AGENT", "Planejar", PLAN, null, null, null, null, null, "plan", null, null, null, 30, null);
+        Step planComment = new Step("COMMENT", "Publicar plano no card", null, null, "🤖 Plano proposto pela IA:\n\n{summary}", null, null, null, null, null, null, true, null, null);
+        Step checks = new Step("PR_CHECKS", "Acompanhar pipeline do PR", null, null, null, null, null, null, null, null, null, null, 30, null);
+        Step approval = new Step("APPROVAL", "Aguardar aprovação do plano", null, null, "Aprove o plano para continuar", null, null, null, null, null, null, null, null, null);
         return List.of(
                 new Template("Desenvolver e abrir PR", "Implementa, testa, faz commit/push, abre PR em draft e move o card para revisão.",
                         true, "acceptEdits", DEFAULT_ALLOWED_TOOLS, List.of(activate, implement, verify, commit, push, pr, comment, review, checks)),

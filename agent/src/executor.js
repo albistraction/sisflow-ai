@@ -140,6 +140,12 @@ async function executeStep(ctx) {
 
   switch (step.type) {
     case "AGENT": {
+      if (step.newSession && state.sessionId) {
+        // Step option "sessão nova": nothing of the earlier steps' conversation, only the card context and what is on disk.
+        emit("INFO", "AGENT", `"${step.name}" começa em uma sessão nova do Claude.`);
+        state.sessionId = null;
+        state.resumedSession = false;
+      }
       emit("INFO", "AGENT", `Claude Code trabalhando em "${step.name}"…`);
       const callClaude = () => runClaude(config, {
         cwd: ws.dir,

@@ -332,3 +332,46 @@ test("the project's commit convention wins over the workflow's, and PR instructi
     server.close();
   }
 });
+
+test("a step with newSession starts a fresh Claude session with the card context", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sisflow-session-"));
+  const clone = path.join(tmp, "app");
+  execFileSync("git", ["init", "-b", "main", clone], { stdio: "ignore" });
+  g(clone, "config", "user.email", "t@t"); g(clone, "config", "user.name", "t");
+  fs.writeFileSync(path.join(clone, "README.md"), "x\n");
+  g(clone, "add", "."); g(clone, "commit", "-m", "init");
+
+  const calls = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      calls.push({ url: req.url, json: body ? JSON.parse(body) : null });
+      res.setHeader("Content-Type", "application/json");
+      if (req.url.endsWith("/events")) { res.statusCode = 204; return res.end(); }
+      res.end(JSON.stringify({ status: "RUNNING", approved: true }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const config = {
+    url: `http://127.0.0.1:${server.address().port}`, token: "sfa_test", runnerName: "test",
+    repos: { app: clone }, worktreesDir: path.join(tmp, "wt"), keepWorktrees: false,
+    claudePath: process.execPath, claudeArgs: [path.join(here, "fake-claude.js")],
+  };
+  const run = { id: "11111111-2222-3333-4444-777777777777", itemKey: "SF-9", title: "Sessões", source: "SISFLOW", repository: "app",
+    baseBranch: "main", branchName: "ai/sf9", taskContext: "# SF-9", runUrl: "http://x", resumeFromStep: 0,
+    workflow: { steps: [
+      { type: "AGENT", name: "Planejar", prompt: "planeje" },
+      { type: "AGENT", name: "Implementar", prompt: "implemente", newSession: true },
+      { type: "AGENT", name: "Ajustar", prompt: "ajuste" },
+    ] } };
+  try {
+    await executeRun(createClient(config), config, run, { log() {}, warn() {}, error: console.error });
+  } finally {
+    server.close();
+  }
+  const summary = (i) => calls.find((c) => c.url.endsWith(`/steps/${i}`) && c.json.status === "SUCCEEDED")?.json.summary || "";
+  assert.match(summary(0), /\(novo\) com-contexto/);
+  assert.match(summary(1), /\(novo\) com-contexto/, "fresh session: no --resume, card context sent again");
+  assert.match(summary(2), /\(resume\)/, "the next step continues the session the fresh step started");
+});

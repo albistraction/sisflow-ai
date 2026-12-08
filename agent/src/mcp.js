@@ -100,6 +100,7 @@ export async function startMcp(config) {
       permissionMode: z.enum(PERMISSION_MODES).optional().describe("AGENT: sobrepõe o modo do workflow neste passo (ex.: plan)."),
       model: z.string().max(80).optional().describe("AGENT: sobrepõe o modelo do workflow neste passo."),
       maxTurns: z.number().int().min(1).max(500).optional(),
+      newSession: z.boolean().optional().describe("AGENT: começa em uma sessão nova do Claude, sem a conversa dos passos anteriores (recebe o contexto do card de novo). Sem isso, os passos AGENT continuam a mesma sessão."),
       continueOnError: z.boolean().optional().describe("O run segue mesmo se este passo falhar."),
       timeoutMinutes: z.number().int().min(1).max(600).optional(),
     });
