@@ -22,7 +22,7 @@ class AgentApiWorkflowPolicyTest {
     private final UUID tenant = UUID.randomUUID();
     private final UUID user = UUID.randomUUID();
     private final AiDtos.SaveWorkflowRequest body = new AiDtos.SaveWorkflowRequest("Fluxo", null,
-            new ObjectMapper().createArrayNode(), null, null, null, null, null, null, null, null, null);
+            new ObjectMapper().createArrayNode(), null, null, null, null, null, null, null, null, null, null);
 
     private MockHttpServletRequest request() {
         MockHttpServletRequest request = new MockHttpServletRequest();

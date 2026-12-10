@@ -47,6 +47,16 @@ class AiPipelineUnitTest {
                 .hasMessage("WORKFLOW_AGENT_PROMPT_REQUIRED");
     }
 
+    @Test void aWorkflowWithoutBranchRefusesGitAndPullRequestSteps() throws Exception {
+        var agentOnly = WorkflowDefinition.parseAndValidate(mapper, mapper.readTree("[{\"type\":\"AGENT\",\"name\":\"x\",\"prompt\":\"y\"}]"));
+        WorkflowDefinition.requireBranchSteps(agentOnly, false);
+        for (String type : new String[]{"GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "PR_CHECKS"}) {
+            var steps = WorkflowDefinition.parseAndValidate(mapper, mapper.readTree("[{\"type\":\"%s\",\"name\":\"x\"}]".formatted(type)));
+            WorkflowDefinition.requireBranchSteps(steps, true);
+            assertThatThrownBy(() -> WorkflowDefinition.requireBranchSteps(steps, false)).as(type).hasMessage("WORKFLOW_STEP_NEEDS_BRANCH");
+        }
+    }
+
     @Test void folderAccessTakesASpecialFolderAndASubfolderThatStaysInside() throws Exception {
         String step = "[{\"type\":\"FOLDER_ACCESS\",\"name\":\"x\",\"folder\":\"%s\",\"subfolder\":%s}]";
         assertThat(WorkflowDefinition.parseAndValidate(mapper, mapper.readTree(step.formatted("DOWNLOADS", "\"notas/2026 xml\"")))

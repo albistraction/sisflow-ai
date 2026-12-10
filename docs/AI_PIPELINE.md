@@ -59,6 +59,8 @@ Todos aceitam `continueOnError`. Placeholders: `{key} {title} {branch} {baseBran
 
 Opção **MCP do GitHub** (`githubMcp`): o runner adiciona `@modelcontextprotocol/server-github` ao MCP do run com o token da conta Git **do dono do token do runner** (nunca de outra pessoa); só para contas com token salvo.
 
+Opção **Trabalhar numa branch do repositório** (`useWorktree`, ligada por padrão): desligada, o run não usa repositório nem branch. O runner cria uma pasta vazia só do run (`<worktreesDir>/_sem-branch/<card>-<id>`), reaproveitada em "Tentar novamente", e o Claude trabalha nela. Serve para fluxos só de teste (montar ambiente, testar, relatar). Sem branch, `GIT_COMMIT`, `GIT_PUSH`, `OPEN_PR` e `PR_CHECKS` são recusados ao salvar (`WORKFLOW_STEP_NEEDS_BRANCH`) e no runner.
+
 Configurações do workflow: `permissionMode` (`acceptEdits`, `auto`, `plan`, `dontAsk`, `bypassPermissions`), `allowedTools` (passado a `--allowedTools`; headless não consegue pedir permissão), `model`, `branchPattern` (`ai/{key}-{slug}`), `systemPrompt` e `mcpServers` (formato do Claude Code, mesclado com o MCP `sisflow`).
 
 ## Workspace remoto e acesso à máquina

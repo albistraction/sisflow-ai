@@ -136,10 +136,12 @@ public final class AiDtos {
                                       @NotNull JsonNode steps, @Size(max = 20000) String systemPrompt, JsonNode mcpServers,
                                       @Size(max = 2000) String allowedTools, @Size(max = 80) String model,
                                       @Size(max = 40) String permissionMode, @Size(max = 255) String branchPattern,
-                                      Boolean githubMcp, @Size(max = 40) String keyPattern, Boolean sisflowMcp) {}
+                                      Boolean githubMcp, @Size(max = 40) String keyPattern, Boolean sisflowMcp,
+                                      Boolean useWorktree) {}
     public record WorkflowView(UUID id, String name, String description, List<WorkflowDefinition.Step> steps, String systemPrompt,
                                JsonNode mcpServers, String allowedTools, String model, String permissionMode, String branchPattern,
-                               boolean isDefault, boolean githubMcp, OffsetDateTime updatedAt, String keyPattern, boolean sisflowMcp) {}
+                               boolean isDefault, boolean githubMcp, OffsetDateTime updatedAt, String keyPattern, boolean sisflowMcp,
+                               boolean useWorktree) {}
 
     // Runs
     public record StartRunRequest(UUID workflowId, UUID ticketId, Long ticketCode, UUID adoConnectionId, Long adoWorkItemId,

@@ -134,7 +134,22 @@ export async function prepareWorktree(config, run, log, { resume = false } = {})
   return { repo, dir, baseBranch, remote, source };
 }
 
+/**
+ * Workflows without worktree (useWorktree=false, test-only flows): an empty folder for the run, no repository nor branch.
+ * Retries and follow-ups share the first attempt's folder, so what it left there (notes, test cases) is still around.
+ */
+export function prepareScratch(config, run, log, { resume = false } = {}) {
+  const key = String(run.workspaceKey || run.id).slice(0, 8);
+  const dir = path.join(config.worktreesDir, "_sem-branch", `${run.itemKey.replace(/[^A-Za-z0-9]+/g, "-")}-${key}`);
+  const existed = fs.existsSync(dir);
+  if (existed && !resume) fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  log(existed && resume ? `Reaproveitando a pasta de trabalho da tentativa anterior: ${dir}` : `Pasta de trabalho sem branch: ${dir}`);
+  return { repo: null, dir, baseBranch: run.baseBranch || "", remote: false, source: existed && resume ? "worktree" : "base", scratch: true };
+}
+
 export async function removeWorktree(ws) {
   if (!ws) return;
+  if (ws.scratch) { fs.rmSync(ws.dir, { recursive: true, force: true }); return; }
   await git(ws.repo, ["worktree", "remove", "--force", ws.dir]).catch(() => {});
 }

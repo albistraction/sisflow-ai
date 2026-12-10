@@ -419,3 +419,43 @@ test("a FOLDER_ACCESS step opens the folder to the Claude steps after it", async
   assert.match(summary(1), new RegExp(home.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")));
   assert.match(summary(2), /add-dir=.+ no-prompt/, "the folder goes to --add-dir and the prompt names it");
 });
+
+test("a workflow without worktree runs in an empty folder, with no repository nor branch", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sisflow-scratch-"));
+  const calls = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      calls.push({ url: req.url, json: body ? JSON.parse(body) : null });
+      res.setHeader("Content-Type", "application/json");
+      if (req.url.endsWith("/events")) { res.statusCode = 204; return res.end(); }
+      res.end(JSON.stringify({ status: "RUNNING", approved: true }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const config = {
+    url: `http://127.0.0.1:${server.address().port}`, token: "sfa_test", runnerName: "test",
+    repos: {}, worktreesDir: path.join(tmp, "wt"), keepWorktrees: true,
+    claudePath: process.execPath, claudeArgs: [path.join(here, "fake-claude.js")],
+  };
+  const base = { itemKey: "AB#7", title: "Testar", source: "ADO", adoWorkItemId: 7, branchName: "feature/ab7", taskContext: "# AB#7", runUrl: "http://x" };
+  try {
+    await executeRun(createClient(config), config, { ...base, id: "11111111-2222-3333-4444-999999999999",
+      workflow: { useWorktree: false, steps: [{ type: "AGENT", name: "Testar", prompt: "teste" }] } }, { log() {}, warn() {}, error() {} });
+    const dir = path.join(tmp, "wt", "_sem-branch", "AB-7-11111111");
+    assert.ok(fs.existsSync(path.join(dir, "feature.txt")), "Claude worked in the scratch folder");
+    assert.ok(!fs.existsSync(path.join(dir, ".git")), "no git in the scratch folder");
+    assert.ok(calls.some((c) => c.url.includes("/complete") && c.json.status === "SUCCEEDED"));
+    assert.ok(!calls.some((c) => c.url.endsWith("/diff")), "no diff to upload");
+
+    calls.length = 0;
+    await executeRun(createClient(config), config, { ...base, id: "11111111-2222-3333-4444-aaaaaaaaaaaa",
+      workflow: { useWorktree: false, steps: [{ type: "GIT_COMMIT", name: "Commit" }] } }, { log() {}, warn() {}, error() {} });
+    const done = calls.find((c) => c.url.includes("/complete"));
+    assert.equal(done.json.status, "FAILED");
+    assert.match(done.json.error, /precisa de uma branch/);
+  } finally {
+    server.close();
+  }
+});

@@ -33,6 +33,8 @@ public final class WorkflowDefinition {
     private WorkflowDefinition() {}
 
     public static final Set<String> STEP_TYPES = Set.of("AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL", "PR_CHECKS", "FOLDER_ACCESS");
+    /** Steps that need the run's branch: refused in a workflow without worktree. */
+    public static final Set<String> BRANCH_STEPS = Set.of("GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "PR_CHECKS");
     public static final Set<String> SPECIAL_FOLDERS = Set.of("DOCUMENTS", "DOWNLOADS", "DESKTOP", "PICTURES", "VIDEOS", "MUSIC", "HOME");
     /** A path inside a special folder: relative, no drive or root, no "." / ".." segments, no characters Windows forbids. */
     private static final java.util.regex.Pattern SUBFOLDER = java.util.regex.Pattern.compile("[^<>:\"|?*\\x00-\\x1f]{1,255}");
@@ -89,6 +91,11 @@ public final class WorkflowDefinition {
             if ("sisflow".equals(e.getKey())) throw AiException.badRequest("WORKFLOW_MCP_RESERVED_NAME");
         });
         return node;
+    }
+
+    /** A workflow without worktree has no branch to commit, push or open a PR from. */
+    public static void requireBranchSteps(List<Step> steps, boolean useWorktree) {
+        if (!useWorktree && steps.stream().anyMatch(s -> BRANCH_STEPS.contains(s.type()))) throw AiException.badRequest("WORKFLOW_STEP_NEEDS_BRANCH");
     }
 
     /** Relative path below the special folder; "/" or "\\" separate parts. Never leaves the folder. */

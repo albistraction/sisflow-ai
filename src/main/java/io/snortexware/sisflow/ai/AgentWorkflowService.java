@@ -69,6 +69,9 @@ public class AgentWorkflowService {
         wf.setKeyPattern(keyPattern == null ? null : keyPattern.trim());
         wf.setGithubMcp(Boolean.TRUE.equals(req.githubMcp()));
         wf.setSisflowMcp(!Boolean.FALSE.equals(req.sisflowMcp()));
+        boolean useWorktree = !Boolean.FALSE.equals(req.useWorktree());
+        WorkflowDefinition.requireBranchSteps(steps, useWorktree);
+        wf.setUseWorktree(useWorktree);
         return workflows.save(wf);
     }
 
@@ -97,7 +100,7 @@ public class AgentWorkflowService {
     public AiDtos.WorkflowView view(AgentWorkflow wf) {
         return new AiDtos.WorkflowView(wf.getId(), wf.getName(), wf.getDescription(), steps(wf), wf.getSystemPrompt(),
                 readTree(wf.getMcpServers()), wf.getAllowedTools(), wf.getModel(), wf.getPermissionMode(), wf.getBranchPattern(),
-                wf.isDefault(), wf.isGithubMcp(), wf.getUpdatedAt(), wf.getKeyPattern(), wf.isSisflowMcp());
+                wf.isDefault(), wf.isGithubMcp(), wf.getUpdatedAt(), wf.getKeyPattern(), wf.isSisflowMcp(), wf.isUseWorktree());
     }
 
     /** Immutable copy stored on the run so later edits never change a run in flight. */
@@ -113,6 +116,7 @@ public class AgentWorkflowService {
         node.put("branchPattern", wf.getBranchPattern());
         node.put("githubMcp", wf.isGithubMcp());
         node.put("sisflowMcp", wf.isSisflowMcp());
+        node.put("useWorktree", wf.isUseWorktree());
         return node.toString();
     }
 

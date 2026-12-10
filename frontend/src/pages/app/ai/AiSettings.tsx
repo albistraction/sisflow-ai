@@ -230,13 +230,13 @@ function AdoTab() {
 
 // ── Workflows ─────────────────────────────────────────────────────────────
 
-type Draft = { id?: string; name: string; description: string; steps: WorkflowStep[]; systemPrompt: string; mcpServers: string; allowedTools: string; model: string; permissionMode: string; branchPattern: string; keyPattern: string; githubMcp: boolean; sisflowMcp: boolean };
+type Draft = { id?: string; name: string; description: string; steps: WorkflowStep[]; systemPrompt: string; mcpServers: string; allowedTools: string; model: string; permissionMode: string; branchPattern: string; keyPattern: string; githubMcp: boolean; sisflowMcp: boolean; useWorktree: boolean };
 
 const toDraft = (w?: WorkflowView): Draft => ({
   id: w?.id, name: w?.name ?? "Novo workflow", description: w?.description ?? "", steps: w?.steps ?? [{ type: "AGENT", name: "Implementar", prompt: "Implemente o card {key}: {title}." }],
   systemPrompt: w?.systemPrompt ?? "", mcpServers: w?.mcpServers ? JSON.stringify({ mcpServers: w.mcpServers }, null, 2) : "",
   allowedTools: w?.allowedTools ?? "Read,Edit,Write,Glob,Grep,Bash,TodoWrite,WebFetch", model: w?.model ?? "", permissionMode: w?.permissionMode ?? "acceptEdits", branchPattern: w?.branchPattern ?? "ai/{key}-{slug}", keyPattern: w?.keyPattern ?? "",
-  githubMcp: w?.githubMcp ?? false, sisflowMcp: w?.sisflowMcp ?? true,
+  githubMcp: w?.githubMcp ?? false, sisflowMcp: w?.sisflowMcp ?? true, useWorktree: w?.useWorktree ?? true,
 });
 
 function WorkflowsTab() {
@@ -265,7 +265,7 @@ function WorkflowsTab() {
           <div key={w.id} className="sf-panel flex flex-col gap-3 p-4">
             <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="font-semibold">{w.name} {w.isDefault && <Badge className="ml-1">padrão</Badge>}</p><p className="text-xs text-muted-foreground">{w.description}</p></div></div>
             <ol className="flex flex-wrap gap-1.5 text-[11px]">{w.steps.map((s, i) => <li key={i} className="rounded border bg-secondary/50 px-1.5 py-0.5">{i + 1}. {s.name}</li>)}</ol>
-            <p className="text-[11px] text-muted-foreground">Permissão: {w.permissionMode} · branch {w.branchPattern}{w.mcpServers ? ` · MCP: ${Object.keys(w.mcpServers).join(", ")}` : ""}</p>
+            <p className="text-[11px] text-muted-foreground">Permissão: {w.permissionMode} · {w.useWorktree === false ? "sem branch (só teste)" : <>branch {w.branchPattern}</>}{w.mcpServers ? ` · MCP: ${Object.keys(w.mcpServers).join(", ")}` : ""}</p>
             <ModeratorOrAbove><div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setDraft(toDraft(w))}>Editar</Button><Button size="sm" variant="outline" onClick={() => setDraft({ ...toDraft(w), id: undefined, name: `${w.name} (cópia)` })}>Duplicar</Button>{!w.isDefault && <Button size="sm" variant="ghost" onClick={() => makeDefault.mutate(w.id)}><Star className="mr-1 h-3.5 w-3.5" />Tornar padrão</Button>}<Button size="icon" variant="ghost" className="ml-auto" onClick={() => remove.mutate(w.id)}><Trash2 className="h-4 w-4" /></Button></div></ModeratorOrAbove>
           </div>
         ))}
@@ -273,6 +273,8 @@ function WorkflowsTab() {
     </div>
   );
 }
+
+const BRANCH_STEPS: StepType[] = ["GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "PR_CHECKS"];
 
 function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: Draft; setDraft: (d: Draft) => void; onSave: () => void; saving: boolean; onCancel: () => void }) {
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft({ ...draft, [k]: v });
@@ -333,7 +335,7 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-muted-foreground">Etapas prontas:</span>
-              {STEP_TYPES.filter((t) => t.value !== "AGENT").map((t) => <Button key={t.value} size="sm" variant="outline" className="h-7 text-xs" onClick={() => add(t.value)}><Plus className="mr-1 h-3 w-3" />{t.label}</Button>)}
+              {STEP_TYPES.filter((t) => t.value !== "AGENT" && (draft.useWorktree || !BRANCH_STEPS.includes(t.value))).map((t) => <Button key={t.value} size="sm" variant="outline" className="h-7 text-xs" onClick={() => add(t.value)}><Plus className="mr-1 h-3 w-3" />{t.label}</Button>)}
             </div>
           </div>
           <p className="text-xs text-muted-foreground">Placeholders: <code>{PLACEHOLDERS}</code></p>
@@ -344,7 +346,8 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
             <F label="Modo de permissão"><Select value={draft.permissionMode} onValueChange={(v) => set("permissionMode", v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{["acceptEdits", "auto", "plan", "dontAsk", "bypassPermissions"].map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select></F>
             <F label="Ferramentas liberadas (--allowedTools)"><Input className="font-mono text-xs" value={draft.allowedTools} onChange={(e) => set("allowedTools", e.target.value)} /></F>
             <F label="Modelo padrão"><Input value={draft.model} onChange={(e) => set("model", e.target.value)} placeholder="ex.: opus, sonnet (vazio = padrão do CLI)" /></F>
-            <F label="Padrão de branch"><Input className="font-mono text-xs" value={draft.branchPattern} onChange={(e) => set("branchPattern", e.target.value)} /></F>
+            <label className="flex items-start gap-2 text-xs"><Switch checked={draft.useWorktree} onCheckedChange={(v) => set("useWorktree", v)} /><span><b>Trabalhar numa branch do repositório</b>: o run cria a branch do card num worktree. Desligado, o run não usa repositório nem branch: o Claude trabalha numa pasta vazia só do run (fluxos só de teste). Sem branch, os passos de commit, push, PR e pipeline do PR não são aceitos.</span></label>
+            {draft.useWorktree && <F label="Padrão de branch"><Input className="font-mono text-xs" value={draft.branchPattern} onChange={(e) => set("branchPattern", e.target.value)} /></F>}
             <F label="Chave do card ({key})">
               <Input className="font-mono text-xs" maxLength={40} value={draft.keyPattern} onChange={(e) => set("keyPattern", e.target.value)} placeholder="automático: AB#{id} no Azure, SF-{code} no SisFlow" />
               <p className="mt-1 text-[11px] text-muted-foreground">Usada na branch, nos commits e no PR. Aceita {"{id}"} (id do work item no Azure, ou o código do SisFlow), {"{code}"} (código do SisFlow) e {"{project}"} (chave do projeto). Ex.: <code>AB#{"{id}"}</code>, <code>{"{project}"}-{"{code}"}</code>.</p>

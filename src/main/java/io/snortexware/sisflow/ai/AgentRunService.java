@@ -231,11 +231,11 @@ public class AgentRunService {
         if (!old.getStatus().isTerminal()) throw AiException.conflict("RUN_STILL_ACTIVE");
         JsonNode previous = workflowService.readTree(old.getWorkflowSnapshot());
         com.fasterxml.jackson.databind.node.ObjectNode wf = mapper.createObjectNode();
-        for (String k : List.of("permissionMode", "allowedTools", "model", "systemPrompt", "mcpServers", "githubMcp", "sisflowMcp"))
+        for (String k : List.of("permissionMode", "allowedTools", "model", "systemPrompt", "mcpServers", "githubMcp", "sisflowMcp", "useWorktree"))
             if (previous != null && previous.hasNonNull(k)) wf.set(k, previous.get(k));
         com.fasterxml.jackson.databind.node.ArrayNode steps = wf.putArray("steps");
         steps.addObject().put("type", "AGENT").put("name", "Ajuste solicitado").put("prompt", instruction.trim());
-        if (commitAndPush) {
+        if (commitAndPush && (previous == null || !previous.has("useWorktree") || previous.get("useWorktree").asBoolean(true))) {
             steps.addObject().put("type", "GIT_COMMIT").put("name", "Commit").put("message", "{key}: ajuste solicitado no SisFlow");
             steps.addObject().put("type", "GIT_PUSH").put("name", "Push");
         }

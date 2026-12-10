@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { runClaude, writeMcpConfig } from "./claude.js";
 import { git, run as runProc, which, setGitCredential } from "./proc.js";
-import { prepareWorktree, removeWorktree } from "./workspace.js";
+import { prepareScratch, prepareWorktree, removeWorktree } from "./workspace.js";
 import { hasGh, createPullRequest as ghCreatePullRequest } from "./gh.js";
 import { render, runVars, azureId } from "./template.js";
 import { parseRemote } from "./repo-ref.js";
@@ -63,7 +63,9 @@ export async function executeRun(api, config, run, logger = console) {
     emit("INFO", "RUNNER", `Runner ${config.runnerName} preparando workspace…`);
     let startAt = Math.max(0, Math.min(Number(run.resumeFromStep) || 0, steps.length));
     activeWorkspaces.add(workspaceKey);
-    ws = await prepareWorktree(config, run, (m) => emit("DEBUG", "GIT", m), { resume: startAt > 0 || !!run.continueWorkspace });
+    const noBranch = workflow.useWorktree === false;
+    const prepare = noBranch ? prepareScratch : prepareWorktree;
+    ws = await prepare(config, run, (m) => emit("DEBUG", "GIT", m), { resume: startAt > 0 || !!run.continueWorkspace });
     ws.branch = run.branchName;
     state.baseBranch = ws.baseBranch;
     if (run.continueWorkspace) {
@@ -77,7 +79,7 @@ export async function executeRun(api, config, run, logger = console) {
     }
     if (startAt > 0) {
       const needsCode = steps.slice(0, startAt).some((s) => ["AGENT", "SHELL", "GIT_COMMIT"].includes(s.type));
-      if (ws.source === "base" && needsCode) {
+      if (ws.source === "base" && needsCode && !noBranch) {
         emit("WARN", "RUNNER", "O trabalho da tentativa anterior não está nesta máquina nem no remote; recomeçando do primeiro passo.");
         startAt = 0;
       } else {
@@ -88,7 +90,8 @@ export async function executeRun(api, config, run, logger = console) {
         emit("INFO", "RUNNER", `Continuando a partir do passo ${startAt + 1} ("${steps[startAt]?.name}"); os anteriores foram aproveitados da tentativa anterior${ws.source === "remote" ? " (código vindo da branch no remote)" : ""}.`);
       }
     }
-    emit("INFO", "RUNNER", `Workspace pronto em ${ws.dir} (branch ${run.branchName}${ws.source === "base" ? ` a partir de ${ws.baseBranch}` : ""}).`);
+    emit("INFO", "RUNNER", noBranch ? `Workflow sem branch: pasta de trabalho em ${ws.dir}.`
+      : `Workspace pronto em ${ws.dir} (branch ${run.branchName}${ws.source === "base" ? ` a partir de ${ws.baseBranch}` : ""}).`);
     mcpFile = writeMcpConfig(run.id, workflow, run.githubMcp);
     // Resuming past a "Liberar pasta" step: the folder it opened stays open for the steps that follow.
     for (const step of steps.slice(0, startAt)) {
@@ -113,7 +116,7 @@ export async function executeRun(api, config, run, logger = console) {
       }
       await flush();
       await api.step(run.id, i, outcome?.skipped ? "SKIPPED" : "SUCCEEDED", outcome?.summary);
-      if (["AGENT", "SHELL", "GIT_COMMIT"].includes(step.type)) await uploadDiff(api, run.id, ws);
+      if (!ws.scratch && ["AGENT", "SHELL", "GIT_COMMIT"].includes(step.type)) await uploadDiff(api, run.id, ws);
     }
 
     currentStep = null;
@@ -132,7 +135,7 @@ export async function executeRun(api, config, run, logger = console) {
       await api.complete(run.id, { status: "FAILED", error: e.message.slice(0, 2000), summary: state.summary?.slice(0, 8000) || undefined }).catch(() => {});
     }
   } finally {
-    if (ws) await uploadDiff(api, run.id, ws);
+    if (ws && !ws.scratch) await uploadDiff(api, run.id, ws);
     activeWorkspaces.delete(workspaceKey);
     clearInterval(flusher);
     clearInterval(beat);
@@ -143,6 +146,10 @@ export async function executeRun(api, config, run, logger = console) {
 async function executeStep(ctx) {
   const { api, config, run, workflow, step, index, state, ws, mcpFile, emit, signal, checkCanceled, getStatus } = ctx;
   const vars = () => runVars(run, state);
+
+  if (ws.scratch && ["GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "PR_CHECKS"].includes(step.type)) {
+    throw new Error(`O passo "${step.name}" precisa de uma branch, e este workflow roda sem branch.`);
+  }
 
   switch (step.type) {
     case "AGENT": {
@@ -155,7 +162,7 @@ async function executeStep(ctx) {
       emit("INFO", "AGENT", `Claude Code trabalhando em "${step.name}"…`);
       const callClaude = () => runClaude(config, {
         cwd: ws.dir,
-        prompt: buildPrompt(run, workflow, step, vars(), !state.sessionId, state.extraDirs),
+        prompt: buildPrompt(run, workflow, step, vars(), !state.sessionId, state.extraDirs, ws),
         addDirs: state.extraDirs,
         sessionId: state.sessionId,
         mcpConfig: mcpFile,
@@ -377,7 +384,7 @@ function addFolder(state, dir, step, emit) {
   emit("INFO", "FOLDER", `Pasta liberada para o Claude (${SPECIAL_FOLDERS[step.folder] || step.folder}): ${dir}`);
 }
 
-function buildPrompt(run, workflow, step, vars, first, extraDirs = []) {
+function buildPrompt(run, workflow, step, vars, first, extraDirs = [], ws = {}) {
   const parts = [];
   if (first) {
     if (workflow.systemPrompt) parts.push(render(workflow.systemPrompt, vars));
@@ -386,8 +393,12 @@ function buildPrompt(run, workflow, step, vars, first, extraDirs = []) {
     parts.push(
       [
         "## Ambiente de execução",
+        ...(ws.scratch ? [
+        `- Este workflow roda sem repositório e sem branch: a pasta atual (${ws.dir}) é só deste run, para os seus arquivos de trabalho (anotações, casos de teste, relatórios). Não há código para alterar aqui.`,
+        ] : [
         `- Repositório: ${run.repository || "(local)"} · branch de trabalho: ${run.branchName} · base: ${vars.baseBranch}`,
         "- Você está em um git worktree dedicado a este card. Não troque de branch e não faça push (o workflow faz).",
+        ]),
         ...(workflow.sisflowMcp === false ? ["- Este workflow roda sem o MCP do SisFlow: trabalhe com o contexto acima; registre suposições no resumo final."] : [
         "- Ferramentas MCP `sisflow` disponíveis: sisflow_get_task (contexto completo), sisflow_log (registrar progresso no app), sisflow_comment (comentar no card).",
         "- Antes de implementar, consulte pelo MCP do SisFlow o que o contexto cita e você não tem por inteiro: use sisflow_get_work_item com a referência (AB#123, SF-45) para ler o pai, os filhos e os itens relacionados.",

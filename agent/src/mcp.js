@@ -116,6 +116,7 @@ export async function startMcp(config) {
       keyPattern: z.string().max(40).optional().describe("Chave do card, com {id} ou {code} (e {project}). Ex.: AB#{id}."),
       githubMcp: z.boolean().optional().describe("Liga o MCP do GitHub com o token salvo no SisFlow."),
       sisflowMcp: z.boolean().optional().describe("MCP do SisFlow dentro do run (ligado por padrão)."),
+      useWorktree: z.boolean().optional().describe("Ligado (padrão): o run trabalha numa branch do repositório. Desligado: só uma pasta vazia, sem repositório nem branch (fluxos só de teste); não aceita GIT_COMMIT, GIT_PUSH, OPEN_PR nem PR_CHECKS."),
       mcpServers: z.record(z.string(), z.record(z.string(), z.any())).optional().describe("Outros servidores MCP, no formato do Claude Code: { nome: { command, args, env } }."),
     };
     const stepsHelp = "Passos, em ordem (até 30). Tipos: AGENT (Claude Code com prompt), SHELL, GIT_COMMIT, GIT_PUSH, OPEN_PR, SET_STATE, COMMENT, "
