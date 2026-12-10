@@ -22,5 +22,5 @@ process.stdin.on("end", () => {
   }
   if (!args.includes("--resume")) fs.writeFileSync("feature.txt", "implemented\n");
   out({ type: "assistant", message: { content: [{ type: "text", text: "Implementando" }, { type: "tool_use", name: "Write", input: { file_path: "feature.txt" } }] } });
-  out({ type: "result", subtype: "success", is_error: false, result: `Resumo: feito (${args.includes("--resume") ? "resume" : "novo"}) ${prompt.includes("Contexto do card") ? "com-contexto" : ""}`, num_turns: 2, total_cost_usd: 0.01, session_id: "sess-1" });
+  out({ type: "result", subtype: "success", is_error: false, result: `Resumo: feito (${args.includes("--resume") ? "resume" : "novo"}) ${prompt.includes("Contexto do card") ? "com-contexto" : ""}${args.includes("--add-dir") ? ` add-dir=${args[args.indexOf("--add-dir") + 1]}${prompt.includes("Pastas fora do projeto") ? " no-prompt" : ""}` : ""}`, num_turns: 2, total_cost_usd: 0.01, session_id: "sess-1" });
 });

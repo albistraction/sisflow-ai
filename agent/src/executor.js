@@ -8,6 +8,7 @@ import { parseRemote } from "./repo-ref.js";
 import { activeWorkspaces, uploadDiff } from "./remote.js";
 import { sleep } from "./api.js";
 import { fetchPrChecks, describeChecks } from "./pr-checks.js";
+import { resolveFolderAccess, SPECIAL_FOLDERS } from "./folders.js";
 import { askForText, commitConvention, commitPrompt, prDescriptionPrompt, pullRequestTemplate } from "./writing.js";
 
 class Canceled extends Error {}
@@ -19,7 +20,7 @@ class Canceled extends Error {}
 export async function executeRun(api, config, run, logger = console) {
   const workflow = run.workflow || {};
   const steps = workflow.steps || [];
-  const state = { summary: "", prUrl: run.pullRequestUrl || "", sessionId: null, changed: false, pushed: false };
+  const state = { summary: "", prUrl: run.pullRequestUrl || "", sessionId: null, changed: false, pushed: false, extraDirs: [] };
   const abort = new AbortController();
   const workspaceKey = run.workspaceKey || run.id;
   let ws = null;
@@ -89,6 +90,11 @@ export async function executeRun(api, config, run, logger = console) {
     }
     emit("INFO", "RUNNER", `Workspace pronto em ${ws.dir} (branch ${run.branchName}${ws.source === "base" ? ` a partir de ${ws.baseBranch}` : ""}).`);
     mcpFile = writeMcpConfig(run.id, workflow, run.githubMcp);
+    // Resuming past a "Liberar pasta" step: the folder it opened stays open for the steps that follow.
+    for (const step of steps.slice(0, startAt)) {
+      if (step.type !== "FOLDER_ACCESS") continue;
+      try { addFolder(state, resolveFolderAccess(step), step, emit); } catch (e) { emit("WARN", "FOLDER", `Pasta do passo "${step.name}" não foi liberada de novo: ${e.message}`); }
+    }
 
     for (let i = startAt; i < steps.length; i++) {
       checkCanceled();
@@ -149,7 +155,8 @@ async function executeStep(ctx) {
       emit("INFO", "AGENT", `Claude Code trabalhando em "${step.name}"…`);
       const callClaude = () => runClaude(config, {
         cwd: ws.dir,
-        prompt: buildPrompt(run, workflow, step, vars(), !state.sessionId),
+        prompt: buildPrompt(run, workflow, step, vars(), !state.sessionId, state.extraDirs),
+        addDirs: state.extraDirs,
         sessionId: state.sessionId,
         mcpConfig: mcpFile,
         model: step.model || workflow.model,
@@ -325,6 +332,12 @@ async function executeStep(ctx) {
       }
     }
 
+    case "FOLDER_ACCESS": {
+      const dir = resolveFolderAccess(step);
+      addFolder(state, dir, step, emit);
+      return { summary: `Os próximos passos do Claude podem ler e editar ${dir}.` };
+    }
+
     case "PR_CHECKS": {
       if (!state.prUrl) return { skipped: true, summary: "Sem pull request neste run; nada para acompanhar." };
       // A pipeline takes a moment to show up after the PR opens: only conclude "none" after the grace period.
@@ -359,7 +372,12 @@ async function executeStep(ctx) {
   }
 }
 
-function buildPrompt(run, workflow, step, vars, first) {
+function addFolder(state, dir, step, emit) {
+  if (!state.extraDirs.includes(dir)) state.extraDirs.push(dir);
+  emit("INFO", "FOLDER", `Pasta liberada para o Claude (${SPECIAL_FOLDERS[step.folder] || step.folder}): ${dir}`);
+}
+
+function buildPrompt(run, workflow, step, vars, first, extraDirs = []) {
   const parts = [];
   if (first) {
     if (workflow.systemPrompt) parts.push(render(workflow.systemPrompt, vars));
@@ -379,6 +397,7 @@ function buildPrompt(run, workflow, step, vars, first) {
       ].join("\n"),
     );
   }
+  if (extraDirs.length) parts.push(`## Pastas fora do projeto liberadas\n\nAlém do worktree, você pode ler e editar:\n${extraDirs.map((d) => `- ${d}`).join("\n")}\nMexa nelas só no que a tarefa pedir.`);
   parts.push(`# ${first ? "Sua tarefa" : "Próximo passo"}: ${step.name}\n\n${render(step.prompt, vars)}`);
   return parts.join("\n\n");
 }

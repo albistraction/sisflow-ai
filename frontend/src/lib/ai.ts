@@ -24,7 +24,8 @@ export interface AdoFieldDef {
 }
 
 export type RunStatus = "QUEUED" | "CLAIMED" | "RUNNING" | "WAITING_APPROVAL" | "SUCCEEDED" | "FAILED" | "CANCELED";
-export type StepType = "AGENT" | "SHELL" | "GIT_COMMIT" | "GIT_PUSH" | "OPEN_PR" | "SET_STATE" | "COMMENT" | "APPROVAL" | "PR_CHECKS";
+export type StepType = "AGENT" | "SHELL" | "GIT_COMMIT" | "GIT_PUSH" | "OPEN_PR" | "SET_STATE" | "COMMENT" | "APPROVAL" | "PR_CHECKS" | "FOLDER_ACCESS";
+export type SpecialFolder = "DOCUMENTS" | "DOWNLOADS" | "DESKTOP" | "PICTURES" | "VIDEOS" | "MUSIC" | "HOME";
 
 export interface AgentTokenView {
   id: string; name: string; tokenPrefix: string; tenantWide: boolean; customerId?: string; customerName?: string;
@@ -68,6 +69,7 @@ export interface AdoWorkItem {
 export interface WorkflowStep {
   type: StepType; name: string; prompt?: string; command?: string; message?: string; state?: string; draft?: boolean;
   targetBranch?: string; permissionMode?: string; model?: string; maxTurns?: number; continueOnError?: boolean; timeoutMinutes?: number; newSession?: boolean;
+  folder?: SpecialFolder; subfolder?: string;
 }
 export interface WorkflowView {
   id: string; name: string; description?: string; steps: WorkflowStep[]; systemPrompt?: string; mcpServers?: Record<string, unknown> | null;
@@ -239,7 +241,18 @@ export const STEP_TYPES: Array<{ value: StepType; label: string; hint: string }>
   { value: "SET_STATE", label: "Mover card", hint: "Muda o estado no ADO ou o status no SisFlow. Use {active}, {review}, {done} ou o nome." },
   { value: "COMMENT", label: "Comentar no card", hint: "Publica a mensagem no card de origem." },
   { value: "APPROVAL", label: "Aguardar aprovação", hint: "Pausa até alguém aprovar o run no app." },
+  { value: "FOLDER_ACCESS", label: "Liberar pasta", hint: "Deixa os passos do Claude que vêm depois lerem e editarem uma pasta do usuário fora do projeto, na máquina do runner. Escolha a pasta e, se quiser, uma subpasta dentro dela. A pasta precisa existir." },
   { value: "PR_CHECKS", label: "Pipeline do PR", hint: "O runner acompanha a pipeline do pull request (gh / az) até terminar: falha o run se ela falhar, é pulado se o PR não tiver pipeline. O timeout limita a espera." },
+];
+
+export const SPECIAL_FOLDERS: Array<{ value: SpecialFolder; label: string }> = [
+  { value: "DOCUMENTS", label: "Documentos" },
+  { value: "DOWNLOADS", label: "Downloads" },
+  { value: "DESKTOP", label: "Área de trabalho" },
+  { value: "PICTURES", label: "Imagens" },
+  { value: "VIDEOS", label: "Vídeos" },
+  { value: "MUSIC", label: "Músicas" },
+  { value: "HOME", label: "Pasta do usuário" },
 ];
 
 export const PLACEHOLDERS = "{key} {id} {title} {branch} {baseBranch} {repository} {workItemId} {summary} {prUrl} {runUrl}";

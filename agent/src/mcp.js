@@ -89,7 +89,7 @@ export async function startMcp(config) {
   // so it must not be able to rewrite the steps (shell commands, permission modes) of the pipeline it runs in.
   if (!envRun) {
     const step = z.object({
-      type: z.enum(["AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL", "PR_CHECKS"]),
+      type: z.enum(["AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL", "PR_CHECKS", "FOLDER_ACCESS"]),
       name: z.string().min(1).max(120),
       prompt: z.string().max(20000).optional().describe("AGENT (obrigatório): o que o Claude Code faz neste passo."),
       command: z.string().max(2000).optional().describe("SHELL (obrigatório): comando rodado no worktree; o runner precisa ter allowShell ligado."),
@@ -101,6 +101,8 @@ export async function startMcp(config) {
       model: z.string().max(80).optional().describe("AGENT: sobrepõe o modelo do workflow neste passo."),
       maxTurns: z.number().int().min(1).max(500).optional(),
       newSession: z.boolean().optional().describe("AGENT: começa em uma sessão nova do Claude, sem a conversa dos passos anteriores (recebe o contexto do card de novo). Sem isso, os passos AGENT continuam a mesma sessão."),
+      folder: z.enum(["DOCUMENTS", "DOWNLOADS", "DESKTOP", "PICTURES", "VIDEOS", "MUSIC", "HOME"]).optional().describe("FOLDER_ACCESS (obrigatório): pasta especial do usuário na máquina do runner."),
+      subfolder: z.string().max(255).optional().describe("FOLDER_ACCESS: subpasta dentro da pasta especial (opcional), ex.: notas/xml."),
       continueOnError: z.boolean().optional().describe("O run segue mesmo se este passo falhar."),
       timeoutMinutes: z.number().int().min(1).max(600).optional(),
     });
@@ -117,7 +119,8 @@ export async function startMcp(config) {
       mcpServers: z.record(z.string(), z.record(z.string(), z.any())).optional().describe("Outros servidores MCP, no formato do Claude Code: { nome: { command, args, env } }."),
     };
     const stepsHelp = "Passos, em ordem (até 30). Tipos: AGENT (Claude Code com prompt), SHELL, GIT_COMMIT, GIT_PUSH, OPEN_PR, SET_STATE, COMMENT, "
-      + "APPROVAL (pausa até alguém aprovar no app), PR_CHECKS (acompanha o pipeline do PR). "
+      + "APPROVAL (pausa até alguém aprovar no app), PR_CHECKS (acompanha o pipeline do PR), "
+      + "FOLDER_ACCESS (libera para os passos AGENT seguintes uma pasta especial do usuário, como Documentos ou Downloads, ou uma subpasta dela). "
       + "Textos aceitam {key} {title} {branch} {baseBranch} {repository} {prUrl} {summary} {workItemId}.";
     const saved = (verb, w) => text(`Workflow ${verb}: "${w.name}" · ${w.steps.length} passos · ${w.steps.map((s) => s.name).join(" → ")} (id ${w.id}).`);
 

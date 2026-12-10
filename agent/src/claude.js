@@ -62,7 +62,7 @@ export function mcpServerNames({ cwd, mcpConfig, home = os.homedir(), extra = []
   return [...names].sort();
 }
 
-export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, model, permissionMode, allowedTools, allMcp, sisflowMcp = true, maxTurns, timeoutMinutes, signal, onEvent }) {
+export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, model, permissionMode, allowedTools, allMcp, sisflowMcp = true, maxTurns, addDirs = [], timeoutMinutes, signal, onEvent }) {
   const { cmd, pre, shell } = resolveClaude(config);
   const q = (s) => (shell ? `"${String(s).replace(/"/g, '\\"')}"` : String(s));
   const args = [...pre, "-p", "--output-format", "stream-json", "--verbose"];
@@ -71,6 +71,8 @@ export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, mod
   if (permissionMode) args.push("--permission-mode", q(permissionMode));
   if (model) args.push("--model", q(model));
   if (maxTurns) args.push("--max-turns", String(maxTurns));
+  // Folders outside the worktree opened by a "Liberar pasta" step (FOLDER_ACCESS).
+  for (const dir of addDirs) args.push("--add-dir", q(dir));
   const tools = sanitizeTools(allowedTools);
   // The sisflow MCP tools are always allowed so the agent can log progress without prompting.
   // Runner option allowAllMcp (on by default): every MCP server this machine has is allowed, not only the ones the workflow lists.

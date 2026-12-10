@@ -53,6 +53,7 @@ Clone local: o runner procura `repos[slug]`, depois varre `scanRoots`, e se não
 | `SET_STATE` | `state` | ADO: estado literal ou `{active}/{review}/{done}` da conexão. SisFlow: nome do status ou categoria. |
 | `COMMENT` | `message` | Comentário no work item ADO ou nota interna no card SisFlow. |
 | `APPROVAL` | `message` | Pausa até alguém clicar em **Aprovar** no run. |
+| `FOLDER_ACCESS` | `folder`, `subfolder` | **Liberar pasta**: os passos `AGENT` seguintes podem ler e editar uma pasta do usuário fora do projeto (`--add-dir`). `folder`: `DOCUMENTS`, `DOWNLOADS`, `DESKTOP`, `PICTURES`, `VIDEOS`, `MUSIC` ou `HOME`, resolvida na máquina do runner para quem o executa (no Windows, onde a pasta realmente está, inclusive OneDrive). `subfolder` opcional, relativa, sem `..`; a pasta precisa existir. Ao retomar um run depois desse passo, a pasta é liberada de novo. |
 
 Todos aceitam `continueOnError`. Placeholders: `{key} {title} {branch} {baseBranch} {repository} {workItemId} {summary} {prUrl} {runUrl}` (`{summary}` = última resposta do agente).
 

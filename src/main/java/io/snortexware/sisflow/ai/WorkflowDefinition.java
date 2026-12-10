@@ -21,6 +21,9 @@ import java.util.Set;
  *   <li>SET_STATE — moves the source card: ADO state or SisFlow status. {@code state} accepts {active} {review} {done}.</li>
  *   <li>COMMENT — posts {@code message} on the source card.</li>
  *   <li>APPROVAL — pauses until someone approves the run in the app.</li>
+ *   <li>FOLDER_ACCESS — lets the AGENT steps after it read and edit a folder outside the project: one of the user's special
+ *       folders on the runner machine ({@code folder}: DOCUMENTS, DOWNLOADS, DESKTOP, PICTURES, VIDEOS, MUSIC, HOME), optionally
+ *       a {@code subfolder} inside it. The runner resolves the folder for whoever runs it and passes it to Claude with --add-dir.</li>
  *   <li>PR_CHECKS — follows the pipeline of the pull request on the runner (gh / az) until it ends; fails when the pipeline fails,
  *       is skipped when the PR has none. {@code timeoutMinutes} caps the wait.</li>
  * </ul>
@@ -29,14 +32,18 @@ import java.util.Set;
 public final class WorkflowDefinition {
     private WorkflowDefinition() {}
 
-    public static final Set<String> STEP_TYPES = Set.of("AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL", "PR_CHECKS");
+    public static final Set<String> STEP_TYPES = Set.of("AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL", "PR_CHECKS", "FOLDER_ACCESS");
+    public static final Set<String> SPECIAL_FOLDERS = Set.of("DOCUMENTS", "DOWNLOADS", "DESKTOP", "PICTURES", "VIDEOS", "MUSIC", "HOME");
+    /** A path inside a special folder: relative, no drive or root, no "." / ".." segments, no characters Windows forbids. */
+    private static final java.util.regex.Pattern SUBFOLDER = java.util.regex.Pattern.compile("[^<>:\"|?*\\x00-\\x1f]{1,255}");
     public static final Set<String> PERMISSION_MODES = Set.of("acceptEdits", "auto", "plan", "manual", "dontAsk", "bypassPermissions");
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Step(String type, String name, String prompt, String command, String message, String state,
                        Boolean draft, String targetBranch, String permissionMode, String model, Integer maxTurns,
-                       Boolean continueOnError, Integer timeoutMinutes, Boolean newSession) {}
+                       Boolean continueOnError, Integer timeoutMinutes, Boolean newSession,
+                       String folder, String subfolder) {}
 
     public static List<Step> parseAndValidate(ObjectMapper mapper, JsonNode stepsNode) {
         if (stepsNode == null || !stepsNode.isArray() || stepsNode.isEmpty()) throw AiException.badRequest("WORKFLOW_STEPS_REQUIRED");
@@ -56,6 +63,10 @@ public final class WorkflowDefinition {
             if ("SHELL".equals(s.type()) && (s.command() == null || s.command().isBlank())) throw AiException.badRequest("WORKFLOW_SHELL_COMMAND_REQUIRED");
             if ("SET_STATE".equals(s.type()) && (s.state() == null || s.state().isBlank())) throw AiException.badRequest("WORKFLOW_STATE_REQUIRED");
             if ("COMMENT".equals(s.type()) && (s.message() == null || s.message().isBlank())) throw AiException.badRequest("WORKFLOW_COMMENT_REQUIRED");
+            if ("FOLDER_ACCESS".equals(s.type())) {
+                if (s.folder() == null || !SPECIAL_FOLDERS.contains(s.folder())) throw AiException.badRequest("WORKFLOW_FOLDER_INVALID");
+                if (s.subfolder() != null && !s.subfolder().isBlank() && !validSubfolder(s.subfolder())) throw AiException.badRequest("WORKFLOW_SUBFOLDER_INVALID");
+            }
             if (s.permissionMode() != null && !PERMISSION_MODES.contains(s.permissionMode())) throw AiException.badRequest("WORKFLOW_PERMISSION_MODE_INVALID");
             if (s.maxTurns() != null && (s.maxTurns() < 1 || s.maxTurns() > 500)) throw AiException.badRequest("WORKFLOW_MAX_TURNS_INVALID");
             if (s.timeoutMinutes() != null && (s.timeoutMinutes() < 1 || s.timeoutMinutes() > 600)) throw AiException.badRequest("WORKFLOW_TIMEOUT_INVALID");
@@ -78,6 +89,17 @@ public final class WorkflowDefinition {
             if ("sisflow".equals(e.getKey())) throw AiException.badRequest("WORKFLOW_MCP_RESERVED_NAME");
         });
         return node;
+    }
+
+    /** Relative path below the special folder; "/" or "\\" separate parts. Never leaves the folder. */
+    static boolean validSubfolder(String v) {
+        String t = v.trim();
+        if (!SUBFOLDER.matcher(t).matches() || t.startsWith("/") || t.startsWith("\\")) return false;
+        for (String part : t.split("[/\\\\]+")) {
+            String p = part.trim();
+            if (p.isEmpty() || p.equals(".") || p.equals("..") || p.endsWith(".")) return false;
+        }
+        return true;
     }
 
     private static int len(String v) { return v == null ? 0 : v.length(); }
@@ -131,18 +153,18 @@ public final class WorkflowDefinition {
             """;
 
     public static List<Template> templates() {
-        Step activate = new Step("SET_STATE", "Mover card para em andamento", null, null, null, "{active}", null, null, null, null, null, true, null, null);
-        Step implement = new Step("AGENT", "Implementar", IMPLEMENT, null, null, null, null, null, null, null, null, null, 60, null);
-        Step verify = new Step("AGENT", "Testar e revisar", VERIFY, null, null, null, null, null, null, null, null, null, 45, null);
-        Step commit = new Step("GIT_COMMIT", "Commit", null, null, "{key}: {title}", null, null, null, null, null, null, null, null, null);
-        Step push = new Step("GIT_PUSH", "Push da branch", null, null, null, null, null, null, null, null, null, null, null, null);
-        Step pr = new Step("OPEN_PR", "Abrir pull request", null, null, "{summary}", null, true, null, null, null, null, null, null, null);
-        Step comment = new Step("COMMENT", "Comentar no card", null, null, "🤖 PR aberto pela esteira de IA: {prUrl}\n\n{summary}", null, null, null, null, null, null, true, null, null);
-        Step review = new Step("SET_STATE", "Mover card para revisão", null, null, null, "{review}", null, null, null, null, null, true, null, null);
-        Step plan = new Step("AGENT", "Planejar", PLAN, null, null, null, null, null, "plan", null, null, null, 30, null);
-        Step planComment = new Step("COMMENT", "Publicar plano no card", null, null, "🤖 Plano proposto pela IA:\n\n{summary}", null, null, null, null, null, null, true, null, null);
-        Step checks = new Step("PR_CHECKS", "Acompanhar pipeline do PR", null, null, null, null, null, null, null, null, null, null, 30, null);
-        Step approval = new Step("APPROVAL", "Aguardar aprovação do plano", null, null, "Aprove o plano para continuar", null, null, null, null, null, null, null, null, null);
+        Step activate = new Step("SET_STATE", "Mover card para em andamento", null, null, null, "{active}", null, null, null, null, null, true, null, null, null, null);
+        Step implement = new Step("AGENT", "Implementar", IMPLEMENT, null, null, null, null, null, null, null, null, null, 60, null, null, null);
+        Step verify = new Step("AGENT", "Testar e revisar", VERIFY, null, null, null, null, null, null, null, null, null, 45, null, null, null);
+        Step commit = new Step("GIT_COMMIT", "Commit", null, null, "{key}: {title}", null, null, null, null, null, null, null, null, null, null, null);
+        Step push = new Step("GIT_PUSH", "Push da branch", null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        Step pr = new Step("OPEN_PR", "Abrir pull request", null, null, "{summary}", null, true, null, null, null, null, null, null, null, null, null);
+        Step comment = new Step("COMMENT", "Comentar no card", null, null, "🤖 PR aberto pela esteira de IA: {prUrl}\n\n{summary}", null, null, null, null, null, null, true, null, null, null, null);
+        Step review = new Step("SET_STATE", "Mover card para revisão", null, null, null, "{review}", null, null, null, null, null, true, null, null, null, null);
+        Step plan = new Step("AGENT", "Planejar", PLAN, null, null, null, null, null, "plan", null, null, null, 30, null, null, null);
+        Step planComment = new Step("COMMENT", "Publicar plano no card", null, null, "🤖 Plano proposto pela IA:\n\n{summary}", null, null, null, null, null, null, true, null, null, null, null);
+        Step checks = new Step("PR_CHECKS", "Acompanhar pipeline do PR", null, null, null, null, null, null, null, null, null, null, 30, null, null, null);
+        Step approval = new Step("APPROVAL", "Aguardar aprovação do plano", null, null, "Aprove o plano para continuar", null, null, null, null, null, null, null, null, null, null, null);
         return List.of(
                 new Template("Desenvolver e abrir PR", "Implementa, testa, faz commit/push, abre PR em draft e move o card para revisão.",
                         true, "acceptEdits", DEFAULT_ALLOWED_TOOLS, List.of(activate, implement, verify, commit, push, pr, comment, review, checks)),

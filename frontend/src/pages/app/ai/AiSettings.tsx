@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, CheckCircle2, Copy, KeyRound, Loader2, Plus, RefreshCw, Star, Trash2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import {
-  aiApi, errorMessage, PLACEHOLDERS, STEP_TYPES,
-  type AdoConnectionView, type StepType, type WorkflowStep, type WorkflowView,
+  aiApi, errorMessage, PLACEHOLDERS, SPECIAL_FOLDERS, STEP_TYPES,
+  type AdoConnectionView, type SpecialFolder, type StepType, type WorkflowStep, type WorkflowView,
 } from "@/lib/ai";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -279,7 +279,7 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
   const setStep = (i: number, patch: Partial<WorkflowStep>) => set("steps", draft.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const move = (i: number, d: number) => { const s = [...draft.steps]; const [x] = s.splice(i, 1); s.splice(i + d, 0, x); set("steps", s); };
   /** Adds a step at a position (default: the end). A custom step is an agent step with its own name and instructions. */
-  const add = (type: StepType, at: number = draft.steps.length) => set("steps", [...draft.steps.slice(0, at), { type, name: type === "AGENT" ? "Nova etapa" : STEP_TYPES.find((t) => t.value === type)!.label, ...(type === "SET_STATE" ? { state: "{review}" } : {}), ...(type === "COMMENT" ? { message: "{summary}" } : {}), ...(type === "PR_CHECKS" ? { timeoutMinutes: 30 } : {}), ...(type === "AGENT" ? { prompt: "" } : {}), ...(type === "OPEN_PR" ? { draft: true, message: "{summary}" } : {}) }, ...draft.steps.slice(at)]);
+  const add = (type: StepType, at: number = draft.steps.length) => set("steps", [...draft.steps.slice(0, at), { type, name: type === "AGENT" ? "Nova etapa" : STEP_TYPES.find((t) => t.value === type)!.label, ...(type === "SET_STATE" ? { state: "{review}" } : {}), ...(type === "COMMENT" ? { message: "{summary}" } : {}), ...(type === "PR_CHECKS" ? { timeoutMinutes: 30 } : {}), ...(type === "FOLDER_ACCESS" ? { folder: "DOCUMENTS" as const } : {}), ...(type === "AGENT" ? { prompt: "" } : {}), ...(type === "OPEN_PR" ? { draft: true, message: "{summary}" } : {}) }, ...draft.steps.slice(at)]);
 
   return (
     <div className="space-y-4">
@@ -311,6 +311,10 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
                 </div>
               </>}
               {s.type === "PR_CHECKS" && <Input className="h-8 w-56 text-xs" type="number" min={1} placeholder="Esperar a pipeline por até (min)" value={s.timeoutMinutes ?? ""} onChange={(e) => setStep(i, { timeoutMinutes: e.target.value ? Number(e.target.value) : undefined })} />}
+              {s.type === "FOLDER_ACCESS" && <div className="grid grid-cols-[12rem_1fr] gap-2">
+                <Select value={s.folder ?? "DOCUMENTS"} onValueChange={(v: SpecialFolder) => setStep(i, { folder: v })}><SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger><SelectContent>{SPECIAL_FOLDERS.map((f) => <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>)}</SelectContent></Select>
+                <Input className="h-8 font-mono text-xs" placeholder="Subpasta (opcional), ex.: notas/xml" value={s.subfolder ?? ""} onChange={(e) => setStep(i, { subfolder: e.target.value || undefined })} />
+              </div>}
               {s.type === "SHELL" && <Input className="font-mono text-xs" value={s.command ?? ""} onChange={(e) => setStep(i, { command: e.target.value })} placeholder="npm test" />}
               {(s.type === "GIT_COMMIT" || s.type === "COMMENT" || s.type === "OPEN_PR" || s.type === "APPROVAL") && <Textarea rows={s.type === "GIT_COMMIT" ? 1 : 3} className="text-xs" value={s.message ?? ""} onChange={(e) => setStep(i, { message: e.target.value })} placeholder={s.type === "OPEN_PR" ? "Descrição do PR: {summary}" : s.type === "GIT_COMMIT" ? "{key}: {title}" : "Mensagem"} />}
               {s.type === "OPEN_PR" && <Textarea rows={3} className="text-xs" value={s.prompt ?? ""} onChange={(e) => setStep(i, { prompt: e.target.value || undefined })} placeholder="Instruções para o Claude escrever a descrição do PR (opcional). Ex.: liste o que mudou, como testar e os riscos; em português; sem emojis. O texto entra no lugar de {summary}." />}

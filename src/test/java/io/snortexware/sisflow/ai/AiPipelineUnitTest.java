@@ -47,6 +47,19 @@ class AiPipelineUnitTest {
                 .hasMessage("WORKFLOW_AGENT_PROMPT_REQUIRED");
     }
 
+    @Test void folderAccessTakesASpecialFolderAndASubfolderThatStaysInside() throws Exception {
+        String step = "[{\"type\":\"FOLDER_ACCESS\",\"name\":\"x\",\"folder\":\"%s\",\"subfolder\":%s}]";
+        assertThat(WorkflowDefinition.parseAndValidate(mapper, mapper.readTree(step.formatted("DOWNLOADS", "\"notas/2026 xml\"")))
+                .get(0).subfolder()).isEqualTo("notas/2026 xml");
+        assertThat(WorkflowDefinition.parseAndValidate(mapper, mapper.readTree(step.formatted("DOCUMENTS", "null")))).hasSize(1);
+        assertThatThrownBy(() -> WorkflowDefinition.parseAndValidate(mapper, mapper.readTree(step.formatted("SYSTEM32", "null"))))
+                .hasMessage("WORKFLOW_FOLDER_INVALID");
+        for (String bad : new String[]{"..", "a/../../b", "C:\\Windows", "/etc", "\\\\server\\share", "a/./b", "x|y"}) {
+            assertThatThrownBy(() -> WorkflowDefinition.parseAndValidate(mapper, mapper.readTree(step.formatted("HOME", mapper.writeValueAsString(bad)))))
+                    .as(bad).hasMessage("WORKFLOW_SUBFOLDER_INVALID");
+        }
+    }
+
     @Test void mcpConfigAcceptsClaudeFormatAndReservesSisflowName() throws Exception {
         assertThat(WorkflowDefinition.parseMcpServers(mapper, mapper.readTree("{\"mcpServers\":{\"pw\":{\"command\":\"npx\"}}}")).has("pw")).isTrue();
         assertThatThrownBy(() -> WorkflowDefinition.parseMcpServers(mapper, mapper.readTree("{\"sisflow\":{\"command\":\"x\"}}")))
