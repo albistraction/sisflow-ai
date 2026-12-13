@@ -156,34 +156,49 @@ public final class KbSchemaDocs {
             List<String> cols = texts(fk.path("columns"));
             if (cols.size() == 1) fkOf.put(cols.get(0), fk.path("references").path("table").asText());
         }
-        gen.append("## Colunas\n<!-- kb:audience technical -->\n\n| Coluna | Tipo | Significado | Regras |\n|---|---|---|---|\n");
-        for (JsonNode c : n.path("columns")) {
+
+        // Links first: they are what people open a table document to understand.
+        List<Link> links = links(t, tables, incoming);
+        gen.append("## Ligações\n\n");
+        if (links.isEmpty()) gen.append("_Esta tabela não aponta para nenhuma outra e nenhuma aponta para ela._\n\n");
+        else {
+            gen.append("```mermaid\nflowchart LR\n");
+            Set<String> nodes = new LinkedHashSet<>();
+            nodes.add(t.name());
+            for (Link l : links) nodes.add(l.other());
+            for (String node : nodes) gen.append("  ").append(node(node, tables)).append('\n');
+            for (Link l : links) {
+                String from = l.outgoing() ? t.name() : l.other(), to = l.outgoing() ? l.other() : t.name();
+                gen.append("  ").append(ent(from)).append(" -->|\"").append(mmd(l.columns())).append("\"| ").append(ent(to)).append('\n');
+            }
+            gen.append("  classDef focus stroke-width:3px\n  class ").append(ent(t.name())).append(" focus\n```\n\n");
+            gen.append("| Ligação | Tabela | Pelo campo | Em palavras |\n|---|---|---|---|\n");
+            for (Link l : links) gen.append("| ").append(l.kind()).append(" | ").append(link(t, tables, l.other())).append(" | `")
+                    .append(cell(l.columns())).append("` | ").append(cell(l.sentence(name(t.name(), tables), name(l.other(), tables)))).append(" |\n");
+            gen.append('\n');
+        }
+
+        JsonNode cols = n.path("columns");
+        boolean anyMeaning = false;
+        for (JsonNode c : cols) if (!meaning(c).isBlank()) { anyMeaning = true; break; }
+        gen.append("## Colunas\n<!-- kb:audience technical -->\n\n| Coluna | Tipo | Obrigatória |").append(anyMeaning ? " Significado |" : "")
+                .append(" Detalhes |\n|---|---|---|").append(anyMeaning ? "---|" : "").append("---|\n");
+        for (JsonNode c : cols) {
             String name = c.path("name").asText();
             List<String> rules = new ArrayList<>();
-            if (pk.contains(name)) rules.add("chave");
-            if (fkOf.containsKey(name)) rules.add("→ " + link(t, tables, fkOf.get(name)));
+            if (pk.contains(name)) rules.add("🔑 chave primária");
+            if (fkOf.containsKey(name)) rules.add("liga com " + link(t, tables, fkOf.get(name)));
             if (c.hasNonNull("default")) rules.add("padrão `" + cell(c.path("default").asText()) + "`");
             JsonNode dom = domains.get(c.path("domain").asText(""));
             if (dom != null) rules.add(domainText(dom));
-            String meaning = c.path("label").asText("");
-            String desc = c.path("description").asText("");
-            if (!desc.isBlank()) meaning = meaning.isBlank() ? desc : meaning + ". " + desc;
-            gen.append("| ").append(cell(name)).append(" | ").append(cell(c.path("type").asText()))
-                    .append(c.path("nullable").asBoolean(true) ? "" : ", obrigatório").append(" | ")
-                    .append(c.path("sensitive").asBoolean(false) ? "🔒 " : "").append(cell(meaning)).append(" | ")
-                    .append(cell(String.join(" · ", rules))).append(" |\n");
+            String meaning = meaning(c);
+            gen.append("| `").append(cell(name)).append("` | ").append(cell(c.path("type").asText())).append(" | ")
+                    .append(c.path("nullable").asBoolean(true) ? "não" : "sim").append(" |");
+            if (anyMeaning) gen.append(' ').append(c.path("sensitive").asBoolean(false) ? "🔒 " : "").append(cell(meaning)).append(" |");
+            else if (c.path("sensitive").asBoolean(false)) rules.add(0, "🔒 sensível");
+            gen.append(' ').append(cell(String.join(" · ", rules))).append(" |\n");
         }
         gen.append('\n');
-
-        List<String> rels = new ArrayList<>();
-        for (JsonNode fk : n.path("foreignKeys")) {
-            String target = fk.path("references").path("table").asText();
-            rels.add("- → " + link(t, tables, target) + " por `" + join(fk.path("columns")) + "`"
-                    + (fk.path("enforced").asBoolean(true) ? "" : " (só na aplicação, sem constraint no banco)"));
-        }
-        for (String[] in : incoming.getOrDefault(t.name(), List.of()))
-            rels.add("- ← " + link(t, tables, in[0]) + " aponta para esta tabela por `" + in[1] + "`");
-        gen.append("## Relacionamentos\n\n").append(rels.isEmpty() ? "_Nenhum relacionamento declarado._\n" : String.join("\n", rels) + "\n").append('\n');
 
         if (n.path("indexes").size() > 0) {
             gen.append("## Índices\n<!-- kb:audience technical -->\n\n");
@@ -197,7 +212,7 @@ public final class KbSchemaDocs {
             if (t.name().equalsIgnoreCase(r.path("table").asText(""))) objects.add("- " + r.path("kind").asText() + " [" + r.path("name").asText() + "]("
                     + rel(t.dir(), objectDir(dbName, r)) + segment(r.path("name").asText()) + ".md)");
         if (!objects.isEmpty()) gen.append("## Objetos no banco\n<!-- kb:audience technical -->\n\n").append(String.join("\n", objects)).append("\n\n");
-        if (n.has("origin")) gen.append("<details><summary>Origem</summary>\n\n`").append(origin(n.path("origin"))).append("`\n</details>\n");
+        if (n.has("origin")) gen.append("_Origem:_ `").append(origin(n.path("origin"))).append("`\n");
 
         String tail = "\n## Quem usa\n\n_Fluxos que leem ou gravam esta tabela, e em que passo. (Preenchido pelos documentos de fluxo.)_\n";
         return new Doc(t.dir() + "/" + segment(t.name()) + ".md", head + GEN_BEGIN + "\n" + gen + GEN_END + "\n" + tail);
@@ -210,36 +225,31 @@ public final class KbSchemaDocs {
                 .append("\ndatabase: ").append(yaml(dbName)).append("\n---\n# ").append(title).append(" — dados\n\n")
                 .append("_Para que serve este grupo de tabelas, em uma ou duas frases._\n\n");
         Set<String> inModule = list.stream().map(Table::name).collect(Collectors.toCollection(LinkedHashSet::new));
-        StringBuilder er = new StringBuilder("```mermaid\nerDiagram\n");
         Set<String> drawn = new LinkedHashSet<>(inModule);
-        List<String> relLines = new ArrayList<>();
+        List<String> edges = new ArrayList<>();
+        List<String> words = new ArrayList<>();
         for (Table t : all.values()) for (JsonNode fk : t.node().path("foreignKeys")) {
             String target = fk.path("references").path("table").asText();
             if (!inModule.contains(t.name()) && !inModule.contains(target)) continue;
             drawn.add(t.name());
             drawn.add(target);
-            relLines.add("  " + ent(target) + " ||--o{ " + ent(t.name()) + " : \"" + join(fk.path("columns")).replace("\"", "") + "\"");
+            String columns = join(fk.path("columns"));
+            edges.add("  " + ent(t.name()) + " -->|\"" + mmd(columns) + "\"| " + ent(target));
+            Table anchor = list.get(0);
+            boolean optional = optional(t, fk);
+            words.add("| " + link(anchor, all, t.name()) + " | " + (optional ? "pode\u00a0pertencer\u00a0a" : "pertence\u00a0a") + " | " + link(anchor, all, target)
+                    + " | `" + cell(columns) + "` | " + cell(new Link(true, target, columns, optional).sentence(name(t.name(), all), name(target, all))) + " |");
         }
-        er.append(String.join("\n", new LinkedHashSet<>(relLines))).append(relLines.isEmpty() ? "" : "\n");
-        for (String name : drawn) {
-            Table t = all.get(name);
-            List<String> attrs = new ArrayList<>();
-            if (t != null) {
-                List<String> pk = texts(t.node().path("primaryKey"));
-                Set<String> fkCols = new HashSet<>();
-                for (JsonNode fk : t.node().path("foreignKeys")) fkCols.addAll(texts(fk.path("columns")));
-                for (JsonNode c : t.node().path("columns")) {
-                    String cn = c.path("name").asText();
-                    if (!pk.contains(cn) && !fkCols.contains(cn)) continue;
-                    attrs.add("    " + ent(c.path("type").asText("x")) + " " + ent(cn) + (pk.contains(cn) ? " PK" : fkCols.contains(cn) ? " FK" : ""));
-                }
-            }
-            er.append("  ").append(ent(name)).append(attrs.isEmpty() ? "\n" : " {\n" + String.join("\n", attrs) + "\n  }\n");
-        }
-        er.append("```\n");
-        StringBuilder gen = new StringBuilder("## Diagrama\n\n").append(er).append("\n## Tabelas\n\n| Tabela | O que é |\n|---|---|\n");
+        StringBuilder gen = new StringBuilder("## Diagrama\n\nCada seta vai de quem aponta para quem é apontado (\"pertence a\"), com o campo que faz a ligação. Tabelas tracejadas são de outros módulos.\n\n```mermaid\nflowchart LR\n");
+        for (String name : drawn) gen.append("  ").append(node(name, all)).append('\n');
+        gen.append(String.join("\n", new LinkedHashSet<>(edges))).append(edges.isEmpty() ? "" : "\n");
+        List<String> outside = drawn.stream().filter(x -> !inModule.contains(x)).map(KbSchemaDocs::ent).toList();
+        if (!outside.isEmpty()) gen.append("  classDef other stroke-dasharray:4 3,opacity:0.75\n  class ").append(String.join(",", outside)).append(" other\n");
+        gen.append("```\n\n## Tabelas\n\n| Tabela | O que é |\n|---|---|\n");
         for (Table t : list) gen.append("| [").append(t.name()).append("](").append(segment(t.name())).append(".md) | ")
-                .append(cell(t.node().path("label").asText(""))).append(" |\n");
+                .append(cell(t.node().path("label").asText(t.node().path("description").asText("")))).append(" |\n");
+        if (!words.isEmpty()) gen.append("\n## Ligações\n\n| Tabela | Ligação | Com | Pelo campo | Em palavras |\n|---|---|---|---|---|\n")
+                .append(String.join("\n", new LinkedHashSet<>(words))).append('\n');
         return new Doc(dir + "/README.md", head + GEN_BEGIN + "\n" + gen + GEN_END + "\n");
     }
 
@@ -255,8 +265,8 @@ public final class KbSchemaDocs {
         if (o.path("events").size() > 0) gen.append(" · **Quando:** ").append(join(o.path("events")));
         gen.append("\n\n");
         if (!o.path("definition").asText("").isBlank())
-            gen.append("## Definição\n<!-- kb:audience technical -->\n\n<details><summary>SQL</summary>\n\n```sql\n")
-                    .append(o.path("definition").asText().strip()).append("\n```\n</details>\n");
+            gen.append("## Definição\n<!-- kb:audience technical -->\n\n```sql\n")
+                    .append(o.path("definition").asText().strip()).append("\n```\n");
         return new Doc(dir + segment(name) + ".md", head + GEN_BEGIN + "\n" + gen + GEN_END + "\n");
     }
 
@@ -274,8 +284,11 @@ public final class KbSchemaDocs {
         }
         if (db.path("domains").size() > 0) {
             gen.append("\n## Domínios de valores\n\n| Domínio | Valores |\n|---|---|\n");
-            for (JsonNode d : db.path("domains")) gen.append("| ").append(cell(d.path("label").asText(d.path("id").asText()))).append(" (`")
-                    .append(d.path("id").asText()).append("`) | ").append(cell(domainText(d))).append(" |\n");
+            for (JsonNode d : db.path("domains")) {
+                String id = d.path("id").asText(), label = d.path("label").asText("");
+                gen.append("| ").append(label.isBlank() || label.equals(id) ? "`" + cell(id) + "`" : cell(label) + " (`" + cell(id) + "`)")
+                        .append(" | ").append(cell(domainText(d))).append(" |\n");
+            }
         }
         List<String> objects = new ArrayList<>();
         for (JsonNode v : db.path("views")) objects.add("- view [" + v.path("name").asText() + "](" + objectDir(dbName, v).substring(base.length() + 1) + segment(v.path("name").asText()) + ".md)");
@@ -335,6 +348,57 @@ public final class KbSchemaDocs {
     private static String origin(JsonNode o) {
         return o.path("file").asText() + (o.has("line") ? ":" + o.path("line").asInt() : "");
     }
+
+    /** One link of a table: outgoing (this table points to other) or incoming (other points here). */
+    private record Link(boolean outgoing, String other, String columns, boolean optional) {
+        String kind() { return outgoing ? (optional ? "pode\u00a0pertencer\u00a0a" : "pertence\u00a0a") : "tem\u00a0vários"; }
+        String sentence(String self, String otherName) {
+            if (self.equals(otherName)) return outgoing ? "Pode apontar para outra linha desta mesma tabela." : "Outras linhas desta mesma tabela podem apontar para esta.";
+            return outgoing
+                    ? "Cada registro de " + self + (optional ? " pode apontar para um registro de " : " aponta para um registro de ") + otherName
+                      + ". Um registro de " + otherName + " pode ter vários de " + self + "."
+                    : "Um registro de " + self + " pode ter vários registros de " + otherName + " ligados a ele.";
+        }
+    }
+
+    private static List<Link> links(Table t, Map<String, Table> tables, Map<String, List<String[]>> incoming) {
+        List<Link> out = new ArrayList<>();
+        for (JsonNode fk : t.node().path("foreignKeys"))
+            out.add(new Link(true, fk.path("references").path("table").asText(), join(fk.path("columns")), optional(t, fk)));
+        for (String[] in : incoming.getOrDefault(t.name(), List.of()))
+            if (!in[0].equals(t.name())) out.add(new Link(false, in[0], in[1], false));
+        return out;
+    }
+
+    /** A foreign key whose columns all accept null: the link is optional. */
+    private static boolean optional(Table t, JsonNode fk) {
+        Set<String> cols = new HashSet<>(texts(fk.path("columns")));
+        for (JsonNode c : t.node().path("columns"))
+            if (cols.contains(c.path("name").asText()) && !c.path("nullable").asBoolean(true)) return false;
+        return !cols.isEmpty();
+    }
+
+    /** Business name of a table for sentences: its label, else its physical name. */
+    private static String name(String table, Map<String, Table> tables) {
+        Table t = tables.get(table);
+        String label = t == null ? "" : t.node().path("label").asText("");
+        return label.isBlank() ? table : label;
+    }
+
+    private static String meaning(JsonNode c) {
+        String meaning = c.path("label").asText("");
+        String desc = c.path("description").asText("");
+        if (!desc.isBlank()) meaning = meaning.isBlank() ? desc : meaning + ". " + desc;
+        return meaning;
+    }
+
+    /** A flowchart node: id, physical name and, when known, the business name under it. */
+    private static String node(String table, Map<String, Table> tables) {
+        String label = name(table, tables);
+        return ent(table) + "[\"" + mmd(table) + (label.equals(table) ? "" : "<br/>" + mmd(label)) + "\"]";
+    }
+
+    private static String mmd(String s) { return s.replace("\"", "'").replace("[", "(").replace("]", ")").replace("|", "/").replace("<", "‹").replace(">", "›"); }
 
     private static String ent(String s) { String e = s.replaceAll("[^A-Za-z0-9_]", "_"); return e.isEmpty() ? "x" : e; }
     private static String cell(String s) { return s.replace("|", "\\|").replace("\r", " ").replace("\n", " "); }

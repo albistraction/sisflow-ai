@@ -58,7 +58,7 @@ function Mermaid({ code }: { code: string }) {
     return () => { cancelled = true; };
   }, [code, id]);
   if (error) return <pre className="text-xs"><code>{code}</code>{"\n\n"}<span className="text-destructive">Diagrama inválido: {error}</span></pre>;
-  return <div ref={ref} className="mb-5 flex justify-center overflow-x-auto rounded-lg border bg-background p-4 [&_svg]:h-auto [&_svg]:max-w-full" />;
+  return <div ref={ref} className="mb-5 overflow-x-auto rounded-lg border bg-background p-4 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full" />;
 }
 
 interface Props {

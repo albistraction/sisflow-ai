@@ -38,15 +38,19 @@ class KbSchemaDocsTest {
                 "database/principal/cad/TB_CLI.md", "database/principal/fat/TB_NOTA.md", "database/principal/fat/VW_PED_ABERTO.md")), docs.keySet().toString());
         String nota = docs.get("database/principal/fat/TB_NOTA.md");
         assertTrue(nota.contains("# TB_NOTA — Nota fiscal"));
-        assertTrue(nota.contains("| ST_NOTA | varchar(1), obrigatório | Situação | padrão `'E'` · `E` Emitida · `A` Autorizada · `C` Cancelada · `X` Contingência |"), nota);
+        assertTrue(nota.contains("| `ST_NOTA` | varchar(1) | sim | Situação | padrão `'E'` · `E` Emitida · `A` Autorizada · `C` Cancelada · `X` Contingência |"), nota);
         assertTrue(nota.contains("🔒 CPF do destinatário"));
-        assertTrue(nota.contains("→ [TB_PED](TB_PED.md) por `CD_PED`"));
+        assertTrue(nota.contains("| pertence\u00a0a | [TB_PED](TB_PED.md) | `CD_PED` | Cada registro de Nota fiscal aponta para um registro de Pedido de venda. Um registro de Pedido de venda pode ter vários de Nota fiscal. |"), nota);
+        assertTrue(nota.contains("flowchart LR") && nota.contains("TB_NOTA -->|\"CD_PED\"| TB_PED"), nota);
+        assertTrue(nota.indexOf("## Ligações") < nota.indexOf("## Colunas"));
         String ped = docs.get("database/principal/fat/TB_PED.md");
-        assertTrue(ped.contains("→ [TB_CLI](../cad/TB_CLI.md)"), ped);
-        assertTrue(ped.contains("← [TB_NOTA](TB_NOTA.md) aponta para esta tabela"), ped);
+        assertTrue(ped.contains("[TB_CLI](../cad/TB_CLI.md)"), ped);
+        assertTrue(ped.contains("| tem\u00a0vários | [TB_NOTA](TB_NOTA.md) | `CD_PED` |"), ped);
         String fat = docs.get("database/principal/fat/README.md");
-        assertTrue(fat.contains("erDiagram"));
-        assertTrue(fat.contains("TB_PED ||--o{ TB_NOTA : \"CD_PED\""), fat);
+        assertTrue(fat.contains("flowchart LR"));
+        assertTrue(fat.contains("TB_NOTA -->|\"CD_PED\"| TB_PED"), fat);
+        assertTrue(fat.contains("class TB_CLI,TB_PRODUTO other"), fat); // table of another module, drawn dashed
+        assertTrue(fat.contains("## Ligações"), fat);
         for (String path : docs.keySet()) assertEquals(path, KbMarkdown.normalizePath(path));
     }
 
