@@ -427,7 +427,7 @@ function RunPipelineButton({ projectId, projectName }: { projectId?: string; pro
   const workflows = useQuery({ queryKey: ["ai-workflows"], queryFn: aiApi.workflows, enabled: open });
   useEffect(() => {
     if (!workflowId && workflows.data?.length)
-      setWorkflowId((workflows.data.find((w) => /document/i.test(w.name)) ?? workflows.data.find((w) => w.isDefault) ?? workflows.data[0]).id);
+      setWorkflowId((workflows.data.find((w) => /só no SisFlow/i.test(w.name)) ?? workflows.data.find((w) => /document/i.test(w.name)) ?? workflows.data.find((w) => w.isDefault) ?? workflows.data[0]).id);
   }, [workflows.data, workflowId]);
   const start = useMutation({
     mutationFn: () => aiApi.start({ projectId, workflowId, title: title.trim() || undefined, extraInstructions: extra.trim() || undefined, ...machineFields(machine) }),

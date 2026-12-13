@@ -245,6 +245,15 @@ export async function startMcp(config) {
       return text(`${ctx.root}/INDEX.md gerado.`);
     });
 
+  tool("sisflow_kb_publish", "Publica a pasta da KB desta cópia direto na base de conhecimento do SisFlow, sem Git (sem commit nem PR). Cada documento novo ou alterado fica no SisFlow como edição do app; os iguais são pulados; um documento que alguém mudou no meio do caminho é listado e não é sobrescrito. Use na esteira de documentação só no SisFlow.",
+    {},
+    async () => {
+      const { publishToApp } = await import("./kb/sync.js");
+      const r = await publishToApp(api, await kb());
+      return text(`Publicado no SisFlow: ${r.created.length} novo(s), ${r.updated.length} atualizado(s), ${r.unchanged} igual(is).`
+        + (r.conflicts.length ? `\nNão sobrescritos (alguém mudou no SisFlow; revise e grave de novo com sisflow_kb_write): ${r.conflicts.join(", ")}` : ""));
+    });
+
   // Publishing the working copy only makes sense from a person's session on the main branch: inside a run the
   // branch is not merged yet (main is mirrored by the Action / kb sync after the PR).
   if (!envRun) {

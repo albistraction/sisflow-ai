@@ -565,10 +565,11 @@
 | `src/test/java/io/snortexware/sisflow/kb/KbMarkdownTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/kb/KbSchemaDocsTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/kb/KbServiceTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/kb/KbWorkflowsTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/security/AgentTokenAuthFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
 | `src/test/java/io/snortexware/sisflow/security/BrowserRequestOriginFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
 | `src/test/java/io/snortexware/sisflow/services/JenkinsRemoteClientTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **566**.
+Total indexed source files: **567**.

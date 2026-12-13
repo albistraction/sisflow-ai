@@ -21,6 +21,7 @@ public class KbWorkflows {
     public static final String BOOTSTRAP = "KB · Documentar projeto do zero";
     public static final String ADAPTER = "KB · Criar adaptador de schema";
     public static final String UPDATE = "KB · Atualizar documentação";
+    public static final String BOOTSTRAP_APP = "KB · Documentar projeto do zero (só no SisFlow)";
 
     private final AgentWorkflowRepository workflows;
     private final ObjectMapper mapper;
@@ -135,6 +136,21 @@ public class KbWorkflows {
             4. Resumo final (vai na descrição do PR): o que foi documentado, cobertura (fluxos documentados / inventariados), tabelas descritas, perguntas em aberto mais importantes.
             """;
 
+    /** Only-SisFlow variant: the KB folder of the working copy is a draft; nothing goes to Git. */
+    static final String APP_ONLY = """
+            Esta esteira documenta só na base de conhecimento do SisFlow: NÃO faça commit, push nem pull request, e não altere código.
+            Escreva os documentos na pasta da KB desta cópia de trabalho (ela é só o rascunho; o passo final publica no SisFlow com sisflow_kb_publish).
+            Onde os passos falam em sisflow_kb_pull, use-o mesmo assim: ele traz para a pasta os documentos do banco já gerados no SisFlow, para você completar.
+            """;
+
+    static final String PUBLISH = """
+            Passo final: publicar no SisFlow.
+
+            1. Rode sisflow_kb_check e sisflow_kb_index de novo se mudou algo depois do passo anterior.
+            2. Chame sisflow_kb_publish. Se ele listar documentos não sobrescritos, leia a versão do SisFlow com sisflow_kb_read, junte as mudanças e grave com sisflow_kb_write.
+            3. Resumo final: o que foi documentado, cobertura (fluxos documentados / inventariados), tabelas descritas, perguntas em aberto mais importantes, e quantos documentos foram publicados.
+            """;
+
     static final String ADAPTER_PROMPT = """
             Crie um adaptador de schema para o formato descrito na receita deste card.
 
@@ -179,6 +195,17 @@ public class KbWorkflows {
                         agent("Documentar fluxos", RULES + "\n" + FLOWS, 240),
                         agent("Revisar e indexar", RULES + "\n" + REVIEW, 45),
                         COMMIT, PUSH, PR, done, review)),
+                new WorkflowDefinition.Template(BOOTSTRAP_APP,
+                        "Mesmo trabalho do \"Documentar projeto do zero\", sem pull request: os documentos vão direto para a base de conhecimento do SisFlow. Rode sem card, pelo projeto (Base de conhecimento → Rodar esteira).",
+                        false, "acceptEdits", tools, List.of(
+                        agent("Descobrir e assimilar", RULES + "\n" + APP_ONLY + "\n" + DISCOVER, 60),
+                        agent("Mapa do banco", RULES + "\n" + APP_ONLY + "\n" + DATABASE, 90),
+                        agent("Inventário de fluxos", RULES + "\n" + APP_ONLY + "\n" + INVENTORY, 60),
+                        comment("Publicar inventário", "📚 Inventário de fluxos para revisão:\n\n{summary}"),
+                        approval("Revise o inventário de fluxos (no log do run ou no card) e aprove para documentar"),
+                        agent("Documentar fluxos", RULES + "\n" + APP_ONLY + "\n" + FLOWS, 240),
+                        agent("Revisar e indexar", RULES + "\n" + APP_ONLY + "\n" + REVIEW.replace("(vai na descrição do PR)", "(vai no log do run)"), 45),
+                        agent("Publicar no SisFlow", RULES + "\n" + APP_ONLY + "\n" + PUBLISH, 30))),
                 new WorkflowDefinition.Template(ADAPTER,
                         "Lê a receita do card, perfila o formato, estuda o projeto que o explica, escreve o extrator, compara com o DDL real até bater e envia o schema. Para dicionários e formatos próprios de banco.",
                         false, "acceptEdits", tools, List.of(active,

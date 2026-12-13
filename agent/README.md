@@ -67,4 +67,5 @@ Acesso a pastas: além das pastas especiais do sistema, `REPO` com subpasta `<re
 - Padrão por projeto (Máquinas → "Padrão por projeto"): ex. projetos da empresa na máquina da empresa; vale antes da ordem quando o play não escolhe máquina.
 - No play (app ou `sisflow_play` com `runner`), escolha a máquina, "qualquer uma das minhas" ou deixe a padrão. Se ela estiver cheia ou desligada, a próxima livre da sua ordem com acesso ao projeto pega o run (desligue "outra das minhas pode pegar" para esperar só por ela).
 - Uma máquina com token compartilhado com a empresa só pega runs mandados para ela, de quem a colocou na própria ordem, ou de quem não tem máquina nenhuma.
+- Documentar sem PR: a esteira "KB · Documentar projeto do zero (só no SisFlow)" escreve na pasta da KB da worktree e publica com `sisflow_kb_publish` direto na base do SisFlow (sem commit, push nem PR).
 - Nova tentativa e "pedir ajuste" vão primeiro para a máquina que rodou o run anterior (a worktree está lá).

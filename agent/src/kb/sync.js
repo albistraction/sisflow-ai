@@ -9,6 +9,29 @@ export async function syncPush(api, ctx, { full = true } = {}) {
 }
 
 /**
+ * Publishes the KB folder of this working copy straight to SisFlow, without Git: each changed document is saved as
+ * an edit made in the app (pending export), so a later mirror of the main branch never removes it, and kb pull can
+ * still bring it to the repository one day. Unchanged documents are skipped; a document someone changed meanwhile
+ * is reported, not overwritten.
+ */
+export async function publishToApp(api, ctx) {
+  const result = { created: [], updated: [], unchanged: 0, conflicts: [] };
+  for (const f of kbFiles(ctx.kbDir)) {
+    const content = fs.readFileSync(f.abs, "utf8");
+    let current = null;
+    try { current = await api.kbDocument(ctx.projectId, f.path); } catch (e) { if (e.status !== 404) throw e; }
+    if (current && current.content === content) { result.unchanged++; continue; }
+    try {
+      await api.kbWrite(ctx.projectId, { path: f.path, content, baseVersion: current ? current.version : undefined });
+      (current ? result.updated : result.created).push(f.path);
+    } catch (e) {
+      if (e.status === 409) result.conflicts.push(f.path); else throw e;
+    }
+  }
+  return result;
+}
+
+/**
  * Writes into the repository the documents edited in SisFlow (or generated from a schema) that Git does not have
  * yet. With ack, tells SisFlow they are exported — use it only when the files go straight to the main branch;
  * through a pull request, the next sync of main clears them by itself.
