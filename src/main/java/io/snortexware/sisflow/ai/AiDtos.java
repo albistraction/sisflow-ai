@@ -148,7 +148,9 @@ public final class AiDtos {
                                   UUID repositoryId,
                                   @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._ /-]*$") String repository,
                                   @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._/-]*$") String baseBranch,
-                                  @Size(max = 8000) String extraInstructions) {}
+                                  @Size(max = 8000) String extraInstructions,
+                                  /** Run without a card: the project to work on, and an optional title for the run. */
+                                  UUID projectId, @Size(max = 300) String title) {}
     public record RunView(UUID id, String workflowName, UUID workflowId, AgentRun.Source source, UUID ticketId,
                           UUID adoConnectionId, Long adoWorkItemId, String itemKey, String title, String repository,
                           String baseBranch, String branchName, AgentRun.Status status, int currentStep, int totalSteps,

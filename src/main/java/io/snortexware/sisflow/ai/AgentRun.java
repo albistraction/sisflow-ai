@@ -10,7 +10,8 @@ import java.util.UUID;
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 @Entity @Table(name = "agent_runs")
 public class AgentRun {
-    public enum Source { SISFLOW, ADO }
+    /** PROJECT: no card; the run works on a project as a whole (e.g. documenting it). */
+    public enum Source { SISFLOW, ADO, PROJECT }
     public enum Status {
         QUEUED, CLAIMED, RUNNING, WAITING_APPROVAL, SUCCEEDED, FAILED, CANCELED;
         public boolean isTerminal() { return this == SUCCEEDED || this == FAILED || this == CANCELED; }

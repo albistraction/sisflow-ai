@@ -264,13 +264,10 @@ export async function startMcp(config) {
       parentId: z.string().uuid().optional(),
     },
     async ({ project, ...rest }) => {
-      const spaces = await api.kbSpaces();
-      const wanted = project.trim().toLowerCase();
-      const matches = spaces.filter((s) => s.projectId === project.trim() || s.projectName.toLowerCase() === wanted || (s.projectKey || "").toLowerCase() === wanted);
-      const found = matches.length ? matches : spaces.filter((s) => s.projectName.toLowerCase().includes(wanted));
+      const found = await findProjects(project);
       if (found.length !== 1) {
         throw new Error(found.length ? `Mais de um projeto casa com "${project}": ${found.map((s) => s.projectName).join(", ")}`
-          : `Projeto "${project}" não encontrado. Projetos: ${spaces.map((s) => s.projectName).join(", ")}`);
+          : `Projeto "${project}" não encontrado. Projetos: ${(await api.kbSpaces()).map((s) => s.projectName).join(", ")}`);
       }
       const t = await api.createTicket({ projectId: found[0].projectId, ...rest });
       return text(`Criado SF-${t.code} "${t.title}" no projeto ${t.projectName} (id ${t.id}).`);
@@ -289,9 +286,11 @@ export async function startMcp(config) {
       return text(items.map((w) => `#${w.id} [${w.type} · ${w.state}] ${w.title}${w.assignedTo ? ` — ${w.assignedTo}` : ""}`).join("\n") || "Nenhum work item.");
     });
 
-  tool("sisflow_play", "Dá play em um card: enfileira um run da esteira de IA (o runner/monitor executa). Informe ticketCode (SisFlow) ou adoWorkItemId.",
+  tool("sisflow_play", "Dá play: enfileira um run da esteira de IA (o runner/monitor executa). Informe ticketCode (SisFlow), adoWorkItemId, ou project para rodar sem card, sobre o projeto inteiro (ex.: a esteira de documentação). project aceita o id, o nome ou a chave; title é opcional.",
     {
       ticketCode: z.number().int().optional(),
+      project: z.string().min(1).max(200).optional(),
+      title: z.string().max(300).optional(),
       adoWorkItemId: z.number().int().optional(),
       adoConnectionId: z.string().uuid().optional(),
       workflowId: z.string().uuid().optional(),
@@ -299,8 +298,17 @@ export async function startMcp(config) {
       baseBranch: z.string().max(255).optional(),
       extraInstructions: z.string().max(8000).optional(),
     },
-    async (args) => {
+    async ({ project, ...args }) => {
       const body = { ...args };
+      if (project) {
+        const found = await findProjects(project);
+        if (found.length !== 1) {
+          const spaces = found.length ? found : await api.kbSpaces();
+          throw new Error(found.length ? `Mais de um projeto casa com "${project}": ${found.map((s) => s.projectName).join(", ")}`
+            : `Projeto "${project}" não encontrado. Projetos: ${spaces.map((s) => s.projectName).join(", ")}`);
+        }
+        body.projectId = found[0].projectId;
+      }
       if (body.adoWorkItemId && !body.adoConnectionId) {
         const conns = await api.adoConnections();
         if (!conns.length) throw new Error("Nenhuma conexão Azure DevOps configurada.");
@@ -309,6 +317,14 @@ export async function startMcp(config) {
       const run = await api.start(body);
       return text(`Run enfileirado: ${run.itemKey} · ${run.title} · workflow "${run.workflowName}" · branch ${run.branchName} (id ${run.id}).`);
     });
+
+  /** Projects matching an id, name or key (exact first, then by part of the name). */
+  async function findProjects(project) {
+    const spaces = await api.kbSpaces();
+    const wanted = project.trim().toLowerCase();
+    const matches = spaces.filter((s) => s.projectId === project.trim() || s.projectName.toLowerCase() === wanted || (s.projectKey || "").toLowerCase() === wanted);
+    return matches.length ? matches : spaces.filter((s) => s.projectName.toLowerCase().includes(wanted));
+  }
 
   await server.connect(new StdioServerTransport());
 }

@@ -84,7 +84,7 @@ public class AgentApiController {
     @PostMapping("/runs")
     public ResponseEntity<AiDtos.RunView> start(HttpServletRequest request, @Valid @RequestBody AiDtos.StartRunRequest req) {
         AgentToken t = token(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(runs.view(runs.start(t.getTenantId(), t.getUserId(), req)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(runs.view(runs.start(t.getTenantId(), t.getUserId(), req, t.getCustomerId())));
     }
 
     @GetMapping("/workflows")

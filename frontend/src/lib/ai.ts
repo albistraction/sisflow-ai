@@ -76,7 +76,7 @@ export interface WorkflowView {
   allowedTools?: string; model?: string; permissionMode: string; branchPattern: string; keyPattern?: string; isDefault: boolean; githubMcp?: boolean; sisflowMcp?: boolean; useWorktree?: boolean; updatedAt?: string;
 }
 export interface RunView {
-  id: string; workflowName: string; workflowId?: string; source: "SISFLOW" | "ADO"; ticketId?: string; adoConnectionId?: string;
+  id: string; workflowName: string; workflowId?: string; source: "SISFLOW" | "ADO" | "PROJECT"; ticketId?: string; adoConnectionId?: string;
   adoWorkItemId?: number; itemKey: string; title: string; repository?: string; baseBranch?: string; branchName?: string;
   status: RunStatus; currentStep: number; totalSteps: number; stepNames: string[]; runnerHost?: string; heartbeatAt?: string;
   pullRequestUrl?: string; resultSummary?: string; errorMessage?: string; createdAt: string; finishedAt?: string; sourceUrl?: string;
@@ -95,6 +95,8 @@ export interface RunEvent { id: number; stepIndex?: number; level: string; kind:
 export interface StartRunInput {
   workflowId?: string; ticketId?: string; adoConnectionId?: string; adoWorkItemId?: number; repository?: string; repositoryId?: string;
   baseBranch?: string; extraInstructions?: string;
+  /** Run without a card: the project to work on (e.g. documenting it) and an optional title. */
+  projectId?: string; title?: string;
 }
 
 // ── Remote workspace / machines ────────────────────────────────────────────
@@ -318,7 +320,7 @@ export const PROVIDER_LABEL: Record<RepoProvider, string> = {
 export function errorMessage(e: unknown): string {
   const code = e instanceof Error ? e.message : String(e);
   const map: Record<string, string> = {
-    RUN_ALREADY_ACTIVE: "Já existe um run ativo para este card.",
+    RUN_ALREADY_ACTIVE: "Já existe um run ativo para este card (ou, sem card, para este projeto com o mesmo workflow).",
     ADO_UNAUTHORIZED: "O PAT do Azure DevOps é inválido ou expirou.",
     ADO_FORBIDDEN: "O PAT não tem permissão para esta operação.",
     ADO_NOT_FOUND: "Organização, projeto ou work item não encontrado no Azure DevOps.",

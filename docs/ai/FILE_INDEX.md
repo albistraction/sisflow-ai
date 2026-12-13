@@ -549,6 +549,7 @@
 | `src/test/java/io/snortexware/sisflow/ai/AgentTicketControllerTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AiPipelineUnitTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/ItemKeyTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/ProjectRunTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RepoRefTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RunInsightsServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RunnerGitAccountServiceTest.java` | Project source or configuration file. |
@@ -563,4 +564,4 @@
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **558**.
+Total indexed source files: **559**.

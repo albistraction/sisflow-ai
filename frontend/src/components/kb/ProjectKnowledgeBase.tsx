@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowCounterClockwiseIcon, BookOpenIcon, CaretDownIcon, CaretRightIcon, CircleNotchIcon, ClockCounterClockwiseIcon, DatabaseIcon,
   FileTextIcon, FolderIcon, GearSixIcon, GitBranchIcon, GlobeIcon, LinkIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon,
-  RocketLaunchIcon, TrashIcon, WarningIcon,
+  PlayIcon, RocketLaunchIcon, TrashIcon, WarningIcon,
 } from "@phosphor-icons/react";
 import { api, KbDocument, KbDocumentSummary, KbSpace } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { useToast } from "@/hooks/use-toast";
+import { aiApi, errorMessage as runError } from "@/lib/ai";
+import { Textarea } from "@/components/ui/textarea";
 import { KbMarkdownView, kbMeta } from "./KbMarkdownView";
 
 const ERRORS: Record<string, string> = {
@@ -201,6 +203,7 @@ export function ProjectKnowledgeBase() {
       </div>
       <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setNewOpen(true)} disabled={!projectId}><PlusIcon className="h-4 w-4" />Documento</Button>
       <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setSettingsOpen(true)} disabled={!space}><GearSixIcon className="h-4 w-4" />Publicação</Button>
+      <RunPipelineButton projectId={projectId} projectName={space?.projectName} />
       <Button size="sm" variant="outline" className="gap-1.5" onClick={() => install.mutate()} disabled={install.isPending}>
         {install.isPending ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <RocketLaunchIcon className="h-4 w-4" />}Esteiras da KB
       </Button>
@@ -409,4 +412,46 @@ function HistoryDialog({ open, onOpenChange, doc, onRestore }: { open: boolean; 
       {content.data && <DialogFooter><Button variant="outline" className="gap-1.5" onClick={() => onRestore(content.data!.content)}><ArrowCounterClockwiseIcon className="h-4 w-4" />Restaurar no editor</Button></DialogFooter>}
     </DialogContent>
   </Dialog>;
+}
+
+/** Runs a pipeline on the whole project, without a card (e.g. documenting the project from scratch). */
+function RunPipelineButton({ projectId, projectName }: { projectId?: string; projectName?: string }) {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [workflowId, setWorkflowId] = useState<string>();
+  const [title, setTitle] = useState("");
+  const [extra, setExtra] = useState("");
+  const workflows = useQuery({ queryKey: ["ai-workflows"], queryFn: aiApi.workflows, enabled: open });
+  useEffect(() => {
+    if (!workflowId && workflows.data?.length)
+      setWorkflowId((workflows.data.find((w) => /document/i.test(w.name)) ?? workflows.data.find((w) => w.isDefault) ?? workflows.data[0]).id);
+  }, [workflows.data, workflowId]);
+  const start = useMutation({
+    mutationFn: () => aiApi.start({ projectId, workflowId, title: title.trim() || undefined, extraInstructions: extra.trim() || undefined }),
+    onSuccess: (run) => { setOpen(false); toast({ title: `Run enfileirado: ${run.itemKey}`, description: run.title }); navigate(`/app/ai/runs/${run.id}`); },
+    onError: (e: Error) => toast({ title: "Não foi possível iniciar", description: runError(e), variant: "destructive" }),
+  });
+  return <>
+    <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setOpen(true)} disabled={!projectId}><PlayIcon className="h-4 w-4" />Rodar esteira</Button>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rodar esteira sem card</DialogTitle>
+          <DialogDescription>O run trabalha sobre o projeto {projectName ?? ""} inteiro, no repositório padrão dele. Sem card, não há comentários nem mudança de estado: o andamento fica no log do run.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div className="space-y-1.5"><Label>Esteira</Label>
+            <Select value={workflowId} onValueChange={setWorkflowId}>
+              <SelectTrigger><SelectValue placeholder={workflows.isLoading ? "Carregando…" : "Escolha a esteira"} /></SelectTrigger>
+              <SelectContent>{workflows.data?.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}</SelectContent>
+            </Select></div>
+          <div className="space-y-1.5"><Label>Título (opcional)</Label><Input value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Documentar o projeto do zero" /></div>
+          <div className="space-y-1.5"><Label>Instruções extras (opcional)</Label><Textarea value={extra} maxLength={8000} rows={4} onChange={(e) => setExtra(e.target.value)} placeholder="Ex.: comece pelos módulos de faturamento" /></div>
+        </div>
+        <DialogFooter><Button onClick={() => start.mutate()} disabled={!workflowId || start.isPending} className="gap-1.5">
+          {start.isPending ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <PlayIcon className="h-4 w-4" />}Dar play</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </>;
 }

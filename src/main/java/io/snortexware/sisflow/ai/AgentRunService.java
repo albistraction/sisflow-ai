@@ -86,7 +86,11 @@ public class AgentRunService {
     // ── Start ("play") ────────────────────────────────────────────────────────
 
     @Transactional
-    public AgentRun start(UUID tenantId, UUID userId, AiDtos.StartRunRequest req) {
+    public AgentRun start(UUID tenantId, UUID userId, AiDtos.StartRunRequest req) { return start(tenantId, userId, req, null); }
+
+    /** customerScope: set for an agent token bound to one customer; it reaches only that customer's projects. */
+    @Transactional
+    public AgentRun start(UUID tenantId, UUID userId, AiDtos.StartRunRequest req, UUID customerScope) {
         if (!authorization.isDeveloperOrAbove(userId)) throw AiException.forbidden();
         AgentWorkflow workflow = workflowService.resolveForRun(tenantId, userId, req.workflowId());
         AdoConnection connection = req.adoConnectionId() == null ? null : adoConnections.get(tenantId, req.adoConnectionId());
@@ -121,6 +125,21 @@ public class AgentRunService {
             title = wi.title() == null ? "Work item " + wi.id() : wi.title();
             run.source(AgentRun.Source.ADO).adoConnectionId(connection.getId()).adoWorkItemId(wi.id())
                     .taskContext(taskContext.forAdoItem(connection, wi, key));
+        } else if (req.projectId() != null) {
+            // No card: the run works on the project as a whole (documentation, audits, chores).
+            io.snortexware.sisflow.entities.Project p = projects.findByIdAndTenantId(req.projectId(), tenantId)
+                    .orElseThrow(() -> AiException.notFound("PROJECT"));
+            io.snortexware.sisflow.entities.Customer owner = RepositoryService.customerOf(p);
+            if (customerScope != null && (owner == null || !customerScope.equals(owner.getId()))) throw AiException.notFound("PROJECT");
+            String clean = p.getProjectKey() == null ? "" : p.getProjectKey().replaceAll("[^A-Za-z0-9]", "");
+            String prefix = (clean.isEmpty() ? "PROJ" : clean) + "-";
+            ensureNoActiveRun(tenantId, userId, r -> r.getSource() == AgentRun.Source.PROJECT
+                    && workflow.getId().equals(r.getWorkflowId()) && r.getItemKey().startsWith(prefix));
+            project = p;
+            key = prefix + java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")
+                    .format(java.time.LocalDateTime.now(java.time.ZoneOffset.UTC));
+            title = blank(req.title()) != null ? req.title().trim() : workflow.getName() + " — " + p.getName();
+            run.source(AgentRun.Source.PROJECT).taskContext(taskContext.forProject(p, key, title));
         } else {
             throw AiException.badRequest("RUN_SOURCE_REQUIRED");
         }
@@ -364,6 +383,11 @@ public class AgentRunService {
     @Transactional
     public void comment(AgentToken token, UUID runId, String markdown) {
         AgentRun run = activeForRunner(token, runId);
+        if (run.getSource() == AgentRun.Source.PROJECT) {
+            // No card to comment on: the comment stays in the run's log.
+            log(run.getId(), run.getCurrentStep(), "INFO", "COMMENT", truncate(markdown, 8000));
+            return;
+        }
         if (run.getSource() == AgentRun.Source.ADO) {
             ado.addComment(adoConnections.get(run.getTenantId(), run.getAdoConnectionId()), run.getAdoWorkItemId(), markdown);
         } else {
@@ -379,6 +403,10 @@ public class AgentRunService {
     @Transactional
     public String setState(AgentToken token, UUID runId, String requested) {
         AgentRun run = activeForRunner(token, runId);
+        if (run.getSource() == AgentRun.Source.PROJECT) {
+            log(run.getId(), run.getCurrentStep(), "INFO", "STATE", "Run sem card: mudança de estado " + requested + " ignorada.");
+            return null;
+        }
         if (run.getSource() == AgentRun.Source.ADO) {
             AdoConnection c = adoConnections.get(run.getTenantId(), run.getAdoConnectionId());
             String state = switch (requested.trim()) {
@@ -615,6 +643,7 @@ public class AgentRunService {
 
     private String sourceUrl(AgentRun run) {
         if (run.getSource() == AgentRun.Source.SISFLOW) return appBaseUrl + "/app/tickets/" + run.getTicketId();
+        if (run.getSource() == AgentRun.Source.PROJECT) return null;
         if (run.getAdoConnectionId() == null) return null;
         return adoConnections.list(run.getTenantId()).stream().filter(c -> c.getId().equals(run.getAdoConnectionId())).findFirst()
                 .map(c -> c.getOrganizationUrl() + "/" + AdoClient.enc(c.getProjectName()) + "/_workitems/edit/" + run.getAdoWorkItemId())

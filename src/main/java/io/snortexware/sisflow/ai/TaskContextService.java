@@ -136,6 +136,19 @@ public class TaskContextService {
     }
 
     /** Context of a work item that exists only in Azure DevOps (not mirrored as a card). */
+    /** Context of a run with no card: the project itself is the task. */
+    public String forProject(io.snortexware.sisflow.entities.Project p, String key, String title) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("# ").append(key).append(" — ").append(title).append("\n\n");
+        sb.append("- Origem: projeto (run sem card)\n");
+        line(sb, "Projeto", p.getName());
+        line(sb, "Chave do projeto", p.getProjectKey());
+        section(sb, "Descrição do projeto", p.getDescription());
+        section(sb, "Sobre este run", "Não há card: o trabalho é sobre o projeto inteiro, conforme o workflow e as instruções extras. "
+                + "Não há card para comentar nem mover; registre o andamento no log do run.");
+        return truncate(sb.toString(), MAX);
+    }
+
     public String forAdoItem(AdoConnection connection, AdoClient.WorkItem wi, String key) {
         StringBuilder sb = new StringBuilder();
         sb.append("# ").append(key).append(" — ").append(wi.title()).append("\n\n");

@@ -81,6 +81,7 @@ public class RunInsightsService {
         Set<String> seen = new HashSet<>();
         List<AiDtos.PrPipelineView> out = new ArrayList<>();
         for (AgentRun run : runRepository.findByTenantIdAndPrChecksStatusIsNotNullOrderByCreatedAtDesc(tenantId, PageRequest.of(0, 300))) {
+            if (run.getSource() == AgentRun.Source.PROJECT) continue; // no card on the board
             String key = run.getTicketId() != null ? "t:" + run.getTicketId() : "a:" + run.getAdoConnectionId() + ":" + run.getAdoWorkItemId();
             if (seen.add(key)) view(run).ifPresent(out::add);
         }
