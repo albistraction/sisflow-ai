@@ -1,0 +1,71 @@
+{
+  "$id": "https://sisflow.dev/kb/spec/template.v1.json",
+  "title": "SisFlow KB · modelo de documentação (v1)",
+  "description": "Como a documentação de um projeto é escrita: que tipos de documento existem, onde ficam, que metadados levam, que seções têm (e para quem cada uma é: negócio ou técnico) e as regras de escrita. A IA segue o modelo ao gerar e ao atualizar; o editor usa o modelo para montar o formulário.",
+  "type": "object",
+  "required": ["specVersion", "id", "version", "name", "docTypes"],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": {} },
+  "properties": {
+    "specVersion": { "const": "sisflow.kb.template/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$", "description": "dono/nome: sisflow/padrao, acme/manual-interno." },
+    "version": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "language": { "type": "string", "description": "Idioma da documentação (pt-BR, en…)." },
+    "rules": {
+      "type": "array", "items": { "type": "string", "minLength": 1 },
+      "description": "Regras de escrita que valem para todos os documentos."
+    },
+    "docTypes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/docType" } }
+  },
+  "$defs": {
+    "docType": {
+      "type": "object",
+      "required": ["type", "name", "path", "sections"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Vai no frontmatter de cada documento (type: flow)." },
+        "name": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "description": "Quando existe um documento deste tipo (\"um por fluxo de negócio, do gatilho à saída\")." },
+        "path": { "type": "string", "pattern": "\\.md$", "description": "Onde fica, relativo à raiz da KB. Aceita {id} e {module}: flows/{id}.md." },
+        "from": {
+          "enum": ["schema.table", "schema.view", "schema.routine", "schema.domain", "schema.module", "schema.database"],
+          "description": "Gerado a partir do schema canônico: um documento por item. Campos de estrutura (colunas, chaves) saem sem IA; a IA escreve só o que pede interpretação."
+        },
+        "frontmatter": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/field" },
+          "description": "Metadados além de type e id (que todo documento tem)."
+        },
+        "sections": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/section" } },
+        "rules": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "example": { "type": "string", "description": "Documento de exemplo, relativo ao template.yml. É o que mais ajuda a IA a acertar o tom." }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["string", "string[]", "integer", "boolean", "date", "enum"] },
+        "required": { "type": "boolean" },
+        "values": { "type": "array", "items": { "type": "string" }, "description": "type enum: valores aceitos." },
+        "description": { "type": "string" }
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": ["id", "heading", "audience"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "heading": { "type": "string", "minLength": 1, "description": "Título como aparece no documento. Vazio não: a seção de abertura usa o título do doc." },
+        "audience": { "enum": ["business", "technical", "both"], "description": "Página pública 'só negócio' omite as technical." },
+        "required": { "type": "boolean" },
+        "guidance": { "type": "string", "description": "O que escrever aqui. A IA segue; o editor mostra como dica." }
+      }
+    }
+  }
+}

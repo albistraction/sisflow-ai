@@ -1,0 +1,123 @@
+specVersion: sisflow.kb.template/1
+id: sisflow/padrao
+version: 1
+name: SisFlow padrão
+description: >
+  Visão geral, módulos, fluxos de ponta a ponta, mapa do banco, decisões e glossário.
+  Escrito para ser lido por quem chega no sistema agora (pessoa ou IA): primeiro o que
+  acontece e por quê, depois onde está no código.
+language: pt-BR
+rules:
+  - Comece pelo negócio. A primeira frase de todo documento diz o que a coisa faz para quem usa o sistema.
+  - Escreva para um analista que não conhece o código. Termos técnicos, só quando necessários, e explicados na primeira vez.
+  - Código é referência, não texto principal. Cite arquivo:linha em blocos recolhidos (<details>), nunca cole classes inteiras.
+  - Toda regra de negócio diz de onde veio quando se sabe (card, decisão, pessoa). Regra sem origem conhecida vai como "origem não registrada".
+  - Não invente. O que foi deduzido e não confirmado é marcado como suposição; o que não se descobriu vai em "Perguntas em aberto".
+  - Valores codificados (status, tipos) sempre em tabela com o significado de cada código.
+  - Links entre documentos pelo caminho relativo (../tables/TB_NOTA.md), para funcionarem no Git e no SisFlow.
+  - Um documento por assunto. Se uma seção cresce além de uma tela, ela vira documento próprio e a seção vira link.
+
+docTypes:
+  - type: overview
+    name: Visão geral
+    purpose: Um por projeto. Porta de entrada da documentação.
+    path: README.md
+    sections:
+      - { id: resumo, heading: O que é, audience: business, required: true, guidance: "Dois parágrafos: para quem é o sistema, que problema resolve, quais os grandes processos." }
+      - { id: modulos, heading: Módulos, audience: both, required: true, guidance: "Tabela: módulo, o que faz em uma frase, link." }
+      - { id: fluxos, heading: Fluxos principais, audience: business, guidance: "Os 5 a 10 fluxos que mais importam, com link." }
+      - { id: arquitetura, heading: Como é construído, audience: technical, guidance: "Componentes, linguagens, banco, integrações externas. Um diagrama se ajudar." }
+      - { id: comecar, heading: Por onde começar, audience: technical, guidance: "Como rodar, onde ficam as coisas, convenções do repositório." }
+
+  - type: module
+    name: Módulo
+    purpose: Um por área do sistema (faturamento, estoque…). Curto; aponta para fluxos e tabelas.
+    path: modules/{id}.md
+    frontmatter:
+      title: { type: string, required: true }
+      covers: { type: "string[]", required: true, description: "Globs de código que pertencem ao módulo. É o que liga um PR aos documentos que ele afeta." }
+      owners: { type: "string[]", description: "Pessoas ou time responsáveis." }
+    sections:
+      - { id: resumo, heading: O que faz, audience: business, required: true, guidance: "Uma frase, depois um parágrafo com as responsabilidades." }
+      - { id: regras, heading: Regras de negócio, audience: business, guidance: "Lista das regras que valem para o módulo todo, com a origem." }
+      - { id: fluxos, heading: Fluxos, audience: both, required: true, guidance: "Tabela: fluxo, gatilho, link." }
+      - { id: dados, heading: Dados, audience: technical, guidance: "Tabelas do módulo com link, e o diagrama ER do módulo." }
+      - { id: integracoes, heading: Integrações, audience: technical, guidance: "Sistemas externos, filas, arquivos trocados." }
+      - { id: historico, heading: Histórico, audience: both, guidance: "Uma linha por mudança relevante: data, o quê, card/PR." }
+
+  - type: flow
+    name: Fluxo
+    purpose: Um por processo de negócio, do gatilho à última saída. É o documento mais importante.
+    path: flows/{id}.md
+    example: examples/flow.md
+    frontmatter:
+      title: { type: string, required: true }
+      module: { type: string, required: true }
+      entrypoints: { type: "string[]", required: true, description: "Onde começa: rota HTTP, tela, job, fila, trigger." }
+      tables: { type: "string[]", description: "Tabelas lidas ou gravadas." }
+      confidence: { type: enum, values: [alta, media, baixa], required: true, description: "Quanto foi confirmado no código ou por uma pessoa." }
+    sections:
+      - { id: resumo, heading: Em uma frase, audience: business, required: true, guidance: "O que acontece, para quem, com qual resultado. Logo abaixo: Entrada, Saída e Dispara por." }
+      - { id: diagrama, heading: Visão geral, audience: both, required: true, guidance: "Diagrama de sequência Mermaid com os atores e sistemas, só os passos principais." }
+      - { id: linha-do-tempo, heading: Linha do tempo, audience: both, required: true, guidance: "Passos numerados, na ordem em que acontecem. Cada passo: o que acontece e por quê (negócio); Entra / Lê / Grava / Sai; o que pode dar errado; e o código num <details>." }
+      - { id: alternativos, heading: Caminhos alternativos e erros, audience: both, required: true, guidance: "Tabela: situação → o que acontece. Inclui reprocessamento e contingência." }
+      - { id: efeitos, heading: Efeitos colaterais, audience: technical, required: true, guidance: "Tudo que muda fora do passo principal: tabelas gravadas, eventos publicados, e-mails, arquivos, chamadas externas." }
+      - { id: perguntas, heading: Perguntas em aberto, audience: both, guidance: "O que não se conseguiu confirmar. Cada pergunta diz onde se procurou." }
+    rules:
+      - Nenhum passo sem entrada e saída explícitas.
+      - Nomes de tabela linkam para o documento da tabela.
+      - Se o fluxo chama outro fluxo, linke em vez de repetir.
+
+  - type: table
+    name: Tabela
+    purpose: Uma por tabela do banco. Estrutura sai do schema canônico; a IA escreve o significado.
+    path: database/{module}/{id}.md
+    from: schema.table
+    example: examples/table.md
+    frontmatter:
+      database: { type: string, required: true }
+      module: { type: string }
+    sections:
+      - { id: resumo, heading: Em uma frase, audience: business, required: true, guidance: "O que uma linha representa e quando ela nasce e morre. Depois: volume aproximado, se conhecido, e a chave." }
+      - { id: colunas, heading: Colunas, audience: technical, required: true, guidance: "Tabela: coluna, tipo, significado, regras. Domínio de valores expandido. Dado sensível marcado com 🔒." }
+      - { id: relacionamentos, heading: Relacionamentos, audience: both, required: true, guidance: "Tabelas ligadas, com cardinalidade e link. Relações que só existem na aplicação marcadas como tal." }
+      - { id: quem-usa, heading: Quem usa, audience: both, guidance: "Tabela: fluxo, operação (lê, grava, atualiza qual coluna, em que passo). Responde \"se eu mexer aqui, o que quebra?\"." }
+      - { id: objetos, heading: Objetos no banco, audience: technical, guidance: "Triggers, procedures e views que tocam a tabela." }
+      - { id: historico, heading: Histórico, audience: technical, guidance: "Mudanças de estrutura: versão/migration, o quê, card." }
+
+  - type: db-object
+    name: Objeto do banco
+    purpose: Procedures, functions, triggers e jobs com regra de negócio. Escrito como um fluxo curto.
+    path: database/{module}/{id}.md
+    from: schema.routine
+    frontmatter:
+      database: { type: string, required: true }
+      kind: { type: enum, values: [procedure, function, trigger, job, package], required: true }
+    sections:
+      - { id: resumo, heading: Em uma frase, audience: business, required: true }
+      - { id: quando, heading: Quando roda, audience: both, required: true, guidance: "Quem chama, em que evento ou horário." }
+      - { id: passos, heading: O que faz, audience: both, required: true, guidance: "Passos como na linha do tempo de um fluxo." }
+      - { id: efeitos, heading: Efeitos colaterais, audience: technical }
+
+  - type: decision
+    name: Decisão
+    purpose: Uma por decisão de negócio ou técnica que alguém vai perguntar "por que é assim?".
+    path: decisions/{id}.md
+    frontmatter:
+      title: { type: string, required: true }
+      date: { type: date, required: true }
+      status: { type: enum, values: [proposta, aceita, substituida, revogada], required: true }
+      cards: { type: "string[]", description: "Cards e PRs de origem." }
+    sections:
+      - { id: contexto, heading: Contexto, audience: business, required: true, guidance: "O problema e as restrições na época." }
+      - { id: decisao, heading: Decisão, audience: both, required: true }
+      - { id: motivo, heading: Por quê, audience: both, required: true, guidance: "Alternativas consideradas e por que foram descartadas." }
+      - { id: consequencias, heading: Consequências, audience: both }
+
+  - type: glossary
+    name: Glossário
+    purpose: Um por projeto. Termos de negócio e abreviações de nomes (CD = código, VL = valor).
+    path: glossary.md
+    sections:
+      - { id: termos, heading: Termos, audience: business, required: true, guidance: "Tabela: termo, significado, onde aparece." }
+      - { id: abreviacoes, heading: Abreviações em nomes, audience: technical, guidance: "Tabela: abreviação, significado. Usada para ler nomes de tabela e coluna." }

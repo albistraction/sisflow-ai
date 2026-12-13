@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<Mod sg="FAT" nome="Faturamento">
+  <Dom id="ST_PED" rot="Situação do pedido">
+    <Val c="A" d="Aberto"/>
+    <Val c="P" d="Aprovado"/>
+    <Val c="F" d="Faturado"/>
+    <Val c="C" d="Cancelado"/>
+  </Dom>
+  <Dom id="ST_NOTA" rot="Situação da nota">
+    <Val c="E" d="Emitida"/>
+    <Val c="A" d="Autorizada"/>
+    <Val c="C" d="Cancelada"/>
+    <Val c="X" d="Contingência"/>
+  </Dom>
+
+  <Ent id="PED" rot="Pedido de venda" herda="AUD">
+    <Desc><![CDATA[Pedido do cliente. Só pedidos aprovados (P) podem ser faturados.]]></Desc>
+    <Cpo n="CD_PED" t="N" tam="10" pk="S" rot="Número do pedido"/>
+    <Cpo n="CD_CLI" t="N" tam="10" obr="S" rot="Cliente">
+      <Ref ent="CLI"/>
+    </Cpo>
+    <Cpo n="DT_EMI" t="D" obr="S" rot="Data de emissão"/>
+    <Cpo n="ST_PED" t="C" tam="1" obr="S" dom="ST_PED" pad="A" rot="Situação"/>
+    <Cpo n="VL_TOT" t="N" tam="15" dec="2" rot="Valor total"/>
+    <Cpo n="DS_OBS" t="M" rot="Observações"/>
+    <Idx n="IX_PED_CLI" cpos="CD_CLI,DT_EMI" uni="N"/>
+  </Ent>
+
+  <Ent id="PEDI" tab="TB_PED_ITEM" rot="Item do pedido">
+    <Cpo n="CD_PED" t="N" tam="10" pk="S" rot="Pedido">
+      <Ref ent="PED"/>
+    </Cpo>
+    <Cpo n="NR_SEQ" t="N" tam="4" pk="S" rot="Sequência do item"/>
+    <Cpo n="CD_PRD" t="N" tam="10" obr="S" rot="Produto">
+      <Ref ent="PRD"/>
+    </Cpo>
+    <Cpo n="QT_ITE" t="N" tam="12" dec="3" obr="S" rot="Quantidade"/>
+    <Cpo n="VL_UNI" t="N" tam="15" dec="2" obr="S" rot="Preço unitário praticado"/>
+    <Cpo n="VL_TOT" t="N" tam="15" dec="2" calc="S" rot="Total do item (calculado)"/>
+  </Ent>
+
+  <Ent id="NF" tab="TB_NOTA" rot="Nota fiscal" herda="AUD">
+    <Desc><![CDATA[Uma linha por NF-e emitida, da emissão até a autorização ou cancelamento.]]></Desc>
+    <Cpo n="ID_NOTA" t="N" tam="18" pk="S" seq="SQ_NOTA" rot="Identificador da nota"/>
+    <Cpo n="CD_PED" t="N" tam="10" obr="S" rot="Pedido de origem">
+      <Ref ent="PED"/>
+    </Cpo>
+    <Cpo n="NR_NOTA" t="N" tam="9" obr="S" rot="Número da nota"/>
+    <Cpo n="ST_NOTA" t="C" tam="1" obr="S" dom="ST_NOTA" pad="E" rot="Situação"/>
+    <Cpo n="NR_CPF_DEST" t="C" tam="14" sens="S" rot="CPF do destinatário"/>
+    <Cpo n="VL_TOT" t="N" tam="15" dec="2" obr="S" rot="Valor total com impostos"/>
+  </Ent>
+
+  <Visao id="VW_PED_ABERTO" rot="Pedidos em aberto">
+    <Sql><![CDATA[SELECT p.CD_PED, p.CD_CLI, c.NM_CLI, p.VL_TOT FROM TB_PED p JOIN TB_CLI c ON c.CD_CLI = p.CD_CLI WHERE p.ST_PED IN ('A', 'P')]]></Sql>
+  </Visao>
+</Mod>

@@ -1,7 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import path from "node:path";
 import { createClient, sleep } from "./api.js";
+import { assertInside } from "./kb/files.js";
 
 const text = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const PERMISSION_MODES = ["acceptEdits", "auto", "plan", "manual", "dontAsk", "bypassPermissions"];
@@ -136,6 +138,23 @@ export async function startMcp(config) {
         return saved("atualizado", await api.updateWorkflow(workflowId, { ...current, ...changes }));
       });
   }
+
+  tool("sisflow_kb_profile", "Perfil estrutural de arquivos num formato desconhecido (XML, JSON, YAML), lido em streaming: árvore de elementos/chaves com contagens, presença, tipos de valor, exemplos, [arquivo:linha] da primeira ocorrência e possíveis referências entre campos (Ref@ent → Ent@id). Use para entender um formato próprio (ex.: o XML que gera o banco) sem ler os arquivos inteiros; depois leia só os trechos que o perfil apontar.",
+    {
+      paths: z.array(z.string().min(1).max(1000)).min(1).max(50).describe("Arquivos, pastas ou globs (estrutura/**/*.xml), relativos a cwd."),
+      cwd: z.string().max(1000).optional().describe("Pasta base (padrão: a pasta de trabalho). Dentro de um run, os arquivos precisam estar nela."),
+      samples: z.number().int().min(1).max(20).optional().describe("Exemplos por campo (padrão 5)."),
+      format: z.enum(["xml", "json", "yaml"]).optional().describe("Força o formato (padrão: pela extensão/conteúdo)."),
+    },
+    async ({ paths, cwd, samples, format }) => {
+      const { profileFiles, renderProfile } = await import("./kb/profile.js");
+      const base = path.resolve(process.cwd(), cwd || ".");
+      // Inside a run the agent reads untrusted card text: keep it to its workspace, so this tool cannot read
+      // what Claude Code's own permissions would not let it (keys, other projects).
+      const root = envRun ? process.cwd() : undefined;
+      if (root) assertInside(root, base);
+      return text(renderProfile(await profileFiles(paths, { cwd: base, root, format, ...(samples ? { samples } : {}) })));
+    });
 
   tool("sisflow_list_ado_work_items", "Lista work items do Azure DevOps (consulta padrão da conexão: abertos e atribuídos a você).",
     { connectionId: z.string().uuid().optional(), top: z.number().int().min(1).max(100).optional() },

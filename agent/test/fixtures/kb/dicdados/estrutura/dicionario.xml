@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Acme Sistemas · DicDados v3 (formato FICTÍCIO, usado só como teste do SisFlow) -->
+<DicDados versao="3" banco="principal" sgbd="postgres">
+  <Incluir arq="cadastros.xml"/>
+  <Incluir arq="faturamento.xml"/>
+
+  <Dom id="SN" rot="Sim/Não">
+    <Val c="S" d="Sim"/>
+    <Val c="N" d="Não"/>
+  </Dom>
+
+  <!-- Entidade base: não vira tabela; quem "herda" recebe os campos no fim -->
+  <EntBase id="AUD" rot="Auditoria">
+    <Cpo n="DT_INC" t="H" obr="S" pad="@agora" rot="Data de inclusão"/>
+    <Cpo n="US_INC" t="C" tam="30" obr="S" rot="Usuário que incluiu"/>
+  </EntBase>
+</DicDados>

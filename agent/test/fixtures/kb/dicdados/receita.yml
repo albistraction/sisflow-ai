@@ -1,0 +1,24 @@
+# Receita de fonte (formato FICTÍCIO, fixture de teste): é o que um cliente escreveria no SisFlow.
+specVersion: sisflow.kb.recipe/1
+id: acme/dicdados
+name: Dicionário DicDados (Acme)
+kind: schema
+description: >
+  O banco é definido no dicionário DicDados: estrutura/dicionario.xml e os arquivos que ele inclui.
+  O projeto "gerador" converte o dicionário em DDL PostgreSQL; ele é a referência de como cada
+  elemento vira tabela, coluna, chave e restrição.
+inputs:
+  - estrutura/**/*.xml
+context:
+  - path: gerador/
+    why: O gerador de DDL. Leia como Ent, EntBase, Cpo, Ref, Idx, Dom e Visao viram SQL.
+truth:
+  type: command
+  command: node gerador/gerar-ddl.js estrutura
+database:
+  name: principal
+  engine: postgres
+rules:
+  - Campos com calc="S" existem só na tela e não vão para o banco; registre-os em x-dicdados da tabela.
+sensitive:
+  - "*CPF*"

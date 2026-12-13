@@ -1,0 +1,191 @@
+{
+  "$id": "https://sisflow.dev/kb/spec/schema.v1.json",
+  "title": "SisFlow KB · schema canônico do banco (v1)",
+  "description": "O que todo adaptador de schema entrega, venha de migration, ORM, DDL, banco vivo ou de um formato próprio do cliente. Campos x-* são livres para o que for específico de cada fonte.",
+  "type": "object",
+  "required": ["specVersion", "source", "databases"],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": {} },
+  "properties": {
+    "specVersion": { "const": "sisflow.kb.schema/1" },
+    "source": {
+      "type": "object",
+      "required": ["adapter", "generatedAt"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "adapter": { "type": "string", "minLength": 1, "description": "Adaptador que gerou, com versão: \"flyway@1\", \"acme/dicdados@1\"." },
+        "generatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T", "description": "ISO-8601." },
+        "commit": { "type": "string", "description": "SHA do repositório de onde as entradas foram lidas, quando houver." },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["path"], "additionalProperties": false,
+            "properties": { "path": { "type": "string", "minLength": 1 }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+          }
+        }
+      }
+    },
+    "databases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/database" } }
+  },
+  "$defs": {
+    "text": { "type": "string" },
+    "names": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "origin": {
+      "type": "object",
+      "description": "Onde o item foi declarado na fonte. É o link de volta que a documentação mostra.",
+      "required": ["file"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "line": { "type": "integer", "minimum": 1 },
+        "element": { "type": "string", "description": "Identificador dentro do arquivo (ex.: Ent[@id='CLI'], V45__nota.sql)." }
+      }
+    },
+    "database": {
+      "type": "object",
+      "required": ["name", "tables"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "Nome lógico, o mesmo usado em kb.yml (ex.: principal)." },
+        "engine": { "type": "string", "description": "postgres, sqlserver, oracle, mysql, db2, sqlite… (livre)." },
+        "description": { "$ref": "#/$defs/text" },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id"], "additionalProperties": false, "patternProperties": { "^x-": {} },
+            "properties": { "id": { "type": "string", "minLength": 1 }, "name": { "type": "string" }, "description": { "type": "string" } }
+          }
+        },
+        "tables": { "type": "array", "items": { "$ref": "#/$defs/table" } },
+        "views": { "type": "array", "items": { "$ref": "#/$defs/view" } },
+        "routines": { "type": "array", "items": { "$ref": "#/$defs/routine" } },
+        "sequences": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["name"], "additionalProperties": false, "patternProperties": { "^x-": {} },
+            "properties": { "name": { "type": "string", "minLength": 1 }, "schema": { "type": "string" }, "description": { "type": "string" }, "origin": { "$ref": "#/$defs/origin" } }
+          }
+        },
+        "domains": { "type": "array", "items": { "$ref": "#/$defs/domain" } }
+      }
+    },
+    "table": {
+      "type": "object",
+      "required": ["name", "columns"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "Nome físico, como está no banco." },
+        "schema": { "type": "string", "description": "Schema/owner do banco (dbo, public…), quando houver." },
+        "module": { "type": "string", "description": "id de databases[].modules, quando a fonte agrupa." },
+        "label": { "type": "string", "description": "Nome de negócio curto (\"Nota fiscal\")." },
+        "description": { "$ref": "#/$defs/text" },
+        "columns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/column" } },
+        "primaryKey": { "$ref": "#/$defs/names" },
+        "foreignKeys": { "type": "array", "items": { "$ref": "#/$defs/foreignKey" } },
+        "indexes": { "type": "array", "items": { "$ref": "#/$defs/index" } },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["expression"], "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "expression": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "origin": { "$ref": "#/$defs/origin" }
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": ["name", "type", "nullable"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1, "description": "Tipo físico no banco: varchar(120), numeric(15,2), bigint…" },
+        "nullable": { "type": "boolean" },
+        "default": { "type": ["string", "null"], "description": "Expressão padrão como o banco a vê (CURRENT_TIMESTAMP, 'S', nextval('SQ_NOTA'))." },
+        "label": { "type": "string" },
+        "description": { "$ref": "#/$defs/text" },
+        "domain": { "type": "string", "description": "id de databases[].domains: os valores aceitos." },
+        "sensitive": { "type": "boolean", "description": "Dado pessoal ou sigiloso (LGPD): mascarado em páginas públicas." },
+        "origin": { "$ref": "#/$defs/origin" }
+      }
+    },
+    "foreignKey": {
+      "type": "object",
+      "required": ["columns", "references"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "name": { "type": "string" },
+        "columns": { "$ref": "#/$defs/names" },
+        "references": {
+          "type": "object", "required": ["table", "columns"], "additionalProperties": false,
+          "properties": { "table": { "type": "string", "minLength": 1 }, "schema": { "type": "string" }, "columns": { "$ref": "#/$defs/names" } }
+        },
+        "onDelete": { "enum": ["cascade", "restrict", "set null", "set default", "no action"] },
+        "enforced": { "type": "boolean", "description": "false quando a relação existe só na aplicação (não há constraint no banco)." }
+      }
+    },
+    "index": {
+      "type": "object",
+      "required": ["name", "columns"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": { "name": { "type": "string", "minLength": 1 }, "columns": { "$ref": "#/$defs/names" }, "unique": { "type": "boolean" } }
+    },
+    "view": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "schema": { "type": "string" },
+        "module": { "type": "string" },
+        "label": { "type": "string" },
+        "description": { "$ref": "#/$defs/text" },
+        "definition": { "type": "string", "description": "SQL da view." },
+        "origin": { "$ref": "#/$defs/origin" }
+      }
+    },
+    "routine": {
+      "type": "object",
+      "required": ["name", "kind"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["procedure", "function", "trigger", "job", "package"] },
+        "schema": { "type": "string" },
+        "module": { "type": "string" },
+        "table": { "type": "string", "description": "trigger: tabela em que dispara." },
+        "events": { "type": "array", "items": { "enum": ["insert", "update", "delete", "schedule"] } },
+        "label": { "type": "string" },
+        "description": { "$ref": "#/$defs/text" },
+        "definition": { "type": "string" },
+        "origin": { "$ref": "#/$defs/origin" }
+      }
+    },
+    "domain": {
+      "type": "object",
+      "required": ["id", "values"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "values": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["code"], "additionalProperties": false,
+            "properties": { "code": { "type": "string" }, "label": { "type": "string" }, "description": { "type": "string" } }
+          }
+        },
+        "origin": { "$ref": "#/$defs/origin" }
+      }
+    }
+  }
+}

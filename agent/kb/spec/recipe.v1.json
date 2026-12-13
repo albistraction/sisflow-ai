@@ -1,0 +1,60 @@
+{
+  "$id": "https://sisflow.dev/kb/spec/recipe.v1.json",
+  "title": "SisFlow KB · receita de fonte (v1)",
+  "description": "O que o cliente escreve para o SisFlow criar um adaptador para um formato próprio: de onde ler, onde está o que explica o formato e contra o que conferir. A esteira 'Criar adaptador' lê a receita, perfila as entradas, estuda o contexto, escreve o extrator e o valida.",
+  "type": "object",
+  "required": ["specVersion", "id", "name", "kind", "description", "inputs"],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": {} },
+  "properties": {
+    "specVersion": { "const": "sisflow.kb.recipe/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$", "description": "empresa/formato. Vira o nome do adaptador: acme/dicdados@1." },
+    "name": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["schema"], "description": "O que o adaptador produz. v1: schema (schema.v1.json)." },
+    "description": {
+      "type": "string", "minLength": 20,
+      "description": "Em linguagem natural: o que é o formato e o que já se sabe dele. Não precisa ser completo: o resto a IA descobre lendo o contexto."
+    },
+    "inputs": {
+      "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 },
+      "description": "Arquivos de entrada (caminhos ou globs, relativos ao repositório)."
+    },
+    "context": {
+      "type": "array",
+      "description": "O que explica o formato: o projeto gerador, um manual, um XSD. Cada item tem repo (slug mapeado no runner) e/ou path.",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "repo": { "type": "string", "description": "Outro repositório, como o runner o conhece (sisflow-agent repos list)." },
+          "path": { "type": "string", "description": "Caminho ou glob dentro do repo (ou do repositório atual, sem repo)." },
+          "why": { "type": "string", "description": "O que procurar ali (\"o gerador: como cada elemento vira DDL\")." }
+        }
+      }
+    },
+    "truth": {
+      "type": "object",
+      "description": "Opcional, mas é o que torna o adaptador confiável: uma saída real para comparar com a extração.",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["ddl", "command", "live"] },
+        "path": { "type": "string", "description": "ddl: arquivo .sql com o schema real." },
+        "command": { "type": "string", "description": "command: gera o DDL real (ex.: node gerador/gerar-ddl.js estrutura). Roda só no runner." },
+        "connection": { "type": "string", "description": "live: nome de uma conexão configurada no runner. A credencial nunca vai na receita." }
+      }
+    },
+    "database": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "name": { "type": "string", "minLength": 1 }, "engine": { "type": "string" } },
+      "description": "Valores padrão para databases[0] quando a fonte não os informa."
+    },
+    "rules": {
+      "type": "array", "items": { "type": "string", "minLength": 1 },
+      "description": "Regras já conhecidas, uma por item (\"campos calc=S não existem no banco\"). Têm precedência sobre o que a IA deduzir."
+    },
+    "sensitive": {
+      "type": "array", "items": { "type": "string", "minLength": 1 },
+      "description": "Padrões de nome de coluna com dado pessoal ou sigiloso (*CPF*, *SENHA*), somados ao que a fonte marcar."
+    }
+  }
+}

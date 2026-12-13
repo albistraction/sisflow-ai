@@ -17,6 +17,8 @@
 | `docs/ENVIRONMENT.md` | Variáveis de ambiente |
 | `docs/FRONTEND_UX.md` | Frontend and UX guidelines |
 | `docs/integrations/JENKINS.md` | Integração Jenkins |
+| `docs/kb/README.md` | Base de conhecimento (KB) dos projetos |
+| `docs/kb/SPEC.md` | KB · especificações v1 |
 | `docs/PLAN_REPOSITORIES.md` | Plano: cards, repositórios e runners desacoplados |
 | `docs/README.md` | Documentation |
 | `docs/RELATORIO_2026-12-07.md` | Relatório — 7 de dezembro de 2026 |
@@ -28,4 +30,4 @@
 | `docs/security/SECURITY_AUDIT_2026-08-12.md` | Auditoria de segurança — 2026-08-12 |
 | `docs/USER_GUIDE.md` | Guia rápido de uso |
 
-Total indexed documents: **23**.
+Total indexed documents: **25**.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<Mod sg="CAD" nome="Cadastros">
+  <Dom id="TP_PES" rot="Tipo de pessoa">
+    <Val c="F" d="Física"/>
+    <Val c="J" d="Jurídica"/>
+  </Dom>
+
+  <Ent id="CLI" rot="Cliente" herda="AUD">
+    <Desc><![CDATA[Pessoa física ou jurídica que compra. Um cliente inativo não recebe pedidos novos.]]></Desc>
+    <Cpo n="CD_CLI" t="N" tam="10" pk="S" rot="Código do cliente"/>
+    <Cpo n="NM_CLI" t="C" tam="120" obr="S" rot="Nome / razão social"/>
+    <Cpo n="NR_DOC" t="C" tam="14" obr="S" sens="S" rot="CPF/CNPJ"/>
+    <Cpo n="TP_PES" t="C" tam="1" obr="S" dom="TP_PES" rot="Tipo de pessoa"/>
+    <Cpo n="FL_ATV" t="C" tam="1" obr="S" dom="SN" pad="S" rot="Ativo"/>
+    <Cpo n="VL_LIM" t="N" tam="15" dec="2" rot="Limite de crédito"/>
+    <Cpo n="QT_PED_ABE" t="N" tam="5" calc="S" rot="Pedidos em aberto (calculado na tela)"/>
+    <Idx n="IX_CLI_DOC" cpos="NR_DOC" uni="S"/>
+  </Ent>
+
+  <Ent id="PRD" tab="TB_PRODUTO" rot="Produto">
+    <Cpo n="CD_PRD" t="N" tam="10" pk="S" rot="Código do produto"/>
+    <Cpo n="DS_PRD" t="C" tam="200" obr="S" rot="Descrição"/>
+    <Cpo n="VL_UNI" t="N" tam="15" dec="2" obr="S" rot="Preço unitário"/>
+    <Cpo n="FL_ATV" t="C" tam="1" obr="S" dom="SN" pad="S" rot="Ativo"/>
+    <Cpo n="DS_OBS" t="M" rot="Observações"/>
+  </Ent>
+</Mod>

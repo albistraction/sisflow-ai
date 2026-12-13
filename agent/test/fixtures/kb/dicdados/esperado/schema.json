@@ -1,0 +1,848 @@
+{
+  "specVersion": "sisflow.kb.schema/1",
+  "source": {
+    "adapter": "acme/dicdados@1",
+    "generatedAt": "2026-12-13T00:00:00Z",
+    "inputs": [
+      {
+        "path": "estrutura/cadastros.xml"
+      },
+      {
+        "path": "estrutura/dicionario.xml"
+      },
+      {
+        "path": "estrutura/faturamento.xml"
+      }
+    ]
+  },
+  "databases": [
+    {
+      "name": "principal",
+      "engine": "postgres",
+      "modules": [
+        {
+          "id": "CAD",
+          "name": "Cadastros"
+        },
+        {
+          "id": "FAT",
+          "name": "Faturamento"
+        }
+      ],
+      "tables": [
+        {
+          "name": "TB_CLI",
+          "module": "CAD",
+          "label": "Cliente",
+          "description": "Pessoa física ou jurídica que compra. Um cliente inativo não recebe pedidos novos.",
+          "columns": [
+            {
+              "name": "CD_CLI",
+              "type": "bigint",
+              "nullable": false,
+              "label": "Código do cliente",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 10,
+                "element": "Ent[@id='CLI']/Cpo[@n='CD_CLI']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "10"
+              }
+            },
+            {
+              "name": "NM_CLI",
+              "type": "varchar(120)",
+              "nullable": false,
+              "label": "Nome / razão social",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 11,
+                "element": "Ent[@id='CLI']/Cpo[@n='NM_CLI']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "120"
+              }
+            },
+            {
+              "name": "NR_DOC",
+              "type": "varchar(14)",
+              "nullable": false,
+              "label": "CPF/CNPJ",
+              "sensitive": true,
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 12,
+                "element": "Ent[@id='CLI']/Cpo[@n='NR_DOC']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "14"
+              }
+            },
+            {
+              "name": "TP_PES",
+              "type": "varchar(1)",
+              "nullable": false,
+              "label": "Tipo de pessoa",
+              "domain": "TP_PES",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 13,
+                "element": "Ent[@id='CLI']/Cpo[@n='TP_PES']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "1"
+              }
+            },
+            {
+              "name": "FL_ATV",
+              "type": "varchar(1)",
+              "nullable": false,
+              "default": "'S'",
+              "label": "Ativo",
+              "domain": "SN",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 14,
+                "element": "Ent[@id='CLI']/Cpo[@n='FL_ATV']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "1"
+              }
+            },
+            {
+              "name": "VL_LIM",
+              "type": "numeric(15,2)",
+              "nullable": true,
+              "label": "Limite de crédito",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 15,
+                "element": "Ent[@id='CLI']/Cpo[@n='VL_LIM']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "15",
+                "dec": "2"
+              }
+            },
+            {
+              "name": "DT_INC",
+              "type": "timestamp",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "label": "Data de inclusão",
+              "origin": {
+                "file": "estrutura/dicionario.xml",
+                "line": 14,
+                "element": "EntBase[@id='AUD']/Cpo[@n='DT_INC']"
+              },
+              "x-dicdados": {
+                "t": "H"
+              }
+            },
+            {
+              "name": "US_INC",
+              "type": "varchar(30)",
+              "nullable": false,
+              "label": "Usuário que incluiu",
+              "origin": {
+                "file": "estrutura/dicionario.xml",
+                "line": 15,
+                "element": "EntBase[@id='AUD']/Cpo[@n='US_INC']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "30"
+              }
+            }
+          ],
+          "primaryKey": [
+            "CD_CLI"
+          ],
+          "indexes": [
+            {
+              "name": "IX_CLI_DOC",
+              "columns": [
+                "NR_DOC"
+              ],
+              "unique": true
+            }
+          ],
+          "origin": {
+            "file": "estrutura/cadastros.xml",
+            "line": 8,
+            "element": "Ent[@id='CLI']"
+          },
+          "x-dicdados": {
+            "id": "CLI",
+            "herda": "AUD",
+            "camposCalculados": [
+              "QT_PED_ABE"
+            ]
+          }
+        },
+        {
+          "name": "TB_PRODUTO",
+          "module": "CAD",
+          "label": "Produto",
+          "columns": [
+            {
+              "name": "CD_PRD",
+              "type": "bigint",
+              "nullable": false,
+              "label": "Código do produto",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 21,
+                "element": "Ent[@id='PRD']/Cpo[@n='CD_PRD']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "10"
+              }
+            },
+            {
+              "name": "DS_PRD",
+              "type": "varchar(200)",
+              "nullable": false,
+              "label": "Descrição",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 22,
+                "element": "Ent[@id='PRD']/Cpo[@n='DS_PRD']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "200"
+              }
+            },
+            {
+              "name": "VL_UNI",
+              "type": "numeric(15,2)",
+              "nullable": false,
+              "label": "Preço unitário",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 23,
+                "element": "Ent[@id='PRD']/Cpo[@n='VL_UNI']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "15",
+                "dec": "2"
+              }
+            },
+            {
+              "name": "FL_ATV",
+              "type": "varchar(1)",
+              "nullable": false,
+              "default": "'S'",
+              "label": "Ativo",
+              "domain": "SN",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 24,
+                "element": "Ent[@id='PRD']/Cpo[@n='FL_ATV']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "1"
+              }
+            },
+            {
+              "name": "DS_OBS",
+              "type": "text",
+              "nullable": true,
+              "label": "Observações",
+              "origin": {
+                "file": "estrutura/cadastros.xml",
+                "line": 25,
+                "element": "Ent[@id='PRD']/Cpo[@n='DS_OBS']"
+              },
+              "x-dicdados": {
+                "t": "M"
+              }
+            }
+          ],
+          "primaryKey": [
+            "CD_PRD"
+          ],
+          "origin": {
+            "file": "estrutura/cadastros.xml",
+            "line": 20,
+            "element": "Ent[@id='PRD']"
+          },
+          "x-dicdados": {
+            "id": "PRD"
+          }
+        },
+        {
+          "name": "TB_PED",
+          "module": "FAT",
+          "label": "Pedido de venda",
+          "description": "Pedido do cliente. Só pedidos aprovados (P) podem ser faturados.",
+          "columns": [
+            {
+              "name": "CD_PED",
+              "type": "bigint",
+              "nullable": false,
+              "label": "Número do pedido",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 18,
+                "element": "Ent[@id='PED']/Cpo[@n='CD_PED']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "10"
+              }
+            },
+            {
+              "name": "CD_CLI",
+              "type": "bigint",
+              "nullable": false,
+              "label": "Cliente",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 19,
+                "element": "Ent[@id='PED']/Cpo[@n='CD_CLI']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "10"
+              }
+            },
+            {
+              "name": "DT_EMI",
+              "type": "date",
+              "nullable": false,
+              "label": "Data de emissão",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 22,
+                "element": "Ent[@id='PED']/Cpo[@n='DT_EMI']"
+              },
+              "x-dicdados": {
+                "t": "D"
+              }
+            },
+            {
+              "name": "ST_PED",
+              "type": "varchar(1)",
+              "nullable": false,
+              "default": "'A'",
+              "label": "Situação",
+              "domain": "ST_PED",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 23,
+                "element": "Ent[@id='PED']/Cpo[@n='ST_PED']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "1"
+              }
+            },
+            {
+              "name": "VL_TOT",
+              "type": "numeric(15,2)",
+              "nullable": true,
+              "label": "Valor total",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 24,
+                "element": "Ent[@id='PED']/Cpo[@n='VL_TOT']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "15",
+                "dec": "2"
+              }
+            },
+            {
+              "name": "DS_OBS",
+              "type": "text",
+              "nullable": true,
+              "label": "Observações",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 25,
+                "element": "Ent[@id='PED']/Cpo[@n='DS_OBS']"
+              },
+              "x-dicdados": {
+                "t": "M"
+              }
+            },
+            {
+              "name": "DT_INC",
+              "type": "timestamp",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "label": "Data de inclusão",
+              "origin": {
+                "file": "estrutura/dicionario.xml",
+                "line": 14,
+                "element": "EntBase[@id='AUD']/Cpo[@n='DT_INC']"
+              },
+              "x-dicdados": {
+                "t": "H"
+              }
+            },
+            {
+              "name": "US_INC",
+              "type": "varchar(30)",
+              "nullable": false,
+              "label": "Usuário que incluiu",
+              "origin": {
+                "file": "estrutura/dicionario.xml",
+                "line": 15,
+                "element": "EntBase[@id='AUD']/Cpo[@n='US_INC']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "30"
+              }
+            }
+          ],
+          "primaryKey": [
+            "CD_PED"
+          ],
+          "foreignKeys": [
+            {
+              "name": "FK_TB_PED_CD_CLI",
+              "columns": [
+                "CD_CLI"
+              ],
+              "references": {
+                "table": "TB_CLI",
+                "columns": [
+                  "CD_CLI"
+                ]
+              }
+            }
+          ],
+          "indexes": [
+            {
+              "name": "IX_PED_CLI",
+              "columns": [
+                "CD_CLI",
+                "DT_EMI"
+              ],
+              "unique": false
+            }
+          ],
+          "origin": {
+            "file": "estrutura/faturamento.xml",
+            "line": 16,
+            "element": "Ent[@id='PED']"
+          },
+          "x-dicdados": {
+            "id": "PED",
+            "herda": "AUD"
+          }
+        },
+        {
+          "name": "TB_PED_ITEM",
+          "module": "FAT",
+          "label": "Item do pedido",
+          "columns": [
+            {
+              "name": "CD_PED",
+              "type": "bigint",
+              "nullable": false,
+              "label": "Pedido",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 30,
+                "element": "Ent[@id='PEDI']/Cpo[@n='CD_PED']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "10"
+              }
+            },
+            {
+              "name": "NR_SEQ",
+              "type": "integer",
+              "nullable": false,
+              "label": "Sequência do item",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 33,
+                "element": "Ent[@id='PEDI']/Cpo[@n='NR_SEQ']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "4"
+              }
+            },
+            {
+              "name": "CD_PRD",
+              "type": "bigint",
+              "nullable": false,
+              "label": "Produto",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 34,
+                "element": "Ent[@id='PEDI']/Cpo[@n='CD_PRD']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "10"
+              }
+            },
+            {
+              "name": "QT_ITE",
+              "type": "numeric(12,3)",
+              "nullable": false,
+              "label": "Quantidade",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 37,
+                "element": "Ent[@id='PEDI']/Cpo[@n='QT_ITE']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "12",
+                "dec": "3"
+              }
+            },
+            {
+              "name": "VL_UNI",
+              "type": "numeric(15,2)",
+              "nullable": false,
+              "label": "Preço unitário praticado",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 38,
+                "element": "Ent[@id='PEDI']/Cpo[@n='VL_UNI']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "15",
+                "dec": "2"
+              }
+            }
+          ],
+          "primaryKey": [
+            "CD_PED",
+            "NR_SEQ"
+          ],
+          "foreignKeys": [
+            {
+              "name": "FK_TB_PED_ITEM_CD_PED",
+              "columns": [
+                "CD_PED"
+              ],
+              "references": {
+                "table": "TB_PED",
+                "columns": [
+                  "CD_PED"
+                ]
+              }
+            },
+            {
+              "name": "FK_TB_PED_ITEM_CD_PRD",
+              "columns": [
+                "CD_PRD"
+              ],
+              "references": {
+                "table": "TB_PRODUTO",
+                "columns": [
+                  "CD_PRD"
+                ]
+              }
+            }
+          ],
+          "origin": {
+            "file": "estrutura/faturamento.xml",
+            "line": 29,
+            "element": "Ent[@id='PEDI']"
+          },
+          "x-dicdados": {
+            "id": "PEDI",
+            "camposCalculados": [
+              "VL_TOT"
+            ]
+          }
+        },
+        {
+          "name": "TB_NOTA",
+          "module": "FAT",
+          "label": "Nota fiscal",
+          "description": "Uma linha por NF-e emitida, da emissão até a autorização ou cancelamento.",
+          "columns": [
+            {
+              "name": "ID_NOTA",
+              "type": "bigint",
+              "nullable": false,
+              "default": "nextval('SQ_NOTA')",
+              "label": "Identificador da nota",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 44,
+                "element": "Ent[@id='NF']/Cpo[@n='ID_NOTA']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "18"
+              }
+            },
+            {
+              "name": "CD_PED",
+              "type": "bigint",
+              "nullable": false,
+              "label": "Pedido de origem",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 45,
+                "element": "Ent[@id='NF']/Cpo[@n='CD_PED']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "10"
+              }
+            },
+            {
+              "name": "NR_NOTA",
+              "type": "integer",
+              "nullable": false,
+              "label": "Número da nota",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 48,
+                "element": "Ent[@id='NF']/Cpo[@n='NR_NOTA']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "9"
+              }
+            },
+            {
+              "name": "ST_NOTA",
+              "type": "varchar(1)",
+              "nullable": false,
+              "default": "'E'",
+              "label": "Situação",
+              "domain": "ST_NOTA",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 49,
+                "element": "Ent[@id='NF']/Cpo[@n='ST_NOTA']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "1"
+              }
+            },
+            {
+              "name": "NR_CPF_DEST",
+              "type": "varchar(14)",
+              "nullable": true,
+              "label": "CPF do destinatário",
+              "sensitive": true,
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 50,
+                "element": "Ent[@id='NF']/Cpo[@n='NR_CPF_DEST']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "14"
+              }
+            },
+            {
+              "name": "VL_TOT",
+              "type": "numeric(15,2)",
+              "nullable": false,
+              "label": "Valor total com impostos",
+              "origin": {
+                "file": "estrutura/faturamento.xml",
+                "line": 51,
+                "element": "Ent[@id='NF']/Cpo[@n='VL_TOT']"
+              },
+              "x-dicdados": {
+                "t": "N",
+                "tam": "15",
+                "dec": "2"
+              }
+            },
+            {
+              "name": "DT_INC",
+              "type": "timestamp",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "label": "Data de inclusão",
+              "origin": {
+                "file": "estrutura/dicionario.xml",
+                "line": 14,
+                "element": "EntBase[@id='AUD']/Cpo[@n='DT_INC']"
+              },
+              "x-dicdados": {
+                "t": "H"
+              }
+            },
+            {
+              "name": "US_INC",
+              "type": "varchar(30)",
+              "nullable": false,
+              "label": "Usuário que incluiu",
+              "origin": {
+                "file": "estrutura/dicionario.xml",
+                "line": 15,
+                "element": "EntBase[@id='AUD']/Cpo[@n='US_INC']"
+              },
+              "x-dicdados": {
+                "t": "C",
+                "tam": "30"
+              }
+            }
+          ],
+          "primaryKey": [
+            "ID_NOTA"
+          ],
+          "foreignKeys": [
+            {
+              "name": "FK_TB_NOTA_CD_PED",
+              "columns": [
+                "CD_PED"
+              ],
+              "references": {
+                "table": "TB_PED",
+                "columns": [
+                  "CD_PED"
+                ]
+              }
+            }
+          ],
+          "origin": {
+            "file": "estrutura/faturamento.xml",
+            "line": 42,
+            "element": "Ent[@id='NF']"
+          },
+          "x-dicdados": {
+            "id": "NF",
+            "herda": "AUD"
+          }
+        }
+      ],
+      "views": [
+        {
+          "name": "VW_PED_ABERTO",
+          "module": "FAT",
+          "label": "Pedidos em aberto",
+          "definition": "SELECT p.CD_PED, p.CD_CLI, c.NM_CLI, p.VL_TOT FROM TB_PED p JOIN TB_CLI c ON c.CD_CLI = p.CD_CLI WHERE p.ST_PED IN ('A', 'P')",
+          "origin": {
+            "file": "estrutura/faturamento.xml",
+            "line": 54
+          }
+        }
+      ],
+      "sequences": [
+        {
+          "name": "SQ_NOTA",
+          "origin": {
+            "file": "estrutura/faturamento.xml",
+            "line": 44
+          }
+        }
+      ],
+      "domains": [
+        {
+          "id": "SN",
+          "label": "Sim/Não",
+          "values": [
+            {
+              "code": "S",
+              "label": "Sim"
+            },
+            {
+              "code": "N",
+              "label": "Não"
+            }
+          ],
+          "origin": {
+            "file": "estrutura/dicionario.xml",
+            "line": 7
+          }
+        },
+        {
+          "id": "TP_PES",
+          "label": "Tipo de pessoa",
+          "values": [
+            {
+              "code": "F",
+              "label": "Física"
+            },
+            {
+              "code": "J",
+              "label": "Jurídica"
+            }
+          ],
+          "origin": {
+            "file": "estrutura/cadastros.xml",
+            "line": 3
+          }
+        },
+        {
+          "id": "ST_PED",
+          "label": "Situação do pedido",
+          "values": [
+            {
+              "code": "A",
+              "label": "Aberto"
+            },
+            {
+              "code": "P",
+              "label": "Aprovado"
+            },
+            {
+              "code": "F",
+              "label": "Faturado"
+            },
+            {
+              "code": "C",
+              "label": "Cancelado"
+            }
+          ],
+          "origin": {
+            "file": "estrutura/faturamento.xml",
+            "line": 3
+          }
+        },
+        {
+          "id": "ST_NOTA",
+          "label": "Situação da nota",
+          "values": [
+            {
+              "code": "E",
+              "label": "Emitida"
+            },
+            {
+              "code": "A",
+              "label": "Autorizada"
+            },
+            {
+              "code": "C",
+              "label": "Cancelada"
+            },
+            {
+              "code": "X",
+              "label": "Contingência"
+            }
+          ],
+          "origin": {
+            "file": "estrutura/faturamento.xml",
+            "line": 9
+          }
+        }
+      ]
+    }
+  ]
+}

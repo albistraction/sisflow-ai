@@ -140,9 +140,12 @@
 | `frontend/src/pages/NotFound.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/ResetPassword.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/Welcome.tsx` | Route page: composes product workflows and server state. |
+| `frontend/src/test/breadcrumb.test.ts` | Project source or configuration file. |
 | `frontend/src/test/example.test.ts` | Project source or configuration file. |
+| `frontend/src/test/logo.test.tsx` | Project source or configuration file. |
 | `frontend/src/test/remote-workspace.test.ts` | Project source or configuration file. |
 | `frontend/src/test/setup.ts` | Project source or configuration file. |
+| `frontend/src/test/sidebar-flyout.test.tsx` | Project source or configuration file. |
 | `frontend/src/vite-env.d.ts` | Project source or configuration file. |
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/application/AuthApplicationService.java` | Project source or configuration file. |
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/application/AuthPersistence.java` | Project source or configuration file. |
@@ -535,4 +538,4 @@
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **530**.
+Total indexed source files: **533**.

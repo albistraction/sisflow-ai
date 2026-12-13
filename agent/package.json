@@ -4,7 +4,7 @@
   "description": "SisFlow AI runner: monitors the SisFlow pipeline, executes workflows with Claude Code and exposes an MCP server.",
   "type": "module",
   "bin": { "sisflow-agent": "bin/sisflow-agent.js" },
-  "files": ["bin", "src", "README.md"],
+  "files": ["bin", "src", "kb", "README.md"],
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.0",
+    "yaml": "^2.9.1",
     "zod": "^3.25.0"
   },
   "license": "MIT"
