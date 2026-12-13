@@ -74,7 +74,8 @@ export function githubWorkflow(root) {
   return `# SisFlow · base de conhecimento
 # - push na main: espelha ${root}/ no SisFlow (busca, editor, páginas públicas). Sem IA.
 # - pull request (opcional, liga com a variável SISFLOW_KB_AI=true): a IA atualiza a documentação afetada pelo PR.
-# Segredos: SISFLOW_TOKEN (token sfa_ da Esteira de IA → Tokens) e, para a IA, ANTHROPIC_API_KEY. Variável: SISFLOW_URL.
+# Segredos: SISFLOW_TOKEN (token sfa_ da Esteira de IA → Tokens) e, para a IA, ANTHROPIC_API_KEY.
+# SISFLOW_URL: endereço do SisFlow, como variável ou segredo.
 name: SisFlow KB
 
 on:
@@ -95,7 +96,7 @@ jobs:
       - name: Espelhar a documentação no SisFlow
         run: node .sisflow/kb/sync.mjs
         env:
-          SISFLOW_URL: \${{ vars.SISFLOW_URL }}
+          SISFLOW_URL: \${{ vars.SISFLOW_URL || secrets.SISFLOW_URL }}
           SISFLOW_TOKEN: \${{ secrets.SISFLOW_TOKEN }}
 
   update:
@@ -144,7 +145,7 @@ import path from "node:path";
 const base = (process.env.SISFLOW_URL || "").replace(/\\/+$/, "");
 const url = /\\/api$/.test(base) ? base : \`\${base}/api\`;
 const token = process.env.SISFLOW_TOKEN;
-if (!base || !token) { console.error("Defina SISFLOW_URL (variável) e SISFLOW_TOKEN (segredo)."); process.exit(1); }
+if (!base || !token) { console.error("Defina SISFLOW_URL (variável ou segredo) e SISFLOW_TOKEN (segredo) em Settings → Secrets and variables → Actions."); process.exit(1); }
 const cfgText = fs.existsSync(".sisflow/kb.yml") ? fs.readFileSync(".sisflow/kb.yml", "utf8") : "";
 const root = (/^root:\\s*["']?([^"'\\n#]+)/m.exec(cfgText)?.[1] || "docs/kb").trim().replace(/\\/+$/, "");
 const projectId = /^projectId:\\s*["']?([0-9a-f-]{36})/m.exec(cfgText)?.[1];
