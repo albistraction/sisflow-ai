@@ -260,6 +260,8 @@
 | `src/main/java/io/snortexware/sisflow/ai/RunnerGitAccountService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerPreference.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerPreferenceRepository.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunnerProjectDefault.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunnerProjectDefaultRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunNotifier.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/TaskContextService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/WorkflowDefinition.java` | Project source or configuration file. |
@@ -569,4 +571,4 @@
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **564**.
+Total indexed source files: **566**.

@@ -159,7 +159,8 @@ public class AgentRunService {
         String baseBranch = blank(req.baseBranch()) != null ? req.baseBranch().trim()
                 : repo != null ? repo.getDefaultBranch()
                 : connection != null ? connection.getDefaultTargetBranch() : null;
-        // Machine: the one chosen in Play, else the starter's default (first in their order); anyRunner = first available.
+        // Machine: the one chosen in Play, else the starter's default for the project, else the first in their order;
+        // anyRunner = the first available of their machines.
         RunnerDispatchService.Lookup machines = dispatch.lookup();
         UUID target;
         if (req.runnerId() != null) {
@@ -168,7 +169,7 @@ public class AgentRunService {
         } else if (Boolean.TRUE.equals(req.anyRunner())) {
             target = null;
         } else {
-            target = machines.order(tenantId, userId).stream().findFirst().map(AgentRunner::getId).orElse(null);
+            target = machines.defaultTarget(tenantId, userId, project == null ? null : project.getId());
         }
         run.targetRunnerId(target).allowFallback(req.allowFallback() == null || req.allowFallback());
         AgentRun saved = runs.save(run.itemKey(key).title(truncate(title, 500)).repository(repository).baseBranch(baseBranch)

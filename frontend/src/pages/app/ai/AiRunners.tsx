@@ -5,6 +5,8 @@ import { ArrowDownIcon, ArrowUpIcon, CircleNotchIcon, DevicesIcon, KeyIcon, List
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { aiApi, errorMessage, type GitAccountView, type RunnerView } from "@/lib/ai";
+import { api as appApi } from "@/lib/api";
+import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RemoteAccessButton } from "@/components/ai/RemoteAccessButton";
 
@@ -33,6 +35,7 @@ export default function AiRunners() {
         </div>
       ) : (<>
         <MachineOrder runners={runners} />
+        <ProjectDefaults runners={runners} />
         <div className="grid gap-3 md:grid-cols-2">
           {[...runners].sort((a, b) => (a.position ?? 99) - (b.position ?? 99)).map((r) => (
             <div key={r.id} className="sf-panel flex flex-col gap-3 p-4">
@@ -101,6 +104,54 @@ function MachineOrder({ runners }: { runners: RunnerView[] }) {
         ))}
       </ol>
       {others.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{others.length} máquina(s) de outras pessoas não podem rodar seus runs (o token delas não é compartilhado com a empresa).</p>}
+    </div>
+  );
+}
+
+/** My default machine per project: comes before my general order when I press Play without choosing a machine. */
+function ProjectDefaults({ runners }: { runners: RunnerView[] }) {
+  const qc = useQueryClient();
+  const mine = runners.filter((r) => r.position != null).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const { data: defaults = [] } = useQuery({ queryKey: ["ai-runner-project-defaults"], queryFn: aiApi.runnerProjectDefaults });
+  const { data: projects = [] } = useQuery({ queryKey: ["kb-spaces"], queryFn: appApi.kbSpaces, staleTime: 60_000 });
+  const [projectId, setProjectId] = useState("");
+  const save = useMutation({
+    mutationFn: ({ project, runner }: { project: string; runner: string | null }) => aiApi.setRunnerProjectDefault(project, runner),
+    onSuccess: (data) => { qc.setQueryData(["ai-runner-project-defaults"], data); setProjectId(""); toast.success("Padrão por projeto salvo"); },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  if (mine.length < 2) return null; // with one machine there is nothing to choose
+  const free = projects.filter((p) => !defaults.some((d) => d.projectId === p.projectId));
+  return (
+    <div className="sf-panel mb-4 p-4">
+      <p className="text-sm font-medium">Padrão por projeto</p>
+      <p className="mb-3 text-xs text-muted-foreground">Ex.: projetos da empresa na máquina da empresa. Vale antes da ordem acima quando você dá play sem escolher a máquina; se ela estiver cheia ou desligada, a ordem acima decide quem pega.</p>
+      <div className="space-y-1.5">
+        {defaults.map((d) => (
+          <div key={d.projectId} className="flex items-center gap-2 text-sm">
+            <span className="flex-1 truncate">{d.projectName}</span>
+            <Select value={d.runnerId} onValueChange={(v) => save.mutate({ project: d.projectId, runner: v === "none" ? null : v })} disabled={save.isPending}>
+              <SelectTrigger className="h-8 w-56 text-xs" aria-label={`Máquina padrão de ${d.projectName}`}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {mine.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                <SelectItem value="none">Remover (usar a ordem)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        ))}
+        {free.length > 0 && (
+          <div className="flex items-center gap-2 text-sm">
+            <Select value={projectId} onValueChange={setProjectId}>
+              <SelectTrigger className="h-8 flex-1 text-xs" aria-label="Projeto"><SelectValue placeholder="Adicionar projeto…" /></SelectTrigger>
+              <SelectContent>{free.map((p) => <SelectItem key={p.projectId} value={p.projectId}>{p.projectName}</SelectItem>)}</SelectContent>
+            </Select>
+            <Select value="" onValueChange={(v) => save.mutate({ project: projectId, runner: v })} disabled={!projectId || save.isPending}>
+              <SelectTrigger className="h-8 w-56 text-xs" aria-label="Máquina"><SelectValue placeholder="Máquina…" /></SelectTrigger>
+              <SelectContent>{mine.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

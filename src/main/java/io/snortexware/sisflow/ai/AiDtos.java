@@ -115,6 +115,9 @@ public final class AiDtos {
                              UUID activeRunId, String activeRunKey, String activeRunTitle, Map<String, UUID> gitAccounts,
                              /** Runs at the same time, runs it is busy with, place in the caller's order (0 = default; null = not usable), shared with the tenant. */
                              int maxRuns, long busyRuns, Integer position, boolean shared) {}
+    /** A person's default machine for a project. */
+    public record RunnerProjectDefaultView(UUID projectId, String projectName, UUID runnerId, String runnerName) {}
+    public record RunnerProjectDefaultRequest(UUID runnerId) {}
     public record RunnerLimitRequest(@jakarta.validation.constraints.Min(1) @jakarta.validation.constraints.Max(RunnerDispatchService.MAX_RUNS_LIMIT) int maxRuns) {}
     /** The caller's machines in order of preference; the first is the default. */
     public record RunnerOrderRequest(@NotNull @Size(max = 50) List<UUID> runnerIds) {}

@@ -448,7 +448,7 @@ function RunPipelineButton({ projectId, projectName }: { projectId?: string; pro
               <SelectTrigger><SelectValue placeholder={workflows.isLoading ? "Carregando…" : "Escolha a esteira"} /></SelectTrigger>
               <SelectContent>{workflows.data?.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}</SelectContent>
             </Select></div>
-          <MachinePicker value={machine} onChange={setMachine} />
+          <MachinePicker value={machine} onChange={setMachine} projectId={projectId} />
           <div className="space-y-1.5"><Label>Título (opcional)</Label><Input value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Documentar o projeto do zero" /></div>
           <div className="space-y-1.5"><Label>Instruções extras (opcional)</Label><Textarea value={extra} maxLength={8000} rows={4} onChange={(e) => setExtra(e.target.value)} placeholder="Ex.: comece pelos módulos de faturamento" /></div>
         </div>

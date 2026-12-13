@@ -46,6 +46,15 @@ public class RemoteWorkspaceController {
         return workspace.setMaxRuns(tenantId(), userId(), id, req.maxRuns());
     }
 
+    @GetMapping("/runners/project-defaults")
+    public List<AiDtos.RunnerProjectDefaultView> projectDefaults() { return workspace.projectDefaults(tenantId(), userId()); }
+
+    /** The caller's default machine for a project; runnerId null removes it. */
+    @PutMapping("/runners/project-defaults/{projectId}")
+    public List<AiDtos.RunnerProjectDefaultView> setProjectDefault(@PathVariable UUID projectId, @RequestBody AiDtos.RunnerProjectDefaultRequest req) {
+        return workspace.setProjectDefault(tenantId(), userId(), projectId, req.runnerId());
+    }
+
     @PutMapping("/runners/order")
     public List<AiDtos.RunnerView> setOrder(@Valid @RequestBody AiDtos.RunnerOrderRequest req) {
         return workspace.setOrder(tenantId(), userId(), req.runnerIds());

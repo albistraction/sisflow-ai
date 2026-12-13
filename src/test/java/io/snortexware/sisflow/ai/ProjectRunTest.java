@@ -30,7 +30,7 @@ class ProjectRunTest {
     private final ProjectRepository projects = mock(ProjectRepository.class);
     private final TaskContextService context = mock(TaskContextService.class);
     private final RunnerDispatchService dispatch = new RunnerDispatchService(mock(AgentRunnerRepository.class), mock(AgentTokenRepository.class),
-            mock(RunnerPreferenceRepository.class), runs);
+            mock(RunnerPreferenceRepository.class), runs, mock(RunnerProjectDefaultRepository.class));
     private final AgentRunService service = new AgentRunService(runs, mock(AgentRunEventRepository.class), workflows,
             mock(AdoConnectionService.class), mock(AdoClient.class), mock(TicketRepository.class), mock(TicketStatusConfigRepository.class),
             mock(TicketInteractionRepository.class), mock(UserProfileRepository.class), authorization, new ObjectMapper(), repositories,

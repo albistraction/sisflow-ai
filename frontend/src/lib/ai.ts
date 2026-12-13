@@ -103,6 +103,8 @@ export interface StartRunInput {
 }
 
 // ── Remote workspace / machines ────────────────────────────────────────────
+/** My default machine for one project (comes before my general order in Play). */
+export interface RunnerProjectDefault { projectId: string; projectName: string; runnerId: string; runnerName: string }
 export interface RunnerView {
   id: string; name: string; hostname?: string; os?: string; version?: string; rustdeskId?: string; online: boolean; lastSeenAt?: string;
   tokenName: string; customerName?: string; ownerName?: string; mine: boolean; activeRunId?: string; activeRunKey?: string; activeRunTitle?: string;
@@ -132,6 +134,8 @@ export const aiApi = {
   runners: () => j<RunnerView[]>(api.get("/ai/runners")),
   runnerOf: (runId: string) => j<RunnerView | "">(api.get(`/ai/runs/${runId}/runner`)).then((r) => (r ? r : null)),
   setRunnerMaxRuns: (runnerId: string, maxRuns: number) => j<RunnerView[]>(api.put(`/ai/runners/${runnerId}/max-runs`, { maxRuns })),
+  runnerProjectDefaults: () => j<RunnerProjectDefault[]>(api.get("/ai/runners/project-defaults")),
+  setRunnerProjectDefault: (projectId: string, runnerId: string | null) => j<RunnerProjectDefault[]>(api.put(`/ai/runners/project-defaults/${projectId}`, { runnerId })),
   setRunnerOrder: (runnerIds: string[]) => j<RunnerView[]>(api.put("/ai/runners/order", { runnerIds })),
   setRunnerGitAccounts: (runnerId: string, accountIds: string[]) => j<Record<string, string>>(api.put(`/ai/runners/${runnerId}/git-accounts`, { accountIds })),
   remoteAccess: () => j<RemoteAccess>(api.get("/ai/remote-access")),

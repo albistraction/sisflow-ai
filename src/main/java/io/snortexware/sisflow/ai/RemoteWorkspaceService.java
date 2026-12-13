@@ -36,12 +36,17 @@ public class RemoteWorkspaceService {
     private final RunnerGitAccountService runnerAccounts;
     private final RunnerDispatchService dispatch;
     private final RunnerPreferenceRepository preferences;
+    private final RunnerProjectDefaultRepository projectDefaults;
+    private final io.snortexware.sisflow.repositories.ProjectRepository projects;
 
     public RemoteWorkspaceService(RepositoryService repositories, AgentRunnerRepository runners, RemoteAccessSettingsRepository settings, AgentTokenRepository tokens,
                                   AgentRunRepository runRepository, AgentRunService runs, RunnerCommandService commands,
                                   CustomerRepository customers, UserProfileRepository users, AuthorizationService authorization,
                                   ObjectMapper mapper, RunnerGitAccountService runnerAccounts, RunnerDispatchService dispatch,
-                                  RunnerPreferenceRepository preferences) {
+                                  RunnerPreferenceRepository preferences, RunnerProjectDefaultRepository projectDefaults,
+                                  io.snortexware.sisflow.repositories.ProjectRepository projects) {
+        this.projectDefaults = projectDefaults;
+        this.projects = projects;
         this.runnerAccounts = runnerAccounts;
         this.dispatch = dispatch;
         this.preferences = preferences;
@@ -127,6 +132,36 @@ public class RemoteWorkspaceService {
         r.setMaxRuns(Math.max(1, Math.min(RunnerDispatchService.MAX_RUNS_LIMIT, maxRuns)));
         runners.save(r);
         return list(tenantId, userId);
+    }
+
+    /** The caller's default machine per project. */
+    @Transactional(readOnly = true)
+    public List<AiDtos.RunnerProjectDefaultView> projectDefaults(UUID tenantId, UUID userId) {
+        List<AiDtos.RunnerProjectDefaultView> out = new ArrayList<>();
+        for (RunnerProjectDefault d : projectDefaults.findByTenantIdAndUserId(tenantId, userId)) {
+            var p = projects.findByIdAndTenantId(d.getProjectId(), tenantId).orElse(null);
+            var r = runners.findByIdAndTenantId(d.getRunnerId(), tenantId).orElse(null);
+            if (p != null && r != null) out.add(new AiDtos.RunnerProjectDefaultView(p.getId(), p.getName(), r.getId(), r.getName()));
+        }
+        out.sort(java.util.Comparator.comparing(AiDtos.RunnerProjectDefaultView::projectName, String.CASE_INSENSITIVE_ORDER));
+        return out;
+    }
+
+    /** Sets (or, with no machine, removes) the caller's default machine for a project: one of the machines they may use. */
+    @Transactional
+    public List<AiDtos.RunnerProjectDefaultView> setProjectDefault(UUID tenantId, UUID userId, UUID projectId, UUID runnerId) {
+        projects.findByIdAndTenantId(projectId, tenantId).orElseThrow(() -> AiException.notFound("PROJECT"));
+        Optional<RunnerProjectDefault> current = projectDefaults.findByTenantIdAndUserIdAndProjectId(tenantId, userId, projectId);
+        if (runnerId == null) {
+            current.ifPresent(projectDefaults::delete);
+        } else {
+            RunnerDispatchService.Lookup machines = dispatch.lookup();
+            runners.findByIdAndTenantId(runnerId, tenantId).filter(r -> machines.usableBy(r, userId)).orElseThrow(() -> AiException.notFound("RUNNER"));
+            RunnerProjectDefault d = current.orElseGet(() -> RunnerProjectDefault.builder().tenantId(tenantId).userId(userId).projectId(projectId).build());
+            d.setRunnerId(runnerId);
+            projectDefaults.save(d);
+        }
+        return projectDefaults(tenantId, userId);
     }
 
     /** The caller's order of preference (the first is their default machine): own machines and machines shared with the tenant. */

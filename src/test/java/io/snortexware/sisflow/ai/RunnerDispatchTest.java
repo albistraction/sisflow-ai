@@ -16,7 +16,8 @@ class RunnerDispatchTest {
     private final AgentTokenRepository tokens = mock(AgentTokenRepository.class);
     private final RunnerPreferenceRepository prefs = mock(RunnerPreferenceRepository.class);
     private final AgentRunRepository runs = mock(AgentRunRepository.class);
-    private final RunnerDispatchService dispatch = new RunnerDispatchService(runners, tokens, prefs, runs);
+    private final RunnerProjectDefaultRepository projectDefaults = mock(RunnerProjectDefaultRepository.class);
+    private final RunnerDispatchService dispatch = new RunnerDispatchService(runners, tokens, prefs, runs, projectDefaults);
     private final UUID tenant = UUID.randomUUID(), me = UUID.randomUUID(), admin = UUID.randomUUID(), other = UUID.randomUUID();
     private final Map<UUID, Long> busy = new HashMap<>();
     private final List<AgentRunner> all = new ArrayList<>();
@@ -103,6 +104,21 @@ class RunnerDispatchTest {
         r.setCustomerId(UUID.randomUUID());
         assertTrue(dispatch.lookup().shouldTake(r, company));
         assertFalse(dispatch.lookup().available(bound, r));
+    }
+
+    @Test void projectDefaultComesBeforeTheGeneralOrder() {
+        UUID project = UUID.randomUUID();
+        assertEquals(company.getId(), dispatch.lookup().defaultTarget(tenant, me, project));
+        when(projectDefaults.findByTenantIdAndUserIdAndProjectId(tenant, me, project)).thenReturn(Optional.of(
+                RunnerProjectDefault.builder().runnerId(personal.getId()).build()));
+        assertEquals(personal.getId(), dispatch.lookup().defaultTarget(tenant, me, project));
+        assertEquals(company.getId(), dispatch.lookup().defaultTarget(tenant, me, UUID.randomUUID())); // other projects: the order
+        assertEquals(company.getId(), dispatch.lookup().defaultTarget(tenant, me, null));
+        // a project default pointing to a machine the person can no longer use is ignored
+        AgentRunner theirs = machine("deles", other, false, null, 0);
+        when(projectDefaults.findByTenantIdAndUserIdAndProjectId(tenant, me, project)).thenReturn(Optional.of(
+                RunnerProjectDefault.builder().runnerId(theirs.getId()).build()));
+        assertEquals(company.getId(), dispatch.lookup().defaultTarget(tenant, me, project));
     }
 
     @Test void someoneElsesPrivateMachineCannotBeUsed() {

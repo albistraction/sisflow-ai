@@ -98,15 +98,17 @@
 | GET | `/ai/runners` | `runners` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:35` |
 | PUT | `/ai/runners/{id}/git-accounts` | `setRunnerGitAccounts` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:39` |
 | PUT | `/ai/runners/{id}/max-runs` | `setMaxRuns` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:44` |
-| PUT | `/ai/runners/order` | `setOrder` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:49` |
-| GET | `/ai/runs/{id}/runner` | `runnerOf` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:54` |
-| GET | `/ai/remote-access` | `remoteAccess` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:59` |
-| PUT | `/ai/remote-access` | `saveRemoteAccess` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:62` |
-| POST | `/ai/runners/{id}/screen` | `screen` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:68` |
-| POST | `/ai/runs/{id}/workspace/{op}` | `workspace` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:75` |
-| GET | `/ai/workspace-commands/{id}` | `command` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:90` |
-| GET | `/ai/runs/{id}/diff` | `diff` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:94` |
-| POST | `/ai/runs/{id}/followup` | `followUp` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:100` |
+| GET | `/ai/runners/project-defaults` | `projectDefaults` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:49` |
+| PUT | `/ai/runners/project-defaults/{projectId}` | `setProjectDefault` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:53` |
+| PUT | `/ai/runners/order` | `setOrder` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:58` |
+| GET | `/ai/runs/{id}/runner` | `runnerOf` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:63` |
+| GET | `/ai/remote-access` | `remoteAccess` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:68` |
+| PUT | `/ai/remote-access` | `saveRemoteAccess` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:71` |
+| POST | `/ai/runners/{id}/screen` | `screen` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:77` |
+| POST | `/ai/runs/{id}/workspace/{op}` | `workspace` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:84` |
+| GET | `/ai/workspace-commands/{id}` | `command` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:99` |
+| GET | `/ai/runs/{id}/diff` | `diff` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:103` |
+| POST | `/ai/runs/{id}/followup` | `followUp` | RemoteWorkspaceController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RemoteWorkspaceController.java:109` |
 | GET | `/ai/pr-pipelines` | `prPipelines` | RunInsightsController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RunInsightsController.java:28` |
 | GET | `/ai/runs/{id}/pr-pipeline` | `prPipeline` | RunInsightsController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RunInsightsController.java:31` |
 | POST | `/ai/runs/{id}/pr-pipeline/refresh` | `refreshPrPipeline` | RunInsightsController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/RunInsightsController.java:37` |
@@ -332,4 +334,4 @@
 | GET | `/public/kb/{slug}` | `space` | KbPublicController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbPublicController.java:35` |
 | GET | `/public/kb/{slug}/document` | `document` | KbPublicController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbPublicController.java:41` |
 
-Total indexed endpoints: **327**.
+Total indexed endpoints: **329**.

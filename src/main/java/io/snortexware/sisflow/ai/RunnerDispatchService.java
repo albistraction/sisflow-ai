@@ -23,9 +23,11 @@ public class RunnerDispatchService {
     private final AgentTokenRepository tokens;
     private final RunnerPreferenceRepository preferences;
     private final AgentRunRepository runs;
+    private final RunnerProjectDefaultRepository projectDefaults;
 
     public RunnerDispatchService(AgentRunnerRepository runners, AgentTokenRepository tokens, RunnerPreferenceRepository preferences,
-                                 AgentRunRepository runs) {
+                                 AgentRunRepository runs, RunnerProjectDefaultRepository projectDefaults) {
+        this.projectDefaults = projectDefaults;
         this.runners = runners;
         this.tokens = tokens;
         this.preferences = preferences;
@@ -71,6 +73,19 @@ public class RunnerDispatchService {
                     if (out.stream().noneMatch(x -> x.getId().equals(r.getId())) && usableBy(r, u)) out.add(r);
                 return out;
             });
+        }
+
+        /**
+         * The machine a run goes to when Play does not choose one: the person's default for the project, else the first
+         * machine in their order (null when they have none).
+         */
+        public UUID defaultTarget(UUID tenantId, UUID userId, UUID projectId) {
+            if (projectId != null) {
+                Optional<AgentRunner> forProject = projectDefaults.findByTenantIdAndUserIdAndProjectId(tenantId, userId, projectId)
+                        .flatMap(d -> runner(d.getRunnerId())).filter(r -> r.getTenantId().equals(tenantId) && usableBy(r, userId));
+                if (forProject.isPresent()) return forProject.get().getId();
+            }
+            return order(tenantId, userId).stream().findFirst().map(AgentRunner::getId).orElse(null);
         }
 
         Optional<AgentRunner> runner(UUID id) { return runnerCache.computeIfAbsent(id, runners::findById); }
