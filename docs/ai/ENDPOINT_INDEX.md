@@ -46,6 +46,7 @@
 | POST | `/agent/v1/runs/{id}/questions` | `ask` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:271` |
 | GET | `/agent/v1/runs/{id}/questions/{questionId}` | `question` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:276` |
 | POST | `/agent/v1/runs/{id}/complete` | `complete` | AgentApiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentApiController.java:281` |
+| POST | `/agent/v1/tickets` | `create` | AgentTicketController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AgentTicketController.java:47` |
 | GET | `/ai/tokens` | `tokens` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:59` |
 | POST | `/ai/tokens` | `createToken` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:70` |
 | DELETE | `/ai/tokens/{id}` | `revokeToken` | AiController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/ai/AiController.java:79` |
@@ -328,4 +329,4 @@
 | GET | `/public/kb/{slug}` | `space` | KbPublicController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbPublicController.java:35` |
 | GET | `/public/kb/{slug}/document` | `document` | KbPublicController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbPublicController.java:41` |
 
-Total indexed endpoints: **323**.
+Total indexed endpoints: **324**.

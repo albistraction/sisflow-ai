@@ -228,6 +228,7 @@
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunQuestionRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentRunService.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/AgentTicketController.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentToken.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentTokenRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/AgentTokenService.java` | Project source or configuration file. |
@@ -545,6 +546,7 @@
 | `src/test/java/io/snortexware/sisflow/ai/AdoBoardQueryTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AdoFormatTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AgentApiWorkflowPolicyTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/AgentTicketControllerTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/AiPipelineUnitTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/ItemKeyTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RepoRefTest.java` | Project source or configuration file. |
@@ -561,4 +563,4 @@
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **556**.
+Total indexed source files: **558**.
