@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 28" width="248" height="56" fill="none">
+  <!-- SisFlow logo: same mark as frontend/src/components/Logo.tsx, followed by the wordmark. -->
+  <style>
+    .ink { color: #1c1b19; }
+    @media (prefers-color-scheme: dark) { .ink { color: #f5f4f1; } }
+  </style>
+  <g class="ink">
+    <g transform="translate(2 2)">
+      <path d="M18.3 5.5H9.8a3.25 3.25 0 0 0 0 6.5h6a3.25 3.25 0 0 1 0 6.5h-5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="5.55" cy="18.5" r="2" fill="currentColor"/>
+    </g>
+    <text x="31" y="20.5" fill="currentColor" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" letter-spacing="-0.55">sisflow</text>
+  </g>
+</svg>
