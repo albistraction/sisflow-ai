@@ -10,7 +10,7 @@ describe("Logo", () => {
     const logo = screen.getByRole("img", { name: "SisFlow" });
     expect(logo).toHaveClass("text-foreground");
     expect(logo.querySelector("svg path")?.getAttribute("d")).toBe(MARK_PATH);
-    expect(logo).toHaveTextContent("sisflow");
+    expect(logo).toHaveTextContent("SisFlow");
     expect(logo.querySelector("svg")?.getAttribute("height")).toBe("30");
   });
 
@@ -18,14 +18,14 @@ describe("Logo", () => {
     render(<Logo markOnly />);
     const logo = screen.getByRole("img", { name: "SisFlow" });
     expect(logo.querySelector("svg")).not.toBeNull();
-    expect(logo).not.toHaveTextContent("sisflow");
+    expect(logo).not.toHaveTextContent("SisFlow");
   });
 
-  it("paints in currentColor so it follows the theme", () => {
+  it("paints the tile in currentColor and cuts the mark out in the background, so it follows the theme", () => {
     render(<Logo />);
     const svg = screen.getByRole("img", { name: "SisFlow" }).querySelector("svg")!;
-    expect(svg.querySelector("path")?.getAttribute("stroke")).toBe("currentColor");
-    expect(svg.querySelector("circle")?.getAttribute("fill")).toBe("currentColor");
+    expect(svg.querySelector("rect")?.getAttribute("fill")).toBe("currentColor");
+    expect(svg.querySelector("g")?.getAttribute("stroke")).toBe("hsl(var(--background))");
   });
 
   it("keeps the favicon and the README logo on the same geometry as the component", () => {

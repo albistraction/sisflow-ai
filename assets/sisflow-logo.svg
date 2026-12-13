@@ -1,14 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 28" width="248" height="56" fill="none">
-  <!-- SisFlow logo: same mark as frontend/src/components/Logo.tsx, followed by the wordmark. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 32" width="264" height="64" fill="none">
+  <!-- SisFlow logo: the tiled mark from frontend/src/components/Logo.tsx (same as the favicon), then the wordmark. -->
   <style>
-    .ink { color: #1c1b19; }
-    @media (prefers-color-scheme: dark) { .ink { color: #f5f4f1; } }
+    .tile { fill: #1c1b19; } .ink { fill: #f5f4f1; stroke: #f5f4f1; } .word { fill: #1c1b19; }
+    @media (prefers-color-scheme: dark) { .tile { fill: #f5f4f1; } .ink { fill: #1c1b19; stroke: #1c1b19; } .word { fill: #f5f4f1; } }
   </style>
-  <g class="ink">
-    <g transform="translate(2 2)">
-      <path d="M18.3 5.5H9.8a3.25 3.25 0 0 0 0 6.5h6a3.25 3.25 0 0 1 0 6.5h-5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="5.55" cy="18.5" r="2" fill="currentColor"/>
-    </g>
-    <text x="31" y="20.5" fill="currentColor" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" letter-spacing="-0.55">sisflow</text>
+  <rect class="tile" width="32" height="32" rx="7"/>
+  <g class="ink" transform="translate(4 4)">
+    <path d="M18.3 5.5H9.8a3.25 3.25 0 0 0 0 6.5h6a3.25 3.25 0 0 1 0 6.5h-5" fill="none" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="5.55" cy="18.5" r="2" stroke="none"/>
   </g>
+  <text class="word" x="42" y="22.5" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.4">SisFlow</text>
 </svg>

@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { useCurrentProject } from "@/lib/currentProject";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 import { AdminOnly, ModeratorOrAbove, ProtectedComponent } from "@/components/ProtectedComponent";
 
 type NavigationItem = {
@@ -87,19 +88,23 @@ const ICON = "grid w-12 shrink-0 place-items-center";
 
 /**
  * One hub row. At the top level (the footer) it keeps the 48px icon column that stays when the bar is collapsed;
- * nested under an open group it is indented past the group's guide line, smaller and quieter than its parent.
+ * nested under an open group it is indented past the group's guide line, smaller and quieter than its parent,
+ * and the current page lights up its stretch of the guide line.
  */
 function Hub({ item, collapsed, pathname, nested = false }: { item: NavigationItem; collapsed: boolean; pathname: string; nested?: boolean }) {
   const active = isActive(item, pathname);
   const indented = nested && !collapsed;
+  const iconClass = cn("h-4 w-4 shrink-0", active ? "text-sidebar-primary" : nested && "text-sidebar-foreground/55");
   const link = (
     <NavLink key={item.url} to={item.url} end={item.end} title={collapsed ? item.title : undefined}
-      className={`${ROW} ${indented ? "h-8 gap-2.5 pl-10 text-[13px]" : ""} ${active
-        ? `bg-sidebar-accent font-medium text-sidebar-accent-foreground ${BAR} before:bg-sidebar-primary`
-        : nested ? "text-sidebar-foreground/75 hover:text-sidebar-foreground" : ""}`}>
+      className={cn(ROW,
+        indented && "h-8 gap-2.5 pl-10 text-[13px]",
+        nested && !active && "text-sidebar-foreground/70 hover:text-sidebar-foreground",
+        active && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
+        active && (indented ? "before:absolute before:inset-y-1 before:left-[23px] before:z-10 before:w-[3px] before:rounded-full before:bg-sidebar-primary" : `${BAR} before:bg-sidebar-primary`))}>
       {indented
-        ? <item.icon className="h-4 w-4 shrink-0" weight={active ? "fill" : "regular"} aria-hidden="true" />
-        : <span className={ICON}><item.icon className="h-4 w-4" weight={active ? "fill" : "regular"} aria-hidden="true" /></span>}
+        ? <item.icon className={iconClass} weight={active ? "fill" : "regular"} aria-hidden="true" />
+        : <span className={ICON}><item.icon className={iconClass} weight={active ? "fill" : "regular"} aria-hidden="true" /></span>}
       {!collapsed && <span className="truncate pr-1">{item.title}</span>}
     </NavLink>
   );
@@ -114,22 +119,22 @@ function Group({ group, collapsed, pathname }: { group: HubGroup; collapsed: boo
   // Open while one of its hubs is the current page, unless the user opened or closed it by hand.
   const [chosen, setChosen] = useState<boolean>();
   const open = !single && (chosen ?? active);
-  // An open group, or the one holding the current page, reads as selected: strong label, filled icon.
+  // An open group, or the one holding the current page, reads as selected: accent icon and bar, strong label.
   const marked = active || open;
   const inside = <>
-    <span className={ICON}><group.icon className={`h-5 w-5 ${marked ? "text-sidebar-foreground" : "text-sidebar-foreground/70"}`} weight={marked ? "fill" : "regular"} aria-hidden="true" /></span>
+    <span className={ICON}><group.icon className={cn("h-5 w-5", marked ? "text-sidebar-primary" : "text-sidebar-foreground/70")} weight={marked ? "fill" : "regular"} aria-hidden="true" /></span>
     {!collapsed && <span className="min-w-0 flex-1 truncate pr-1">{group.label}</span>}
-    {!collapsed && !single && <CaretDownIcon className={`mr-3 h-3.5 w-3.5 shrink-0 text-sidebar-foreground/60 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />}
+    {!collapsed && !single && <CaretDownIcon className={cn("mr-3 h-3.5 w-3.5 shrink-0 text-sidebar-foreground/60 transition-transform", open && "rotate-180")} aria-hidden="true" />}
   </>;
   const content = (
-    <div className={`relative ${open ? "bg-sidebar-accent/40 pb-1" : ""} ${active ? `${BAR} ${single ? "before:bg-sidebar-primary" : "before:bg-sidebar-foreground/30"}` : ""}`}>
+    <div className={cn("relative", open && "bg-sidebar-accent/50 pb-1", marked && `${BAR} before:bg-sidebar-primary`)}>
       {single
-        ? <NavLink to={group.items[0].url} end={group.items[0].end} title={collapsed ? group.label : undefined} className={`${ROW} ${active ? "bg-sidebar-accent font-semibold" : ""}`}>{inside}</NavLink>
-        : <button type="button" onClick={() => setChosen(!open)} aria-expanded={open} title={collapsed ? group.label : undefined} className={`${ROW} ${marked ? "font-semibold text-sidebar-accent-foreground" : ""}`}>{inside}</button>}
+        ? <NavLink to={group.items[0].url} end={group.items[0].end} title={collapsed ? group.label : undefined} className={cn(ROW, active && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")}>{inside}</NavLink>
+        : <button type="button" onClick={() => setChosen(!open)} aria-expanded={open} title={collapsed ? group.label : undefined} className={cn(ROW, marked && "font-semibold text-sidebar-accent-foreground")}>{inside}</button>}
       {open && (
         <div className="relative">
           {/* Guide line from the parent's icon down through its hubs. */}
-          {!collapsed && <span className="pointer-events-none absolute bottom-1 left-6 top-0 w-px bg-sidebar-border" aria-hidden="true" />}
+          {!collapsed && <span className="pointer-events-none absolute bottom-1 left-6 top-0 w-px bg-sidebar-foreground/20" aria-hidden="true" />}
           {group.items.map((item) => <Hub key={item.url} item={item} collapsed={collapsed} pathname={pathname} nested />)}
         </div>
       )}
@@ -155,8 +160,9 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="gap-0 p-0">
-        <Link to="/app" className={`flex h-12 items-center overflow-hidden ${collapsed ? "justify-center" : "px-3.5"}`}>
-          <Logo markOnly={collapsed} height={collapsed ? 22 : 26} className="text-sidebar-accent-foreground" />
+        {/* The 30px tile is centred in the same 48px column as the row icons below, so the wordmark lines up with their labels. */}
+        <Link to="/app" className={cn("flex h-14 items-center overflow-hidden", collapsed ? "justify-center" : "pl-[9px]")}>
+          <Logo markOnly={collapsed} height={collapsed ? 28 : 30} className="text-sidebar-accent-foreground" />
         </Link>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

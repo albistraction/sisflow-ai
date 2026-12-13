@@ -12,7 +12,7 @@ const Landing = () => {
       {/* Header */}
       <div className="border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Logo height={24} className="text-foreground" />
+          <Logo height={28} className="text-foreground" />
           <Button size="sm" onClick={() => navigate("/auth/login")} className="gap-2">
             Entrar
           </Button>
