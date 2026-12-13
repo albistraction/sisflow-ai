@@ -76,6 +76,7 @@ export function createClient(config) {
     claimCommand: (hosts) => request("POST", "/commands/claim", { hosts }),
     commandResult: (id, body) => request("POST", `/commands/${id}/result`, body),
     hello: (body) => request("POST", "/runner/hello", body),
+    runners: () => request("GET", "/runners"),
     diff: (id, body) => request("POST", `/runs/${id}/diff`, body),
     remoteAccess: () => request("GET", "/remote-access"),
     createTicket: (body) => request("POST", "/tickets", body),

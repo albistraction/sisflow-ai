@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CircleNotchIcon, DevicesIcon, KeyIcon, RobotIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowUpIcon, CircleNotchIcon, DevicesIcon, KeyIcon, ListNumbersIcon, RobotIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { aiApi, errorMessage, type GitAccountView, type RunnerView } from "@/lib/ai";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RemoteAccessButton } from "@/components/ai/RemoteAccessButton";
@@ -17,7 +19,7 @@ export default function AiRunners() {
         <div>
           <p className="sf-eyebrow">Esteira de IA</p>
           <h1 className="text-2xl font-semibold">Máquinas</h1>
-          <p className="text-sm text-muted-foreground">Os runners que executam os cards. Arquivos, diffs e ajustes ficam em cada run; o acesso remoto é para quando algo der errado.</p>
+          <p className="text-sm text-muted-foreground">Os runners que executam os cards. Cada run vai para a máquina escolhida no play (por padrão, a primeira da sua ordem); se ela estiver cheia ou desligada, a próxima da sua ordem pega.</p>
         </div>
       </div>
       {!ra?.configured && (
@@ -29,14 +31,18 @@ export default function AiRunners() {
         <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
           Nenhuma máquina conectada ainda. Rode <code className="rounded bg-muted px-1.5 py-0.5">sisflow-agent monitor</code> numa máquina (runner atualizado) e ela aparece aqui.
         </div>
-      ) : (
+      ) : (<>
+        <MachineOrder runners={runners} />
         <div className="grid gap-3 md:grid-cols-2">
-          {runners.map((r) => (
+          {[...runners].sort((a, b) => (a.position ?? 99) - (b.position ?? 99)).map((r) => (
             <div key={r.id} className="sf-panel flex flex-col gap-3 p-4">
               <div className="flex items-start gap-3">
                 <DevicesIcon className={`mt-0.5 h-5 w-5 ${r.online ? "text-emerald-600" : "text-muted-foreground"}`} />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 font-medium">{r.name}<span className={`text-xs font-normal ${r.online ? "text-emerald-700" : "text-muted-foreground"}`}>● {r.online ? "online" : "offline"}</span></p>
+                  <p className="flex flex-wrap items-center gap-2 font-medium">{r.name}<span className={`text-xs font-normal ${r.online ? "text-emerald-700" : "text-muted-foreground"}`}>● {r.online ? "online" : "offline"}</span>
+                    {r.position === 0 && <Badge variant="secondary" className="text-[10px]">Padrão</Badge>}
+                    {r.shared && <Badge variant="outline" className="text-[10px]">Compartilhada</Badge>}
+                    <span className="text-xs font-normal text-muted-foreground">{r.busyRuns}/{r.maxRuns} runs</span></p>
                   <p className="text-xs text-muted-foreground">
                     {[r.os, r.version && `agent ${r.version}`, `token "${r.tokenName}"`, r.customerName && `cliente ${r.customerName}`, !r.mine && r.ownerName].filter(Boolean).join(" · ")}
                   </p>
@@ -47,6 +53,7 @@ export default function AiRunners() {
                 </div>
                 <RemoteAccessButton runner={r} />
               </div>
+              {r.mine && <RunnerLimit runner={r} />}
               {r.mine && <RunnerGitAccounts runner={r} accounts={accounts} />}
               {r.activeRunId && (
                 <Link to={`/app/ai/runs/${r.activeRunId}`} className="flex items-center gap-2 rounded-md bg-primary/5 px-3 py-2 text-sm hover:bg-primary/10">
@@ -56,7 +63,63 @@ export default function AiRunners() {
             </div>
           ))}
         </div>
-      )}
+      </>)}
+    </div>
+  );
+}
+
+/** My machines in order of preference: the first is my default; when the chosen one is full or offline, the next takes the run. */
+function MachineOrder({ runners }: { runners: RunnerView[] }) {
+  const qc = useQueryClient();
+  const mine = runners.filter((r) => r.position != null).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const others = runners.filter((r) => r.position == null);
+  const save = useMutation({
+    mutationFn: aiApi.setRunnerOrder,
+    onSuccess: (data) => { qc.setQueryData(["ai-runners"], data); toast.success("Ordem das máquinas salva"); },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  if (!mine.length) return null;
+  const move = (i: number, d: number) => {
+    const ids = mine.map((r) => r.id);
+    [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
+    save.mutate(ids);
+  };
+  return (
+    <div className="sf-panel mb-4 p-4">
+      <p className="flex items-center gap-1.5 text-sm font-medium"><ListNumbersIcon className="h-4 w-4" />Sua ordem de preferência</p>
+      <p className="mb-3 text-xs text-muted-foreground">A primeira é a sua máquina padrão no play. Se a escolhida estiver cheia ou desligada, a próxima livre que tenha acesso ao projeto pega o run. Máquinas compartilhadas com a empresa só pegam seus runs se estiverem nesta lista ou forem escolhidas no play.</p>
+      <ol className="space-y-1.5">
+        {mine.map((r, i) => (
+          <li key={r.id} className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
+            <span className="w-5 text-xs text-muted-foreground">{i + 1}.</span>
+            <span className="flex-1 truncate font-medium">{r.name}{r.shared && <span className="font-normal text-muted-foreground"> · compartilhada{r.ownerName ? ` por ${r.ownerName}` : ""}</span>}</span>
+            {i === 0 && <Badge variant="secondary" className="text-[10px]">Padrão</Badge>}
+            <span className={`text-xs ${r.online ? "text-emerald-700" : "text-muted-foreground"}`}>{r.online ? "ligada" : "desligada"} · {r.busyRuns}/{r.maxRuns}</span>
+            <Button size="icon" variant="ghost" className="h-7 w-7" disabled={i === 0 || save.isPending} onClick={() => move(i, -1)} title="Subir"><ArrowUpIcon className="h-3.5 w-3.5" /></Button>
+            <Button size="icon" variant="ghost" className="h-7 w-7" disabled={i === mine.length - 1 || save.isPending} onClick={() => move(i, 1)} title="Descer"><ArrowDownIcon className="h-3.5 w-3.5" /></Button>
+          </li>
+        ))}
+      </ol>
+      {others.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{others.length} máquina(s) de outras pessoas não podem rodar seus runs (o token delas não é compartilhado com a empresa).</p>}
+    </div>
+  );
+}
+
+/** How many runs this machine executes at the same time (each in its own worktree). */
+function RunnerLimit({ runner }: { runner: RunnerView }) {
+  const qc = useQueryClient();
+  const save = useMutation({
+    mutationFn: (n: number) => aiApi.setRunnerMaxRuns(runner.id, n),
+    onSuccess: (data) => { qc.setQueryData(["ai-runners"], data); toast.success(`${runner.name}: até ${data.find((r) => r.id === runner.id)?.maxRuns} run(s) ao mesmo tempo`); },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  return (
+    <div className="flex items-center gap-2 border-t pt-3 text-xs">
+      <span className="flex-1 text-muted-foreground">Runs ao mesmo tempo nesta máquina</span>
+      <Select value={String(runner.maxRuns)} onValueChange={(v) => save.mutate(Number(v))} disabled={save.isPending}>
+        <SelectTrigger className="h-8 w-20 text-xs" aria-label={`Runs ao mesmo tempo em ${runner.name}`}><SelectValue /></SelectTrigger>
+        <SelectContent>{Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
+      </Select>
     </div>
   );
 }

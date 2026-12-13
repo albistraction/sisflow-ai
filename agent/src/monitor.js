@@ -10,12 +10,18 @@ const VERSION = (() => {
   try { return JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version; } catch { return ""; }
 })();
 
-/** Polls the pipeline for queued runs and executes them (up to config.concurrency at a time). */
+/** Runs at the same time: the limit set in the app for this machine, capped by a local concurrency when one is set. */
+export function runLimit(config) {
+  const server = config.serverMaxRuns || 1;
+  return config.concurrency > 0 ? Math.min(config.concurrency, config.serverMaxRuns || config.concurrency) : server;
+}
+
+/** Polls the pipeline for queued runs and executes them (up to runLimit at a time; the server enforces it too). */
 export async function monitor(config, { once = false } = {}) {
   const api = createClient(config);
   const me = await api.me();
   console.log(`SisFlow runner "${config.runnerName}" conectado a ${config.url} (token "${me.tokenName}"${me.tenantWide ? ", tenant inteiro" : ""}${me.customerName ? `, cliente ${me.customerName}` : ""}).`);
-  console.log(`Buscando tarefas a cada ${config.pollSeconds}s · concorrência ${config.concurrency} · Ctrl+C para sair.`);
+  console.log(`Buscando tarefas a cada ${config.pollSeconds}s · runs ao mesmo tempo: ${config.concurrency > 0 ? `até ${config.concurrency} (local)` : "o limite definido em Máquinas"} · Ctrl+C para sair.`);
 
   const active = new Set();
   let stopping = false;
@@ -38,7 +44,7 @@ export async function monitor(config, { once = false } = {}) {
 
   let idleLogged = false;
   while (!stopping) {
-    if (active.size < config.concurrency) {
+    if (active.size < runLimit(config)) {
       let run = null;
       try {
         run = await api.claim(config.runnerName);

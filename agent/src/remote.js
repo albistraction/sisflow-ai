@@ -301,8 +301,13 @@ export async function helloLoop(api, config, { isStopping, ghHosts = async () =>
   while (!isStopping()) {
     if (Date.now() - lastId > 10 * 60_000) { id = await rustdeskId(config); lastId = Date.now(); }
     try {
-      await api.hello({ name: config.runnerName, hostname: os.hostname(), os: `${os.type()} ${os.release()}`.slice(0, 100), version,
+      const res = await api.hello({ name: config.runnerName, hostname: os.hostname(), os: `${os.type()} ${os.release()}`.slice(0, 100), version,
         rustdeskId: id || undefined, ghHosts: await ghHosts().catch(() => []) });
+      // Runs at the same time, set for this machine in the app (Máquinas).
+      if (Number.isInteger(res?.maxRuns) && res.maxRuns > 0) {
+        if (config.serverMaxRuns && config.serverMaxRuns !== res.maxRuns) log(`Limite desta máquina mudou no app: ${res.maxRuns} run(s) ao mesmo tempo.`);
+        config.serverMaxRuns = res.maxRuns;
+      }
       if (failed) { log("✔ Máquina registrada no app (Máquinas)."); failed = false; }
     } catch (e) {
       if (e.status === 404) return; // server without the runner registry

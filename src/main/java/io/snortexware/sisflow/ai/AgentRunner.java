@@ -23,6 +23,8 @@ public class AgentRunner {
     @Column(name = "rustdesk_id") private String rustdeskId;
     @Column(name = "gh_hosts") private String ghHosts;
     @Column(name = "last_seen_at") private OffsetDateTime lastSeenAt;
+    /** How many runs this machine executes at the same time (worktrees keep them apart). */
+    @Column(name = "max_runs", nullable = false) @Builder.Default private int maxRuns = 1;
     @Column(name = "created_at", updatable = false) private OffsetDateTime createdAt;
 
     @PrePersist void onCreate() { createdAt = OffsetDateTime.now(); }

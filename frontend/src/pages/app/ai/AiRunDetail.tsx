@@ -75,7 +75,7 @@ export default function AiRunDetail() {
             <span>Workflow: {run.workflowName}</span>
             {run.branchName && <span className="inline-flex items-center gap-1"><GitBranchIcon className="h-3.5 w-3.5" />{run.branchName}{run.baseBranch ? ` ← ${run.baseBranch}` : ""}</span>}
             {run.repository && <span>Repo: {run.repository}</span>}
-            {run.runnerHost && <span>Runner: {run.runnerHost}</span>}
+            {run.runnerHost ? <span>Runner: {run.runnerHost}</span> : run.targetRunnerName && <span>Máquina: {run.targetRunnerName}</span>}
             {run.retryOfRunId && <Link to={`/app/ai/runs/${run.retryOfRunId}`} className="underline">{run.resumeFromStep ? `Continuação (do passo ${run.resumeFromStep + 1})` : "Nova tentativa"} de um run anterior</Link>}
             {run.sourceUrl && <a href={run.sourceUrl} target={run.source === "ADO" ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1 underline">Abrir card<ArrowSquareOutIcon className="h-3 w-3" /></a>}
           </p>
@@ -135,7 +135,7 @@ export default function AiRunDetail() {
           <div className="max-h-[65vh] space-y-2 overflow-auto p-4 text-sm">
             {visible.map((e) => <EventLine key={e.id} event={e} />)}
             {!visible.length && <p className="text-muted-foreground">Aguardando atividade…</p>}
-            {isActive && <p className="flex items-center gap-2 text-xs text-muted-foreground"><CircleNotchIcon className="h-3 w-3 animate-spin" />{run.status === "QUEUED" ? "Na fila — esperando um runner assumir" : "Trabalhando…"}</p>}
+            {isActive && <p className="flex items-center gap-2 text-xs text-muted-foreground"><CircleNotchIcon className="h-3 w-3 animate-spin" />{run.status === "QUEUED" ? (run.targetRunnerName ? `Na fila — esperando a máquina ${run.targetRunnerName}${run.allowFallback ? " (ou outra sua, se ela estiver cheia ou desligada)" : ""}` : "Na fila — esperando um runner assumir") : "Trabalhando…"}</p>}
             <div ref={bottom} />
           </div>
           {run.resultSummary && !isActive && (

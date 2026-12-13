@@ -9,4 +9,5 @@ public interface AgentRunnerRepository extends JpaRepository<AgentRunner, UUID> 
     Optional<AgentRunner> findByTokenIdAndName(UUID tokenId, String name);
     Optional<AgentRunner> findByIdAndTenantId(UUID id, UUID tenantId);
     List<AgentRunner> findByTenantIdOrderByLastSeenAtDesc(UUID tenantId);
+    List<AgentRunner> findByTenantIdAndUserIdOrderByCreatedAtAsc(UUID tenantId, UUID userId);
 }

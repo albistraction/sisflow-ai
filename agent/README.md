@@ -17,7 +17,7 @@ sisflow-agent monitor                          # Ctrl+C termina após os runs em
 
 | Comando | O que faz |
 |---|---|
-| `monitor [--once] [--concurrency N] [--poll S]` | busca runs e executa |
+| `monitor [--once] [--concurrency N] [--poll S]` | busca runs e executa (runs ao mesmo tempo: o limite da máquina em Máquinas; `--concurrency` só põe um teto local) |
 | `mcp` | servidor MCP stdio |
 | `install-mcp` | `claude mcp add --scope user sisflow …` |
 | `repos scan [pasta ...] [--depth N]` | encontra clones (remote GitHub, GitHub Enterprise ou Azure Repos), envia ao SisFlow e mapeia `slug → pasta`. Repositório sem projeto vira projeto do cliente do token |
@@ -46,7 +46,7 @@ Config em `~/.sisflow/agent.json` (`SISFLOW_URL`, `SISFLOW_TOKEN` e `SISFLOW_HOM
 
 ## Ferramentas MCP
 
-`sisflow_get_task`, `sisflow_log`, `sisflow_comment`, `sisflow_set_state` (dentro de um run) e `sisflow_list_runs`, `sisflow_list_workflows`, `sisflow_list_ado_work_items`, `sisflow_play` (em qualquer sessão — ex.: “dá play no AB#1234 com o workflow padrão”; com `project` em vez de card, roda sobre o projeto inteiro, sem card: “roda a esteira de documentação no projeto Dispeak”). O comando `/sisflow-next` do repositório usa essas ferramentas.
+`sisflow_get_task`, `sisflow_log`, `sisflow_comment`, `sisflow_set_state` (dentro de um run) e `sisflow_list_runs`, `sisflow_list_runners`, `sisflow_list_workflows`, `sisflow_list_ado_work_items`, `sisflow_play` (em qualquer sessão — ex.: “dá play no AB#1234 com o workflow padrão”; com `project` em vez de card, roda sobre o projeto inteiro, sem card: “roda a esteira de documentação no projeto Dispeak”). O comando `/sisflow-next` do repositório usa essas ferramentas.
 
 Workflows: `sisflow_get_workflow` lê um workflow por inteiro; `sisflow_create_workflow` e `sisflow_update_workflow` criam e alteram (perfil de moderador ou acima — ex.: “cria um workflow que planeja, espera aprovação e abre PR”). As duas últimas não existem dentro de um run: o agente da esteira não reescreve a própria esteira.
 
@@ -59,3 +59,11 @@ Acesso a pastas: além das pastas especiais do sistema, `REPO` com subpasta `<re
 ## Testes
 
 `npm test` — inclui um teste ponta a ponta com API falsa, repositório git temporário e um `claude` falso.
+
+## Qual máquina roda cada run
+
+- Cada máquina tem um limite de runs ao mesmo tempo (Máquinas → "Runs ao mesmo tempo", padrão 1); cada run usa a própria worktree. O SisFlow garante o limite; a mudança chega ao runner em até um minuto.
+- Cada pessoa ordena as próprias máquinas (e as compartilhadas com a empresa que quiser usar) em Máquinas → "Sua ordem de preferência". A primeira é a padrão no play.
+- No play (app ou `sisflow_play` com `runner`), escolha a máquina, "qualquer uma das minhas" ou deixe a padrão. Se ela estiver cheia ou desligada, a próxima livre da sua ordem com acesso ao projeto pega o run (desligue "outra das minhas pode pegar" para esperar só por ela).
+- Uma máquina com token compartilhado com a empresa só pega runs mandados para ela, de quem a colocou na própria ordem, ou de quem não tem máquina nenhuma.
+- Nova tentativa e "pedir ajuste" vão primeiro para a máquina que rodou o run anterior (a worktree está lá).

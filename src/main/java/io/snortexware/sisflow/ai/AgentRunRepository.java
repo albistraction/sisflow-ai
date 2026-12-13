@@ -29,5 +29,8 @@ public interface AgentRunRepository extends JpaRepository<AgentRun, UUID> {
 
     @Query("select r from AgentRun r where r.status in (io.snortexware.sisflow.ai.AgentRun.Status.CLAIMED, io.snortexware.sisflow.ai.AgentRun.Status.RUNNING) " +
            "and r.heartbeatAt < :cutoff")
+    /** Runs a machine is busy with (token + runner name, as recorded when it claimed them). */
+    long countByClaimedByTokenIdAndRunnerHostIgnoreCaseAndStatusIn(UUID tokenId, String runnerHost, java.util.Collection<AgentRun.Status> statuses);
+
     List<AgentRun> findStale(@Param("cutoff") OffsetDateTime cutoff);
 }

@@ -48,6 +48,8 @@ public class AgentRunService {
     private final io.snortexware.sisflow.repositories.ProjectRepository projects;
     private final RunNotifier notifier;
     private final TaskContextService taskContext;
+    private final AgentRunnerRepository runnerRepo;
+    private final RunnerDispatchService dispatch;
     private final RunnerGitAccountService runnerAccounts;
     private final String appBaseUrl;
     private final int staleMinutes;
@@ -59,6 +61,7 @@ public class AgentRunService {
                            RepositoryService repositories, GitAccountService gitAccounts, GitHubClient github,
                            io.snortexware.sisflow.repositories.ProjectRepository projects, RunNotifier notifier,
                            TaskContextService taskContext, RunnerGitAccountService runnerAccounts,
+                           AgentRunnerRepository runnerRepo, RunnerDispatchService dispatch,
                            @Value("${app.base.url:http://localhost:3000}") String appBaseUrl,
                            @Value("${ai.runner.stale-minutes:10}") int staleMinutes) {
         this.runs = runs;
@@ -78,6 +81,8 @@ public class AgentRunService {
         this.projects = projects;
         this.notifier = notifier;
         this.taskContext = taskContext;
+        this.runnerRepo = runnerRepo;
+        this.dispatch = dispatch;
         this.runnerAccounts = runnerAccounts;
         this.appBaseUrl = appBaseUrl.replaceAll("/+$", "");
         this.staleMinutes = staleMinutes;
@@ -154,12 +159,33 @@ public class AgentRunService {
         String baseBranch = blank(req.baseBranch()) != null ? req.baseBranch().trim()
                 : repo != null ? repo.getDefaultBranch()
                 : connection != null ? connection.getDefaultTargetBranch() : null;
+        // Machine: the one chosen in Play, else the starter's default (first in their order); anyRunner = first available.
+        RunnerDispatchService.Lookup machines = dispatch.lookup();
+        UUID target;
+        if (req.runnerId() != null) {
+            target = runnerRepo.findByIdAndTenantId(req.runnerId(), tenantId).filter(r -> machines.usableBy(r, userId))
+                    .orElseThrow(() -> AiException.notFound("RUNNER")).getId();
+        } else if (Boolean.TRUE.equals(req.anyRunner())) {
+            target = null;
+        } else {
+            target = machines.order(tenantId, userId).stream().findFirst().map(AgentRunner::getId).orElse(null);
+        }
+        run.targetRunnerId(target).allowFallback(req.allowFallback() == null || req.allowFallback());
         AgentRun saved = runs.save(run.itemKey(key).title(truncate(title, 500)).repository(repository).baseBranch(baseBranch)
                 .repositoryId(repo == null ? null : repo.getId()).customerId(customer == null ? null : customer.getId())
                 .branchName(branchName(workflow.getBranchPattern(), key, title)).build());
         String who = users.findById(userId).map(u -> u.getName() != null ? u.getName() : "usuário").orElse("usuário");
         log(saved.getId(), null, "INFO", "STATUS", "Run enfileirado por " + who + " com o workflow \"" + workflow.getName() + "\". Aguardando um runner.");
         return saved;
+    }
+
+    /** The machine that ran a run (its worktree is there), else where it was sent: a new attempt goes there first. */
+    private UUID previousMachine(AgentRun old) {
+        if (old.getClaimedByTokenId() != null && old.getRunnerHost() != null) {
+            Optional<AgentRunner> r = runnerRepo.findByTokenIdAndName(old.getClaimedByTokenId(), old.getRunnerHost());
+            if (r.isPresent()) return r.get().getId();
+        }
+        return old.getTargetRunnerId();
     }
 
     private void ensureNoActiveRun(UUID tenantId, UUID userId, java.util.function.Predicate<AgentRun> sameItem) {
@@ -223,6 +249,7 @@ public class AgentRunService {
                 .repositoryId(old.getRepositoryId() != null ? old.getRepositoryId() : lateRepository(old).map(r -> r.getId()).orElse(null))
                 .customerId(old.getCustomerId())
                 .branchName(old.getBranchName()).status(AgentRun.Status.QUEUED)
+                .targetRunnerId(previousMachine(old)).allowFallback(true)
                 .retryOfRunId(old.getId()).resumeFromStep(from)
                 .workspaceKey(old.getWorkspaceKey() != null ? old.getWorkspaceKey() : old.getId().toString())
                 .agentSessionId(from > 0 ? old.getAgentSessionId() : null)
@@ -265,6 +292,7 @@ public class AgentRunService {
                 .extraInstructions(old.getExtraInstructions()).repository(old.getRepository()).baseBranch(old.getBaseBranch())
                 .repositoryId(old.getRepositoryId() != null ? old.getRepositoryId() : lateRepository(old).map(r -> r.getId()).orElse(null))
                 .customerId(old.getCustomerId()).branchName(old.getBranchName()).status(AgentRun.Status.QUEUED)
+                .targetRunnerId(previousMachine(old)).allowFallback(true)
                 .retryOfRunId(old.getId()).continueWorkspace(true)
                 .workspaceKey(old.getWorkspaceKey() != null ? old.getWorkspaceKey() : old.getId().toString())
                 .agentSessionId(old.getAgentSessionId()).pullRequestUrl(old.getPullRequestUrl()).resultSummary(old.getResultSummary())
@@ -300,10 +328,18 @@ public class AgentRunService {
 
     @Transactional
     public Optional<AgentRun> claim(AgentToken token, String host) {
+        // The machine asking: registered on first claim if it never said hello (e.g. "monitor --once").
+        AgentRunner me = host == null || host.isBlank() ? null : runnerRepo.findByTokenIdAndName(token.getId(), host.trim())
+                .orElseGet(() -> runnerRepo.save(AgentRunner.builder().tenantId(token.getTenantId()).tokenId(token.getId())
+                        .userId(token.getUserId()).name(host.trim()).lastSeenAt(OffsetDateTime.now()).build()));
+        RunnerDispatchService.Lookup machines = dispatch.lookup();
+        if (me != null && machines.full(me)) return Optional.empty();
         List<AgentRun> next = runs.findClaimable(token.getTenantId(), token.getUserId(), token.isTenantWide(),
-                token.getCustomerId() == null ? NO_CUSTOMER : token.getCustomerId(), token.getCustomerId() == null, PageRequest.of(0, 1));
-        if (next.isEmpty()) return Optional.empty();
-        AgentRun run = next.get(0);
+                token.getCustomerId() == null ? NO_CUSTOMER : token.getCustomerId(), token.getCustomerId() == null, PageRequest.of(0, 50));
+        AgentRun run = next.stream().filter(r -> machines.shouldTake(r, me)).findFirst().orElse(null);
+        if (run == null) return Optional.empty();
+        String moved = me == null ? null : machines.fallbackReason(run, me);
+        if (moved != null) log(run.getId(), null, "INFO", "STATUS", moved);
         OffsetDateTime now = OffsetDateTime.now();
         run.setStatus(AgentRun.Status.CLAIMED);
         run.setClaimedByTokenId(token.getId());
@@ -566,7 +602,9 @@ public class AgentRunService {
                 run.getAdoConnectionId(), run.getAdoWorkItemId(), run.getItemKey(), run.getTitle(), run.getRepository(),
                 run.getBaseBranch(), run.getBranchName(), run.getStatus(), run.getCurrentStep(), names.size(), names,
                 run.getRunnerHost(), run.getHeartbeatAt(), run.getPullRequestUrl(), run.getResultSummary(), run.getErrorMessage(),
-                run.getCreatedAt(), run.getFinishedAt(), sourceUrl(run), run.getRepositoryId(), run.getRetryOfRunId(), run.getResumeFromStep());
+                run.getCreatedAt(), run.getFinishedAt(), sourceUrl(run), run.getRepositoryId(), run.getRetryOfRunId(), run.getResumeFromStep(),
+                run.getTargetRunnerId(), run.getTargetRunnerId() == null ? null : runnerRepo.findById(run.getTargetRunnerId()).map(AgentRunner::getName).orElse(null),
+                run.isAllowFallback());
     }
 
     /** Everything the runner needs to execute the run. */

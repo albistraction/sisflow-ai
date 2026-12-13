@@ -112,7 +112,12 @@ public final class AiDtos {
                                      @Size(max = 50) List<@Size(max = 255) String> ghHosts) {}
     public record RunnerView(UUID id, String name, String hostname, String os, String version, String rustdeskId, boolean online,
                              OffsetDateTime lastSeenAt, String tokenName, String customerName, String ownerName, boolean mine,
-                             UUID activeRunId, String activeRunKey, String activeRunTitle, Map<String, UUID> gitAccounts) {}
+                             UUID activeRunId, String activeRunKey, String activeRunTitle, Map<String, UUID> gitAccounts,
+                             /** Runs at the same time, runs it is busy with, place in the caller's order (0 = default; null = not usable), shared with the tenant. */
+                             int maxRuns, long busyRuns, Integer position, boolean shared) {}
+    public record RunnerLimitRequest(@jakarta.validation.constraints.Min(1) @jakarta.validation.constraints.Max(RunnerDispatchService.MAX_RUNS_LIMIT) int maxRuns) {}
+    /** The caller's machines in order of preference; the first is the default. */
+    public record RunnerOrderRequest(@NotNull @Size(max = 50) List<UUID> runnerIds) {}
     /** The Git accounts (the caller's own, at most one per host) a machine uses. */
     public record RunnerGitAccountsRequest(@NotNull @Size(max = 20) List<UUID> accountIds) {}
     public record RemoteAccessView(String idServer, String relayServer, String apiServer, String publicKey, String webClientUrl,
@@ -150,13 +155,16 @@ public final class AiDtos {
                                   @Size(max = 255) @Pattern(regexp = "^[A-Za-z0-9._/-]*$") String baseBranch,
                                   @Size(max = 8000) String extraInstructions,
                                   /** Run without a card: the project to work on, and an optional title for the run. */
-                                  UUID projectId, @Size(max = 300) String title) {}
+                                  UUID projectId, @Size(max = 300) String title,
+                                  /** Machine: runnerId, or anyRunner for the first available of the starter's machines; neither = the starter's default. */
+                                  UUID runnerId, Boolean anyRunner, Boolean allowFallback) {}
     public record RunView(UUID id, String workflowName, UUID workflowId, AgentRun.Source source, UUID ticketId,
                           UUID adoConnectionId, Long adoWorkItemId, String itemKey, String title, String repository,
                           String baseBranch, String branchName, AgentRun.Status status, int currentStep, int totalSteps,
                           List<String> stepNames, String runnerHost, OffsetDateTime heartbeatAt, String pullRequestUrl,
                           String resultSummary, String errorMessage, OffsetDateTime createdAt, OffsetDateTime finishedAt,
-                          String sourceUrl, UUID repositoryId, UUID retryOfRunId, int resumeFromStep) {}
+                          String sourceUrl, UUID repositoryId, UUID retryOfRunId, int resumeFromStep,
+                          UUID targetRunnerId, String targetRunnerName, boolean allowFallback) {}
     public record EventView(long id, Integer stepIndex, String level, String kind, String message, OffsetDateTime createdAt) {
         static EventView of(AgentRunEvent e) {
             return new EventView(e.getId(), e.getStepIndex(), e.getLevel(), e.getKind(), e.getMessage(), e.getCreatedAt());

@@ -41,6 +41,16 @@ public class RemoteWorkspaceController {
         return runnerAccounts.set(tenantId(), userId(), id, req.accountIds());
     }
 
+    @PutMapping("/runners/{id}/max-runs")
+    public List<AiDtos.RunnerView> setMaxRuns(@PathVariable UUID id, @Valid @RequestBody AiDtos.RunnerLimitRequest req) {
+        return workspace.setMaxRuns(tenantId(), userId(), id, req.maxRuns());
+    }
+
+    @PutMapping("/runners/order")
+    public List<AiDtos.RunnerView> setOrder(@Valid @RequestBody AiDtos.RunnerOrderRequest req) {
+        return workspace.setOrder(tenantId(), userId(), req.runnerIds());
+    }
+
     @GetMapping("/runs/{id}/runner")
     public ResponseEntity<AiDtos.RunnerView> runnerOf(@PathVariable UUID id) {
         return workspace.runnerOf(tenantId(), userId(), id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());

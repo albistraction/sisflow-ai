@@ -73,6 +73,13 @@ export async function startMcp(config) {
     { state: z.string().min(1).max(80), runId: z.string().uuid().optional() },
     async ({ state, runId: id }) => text(await api.state(runId(id), state)));
 
+  tool("sisflow_list_runners", "Lista as suas máquinas (runners) na sua ordem de preferência: a primeira é a padrão. Mostra se está ligada e quantos runs roda / pode rodar ao mesmo tempo.", {},
+    async () => {
+      const machines = await api.runners();
+      if (!machines.length) return text("Nenhuma máquina registrada. Rode sisflow-agent monitor numa máquina.");
+      return text(machines.map((m, i) => `${i + 1}. ${m.name}${m.default ? " (padrão)" : ""}${m.shared ? " · compartilhada" : ""} · ${m.online ? "ligada" : "desligada"} · ${m.busyRuns}/${m.maxRuns} runs`).join("\n"));
+    });
+
   tool("sisflow_list_runs", "Lista os runs recentes da esteira iniciados por você.",
     { limit: z.number().int().min(1).max(50).optional() },
     async ({ limit }) => {
@@ -291,6 +298,8 @@ export async function startMcp(config) {
       ticketCode: z.number().int().optional(),
       project: z.string().min(1).max(200).optional(),
       title: z.string().max(300).optional(),
+      runner: z.string().max(120).optional().describe("Máquina (nome) que executa; sem isso, a padrão do usuário. \"qualquer\" = a primeira livre das suas."),
+      allowFallback: z.boolean().optional().describe("Se a máquina estiver cheia ou desligada, outra das suas pode pegar (padrão true)."),
       adoWorkItemId: z.number().int().optional(),
       adoConnectionId: z.string().uuid().optional(),
       workflowId: z.string().uuid().optional(),
@@ -298,8 +307,18 @@ export async function startMcp(config) {
       baseBranch: z.string().max(255).optional(),
       extraInstructions: z.string().max(8000).optional(),
     },
-    async ({ project, ...args }) => {
+    async ({ project, runner, ...args }) => {
       const body = { ...args };
+      if (runner && /^(qualquer|any)$/i.test(runner.trim())) body.anyRunner = true;
+      else if (runner) {
+        const machines = await api.runners();
+        const wanted = runner.trim().toLowerCase();
+        const found = machines.filter((m) => m.id === runner.trim() || m.name.toLowerCase() === wanted);
+        const list = found.length ? found : machines.filter((m) => m.name.toLowerCase().includes(wanted));
+        if (list.length !== 1) throw new Error(list.length ? `Mais de uma máquina casa com "${runner}": ${list.map((m) => m.name).join(", ")}`
+          : `Máquina "${runner}" não encontrada. Suas máquinas: ${machines.map((m) => m.name).join(", ") || "nenhuma"}`);
+        body.runnerId = list[0].id;
+      }
       if (project) {
         const found = await findProjects(project);
         if (found.length !== 1) {
@@ -315,7 +334,7 @@ export async function startMcp(config) {
         body.adoConnectionId = conns[0].id;
       }
       const run = await api.start(body);
-      return text(`Run enfileirado: ${run.itemKey} · ${run.title} · workflow "${run.workflowName}" · branch ${run.branchName} (id ${run.id}).`);
+      return text(`Run enfileirado: ${run.itemKey} · ${run.title} · workflow "${run.workflowName}" · branch ${run.branchName}${run.targetRunnerName ? ` · máquina ${run.targetRunnerName}${run.allowFallback ? " (ou outra sua, se estiver cheia)" : ""}` : ""} (id ${run.id}).`);
     });
 
   /** Projects matching an id, name or key (exact first, then by part of the name). */

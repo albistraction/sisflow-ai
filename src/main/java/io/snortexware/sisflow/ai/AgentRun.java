@@ -48,6 +48,10 @@ public class AgentRun {
     @Column(name = "continue_workspace", nullable = false) private boolean continueWorkspace;
     @Column(name = "started_by", nullable = false) private UUID startedBy;
     @Column(name = "claimed_by_token_id") private UUID claimedByTokenId;
+    /** The machine the run was sent to (null: the first available of the starter's machines). */
+    @Column(name = "target_runner_id") private UUID targetRunnerId;
+    /** When the target machine is full or offline, another of the starter's machines may take the run. */
+    @Column(name = "allow_fallback", nullable = false) @Builder.Default private boolean allowFallback = true;
     @Column(name = "runner_host") private String runnerHost;
     @Column(name = "claimed_at") private OffsetDateTime claimedAt;
     @Column(name = "heartbeat_at") private OffsetDateTime heartbeatAt;

@@ -186,7 +186,7 @@ ${results.length} repositório(s): ${created} projeto(s) criado(s). Clones mapea
         const id = await rustdeskId(config);
         id ? ok(`RustDesk ID ${id} (acesso remoto pelo app)`) : console.log("· RustDesk não encontrado (opcional: acesso remoto à máquina pelo app)");
       }
-      console.log(`· allowShell=${config.allowShell} · concorrência=${config.concurrency} · worktrees em ${config.worktreesDir} · host ${os.hostname()}`);
+      console.log(`· allowShell=${config.allowShell} · concorrência=${config.concurrency > 0 ? config.concurrency : "do app"} · worktrees em ${config.worktreesDir} · host ${os.hostname()}`);
       break;
     }
     default:

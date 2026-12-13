@@ -23,7 +23,7 @@ const DEFAULTS = {
   mcpServers: "",       // extra MCP server names to allow that are not in ~/.claude.json or .mcp.json (plugins, connectors)
   allowShell: false,    // SHELL steps run arbitrary commands from the workflow: opt-in per machine
   pollSeconds: 10,
-  concurrency: 1,
+  concurrency: 0,       // runs at the same time: 0 = the limit set for this machine in the app (Máquinas); > 0 = local cap
   claudePath: "",       // override the Claude Code executable
   runnerName: os.hostname(),
   screenSharing: true,  // the runner's owner (or an admin) can view and control this screen from the app (WebRTC)

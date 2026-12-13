@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DEFAULT_MACHINE, MachinePicker, machineFields, type MachineChoice } from "./MachinePicker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { CircleNotchIcon, FolderSimpleIcon, PlayIcon, WarningIcon } from "@phosphor-icons/react";
@@ -41,6 +42,7 @@ export function PlayDialog({ open, onOpenChange, source, title }: {
   const [repository, setRepository] = useState("");
   const [baseBranch, setBaseBranch] = useState("");
   const [extra, setExtra] = useState("");
+  const [machine, setMachine] = useState<MachineChoice>(DEFAULT_MACHINE);
 
   useEffect(() => {
     if (!workflowId && workflows.length) setWorkflowId((workflows.find((w) => w.isDefault) ?? workflows[0]).id);
@@ -57,6 +59,7 @@ export function PlayDialog({ open, onOpenChange, source, title }: {
       const body: StartRunInput = {
         workflowId, extraInstructions: extra || undefined, baseBranch: baseBranch || undefined,
         repositoryId: legacy ? undefined : repositoryId, repository: legacy ? repository || undefined : undefined,
+        ...machineFields(machine),
       };
       if (isTicket) Object.assign(body, { ticketId: source.ticketId, adoConnectionId: adoConnectionId === NONE ? undefined : adoConnectionId });
       else Object.assign(body, { adoConnectionId: source.adoConnectionId, adoWorkItemId: source.adoWorkItemId });
@@ -133,6 +136,7 @@ export function PlayDialog({ open, onOpenChange, source, title }: {
               <div className="space-y-1.5"><Label>Repositório (nome ou host/owner/repo)</Label><Input value={repository} onChange={(e) => setRepository(e.target.value)} placeholder="github.com/org/repo" /></div>
             </>
           )}
+          <MachinePicker value={machine} onChange={setMachine} />
           <div className="space-y-1.5"><Label>Branch base</Label><Input value={baseBranch} onChange={(e) => setBaseBranch(e.target.value)} placeholder={chosenRepo?.defaultBranch ?? "main"} /></div>
           <div className="space-y-1.5">
             <Label>Instruções extras (opcional)</Label>

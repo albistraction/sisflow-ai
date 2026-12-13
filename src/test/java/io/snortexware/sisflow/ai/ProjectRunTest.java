@@ -29,11 +29,13 @@ class ProjectRunTest {
     private final RepositoryService repositories = mock(RepositoryService.class);
     private final ProjectRepository projects = mock(ProjectRepository.class);
     private final TaskContextService context = mock(TaskContextService.class);
+    private final RunnerDispatchService dispatch = new RunnerDispatchService(mock(AgentRunnerRepository.class), mock(AgentTokenRepository.class),
+            mock(RunnerPreferenceRepository.class), runs);
     private final AgentRunService service = new AgentRunService(runs, mock(AgentRunEventRepository.class), workflows,
             mock(AdoConnectionService.class), mock(AdoClient.class), mock(TicketRepository.class), mock(TicketStatusConfigRepository.class),
             mock(TicketInteractionRepository.class), mock(UserProfileRepository.class), authorization, new ObjectMapper(), repositories,
             mock(GitAccountService.class), mock(GitHubClient.class), projects, mock(RunNotifier.class), context,
-            mock(RunnerGitAccountService.class), "http://app", 10);
+            mock(RunnerGitAccountService.class), mock(AgentRunnerRepository.class), dispatch, "http://app", 10);
     private final UUID tenant = UUID.randomUUID(), user = UUID.randomUUID();
     private final Customer acme = Customer.builder().id(UUID.randomUUID()).build();
     private final Project project = Project.builder().id(UUID.randomUUID()).name("Dispeak").projectKey("DSP")
@@ -53,7 +55,7 @@ class ProjectRunTest {
     }
 
     private AiDtos.StartRunRequest req(String title) {
-        return new AiDtos.StartRunRequest(workflow.getId(), null, null, null, null, null, null, null, null, project.getId(), title);
+        return new AiDtos.StartRunRequest(workflow.getId(), null, null, null, null, null, null, null, null, project.getId(), title, null, null, null);
     }
 
     @Test void startsOnTheProjectWithItsDefaultRepositoryAndNoCard() {
@@ -73,7 +75,7 @@ class ProjectRunTest {
         AiException e = assertThrows(AiException.class, () -> service.start(tenant, user, req(null), UUID.randomUUID()));
         assertEquals(404, e.getStatus().value());
         assertEquals(404, assertThrows(AiException.class, () -> service.start(UUID.randomUUID(), user,
-                new AiDtos.StartRunRequest(null, null, null, null, null, null, null, null, null, project.getId(), null), null)).getStatus().value());
+                new AiDtos.StartRunRequest(null, null, null, null, null, null, null, null, null, project.getId(), null, null, null, null), null)).getStatus().value());
         verify(runs, never()).save(any());
     }
 

@@ -7,6 +7,7 @@
 | `frontend/src/App.css` | Project source or configuration file. |
 | `frontend/src/App.tsx` | Project source or configuration file. |
 | `frontend/src/components/ai/DiffView.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/ai/MachinePicker.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/PlayDialog.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/PrPipeline.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/RemoteAccessButton.tsx` | Reusable product component or application shell. |
@@ -255,7 +256,10 @@
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommand.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommandRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerCommandService.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunnerDispatchService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunnerGitAccountService.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunnerPreference.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/ai/RunnerPreferenceRepository.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/RunNotifier.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/TaskContextService.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/ai/WorkflowDefinition.java` | Project source or configuration file. |
@@ -552,6 +556,7 @@
 | `src/test/java/io/snortexware/sisflow/ai/ProjectRunTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RepoRefTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RunInsightsServiceTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/ai/RunnerDispatchTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RunnerGitAccountServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/TaskContextServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfigTest.java` | Runtime wiring and infrastructure configuration. |
@@ -564,4 +569,4 @@
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **559**.
+Total indexed source files: **564**.

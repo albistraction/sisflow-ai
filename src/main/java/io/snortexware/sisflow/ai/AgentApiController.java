@@ -186,7 +186,7 @@ public class AgentApiController {
     @PostMapping("/runner/hello")
     public Map<String, Object> hello(HttpServletRequest request, @Valid @RequestBody AiDtos.RunnerHelloRequest req) {
         AgentRunner r = workspace.hello(token(request), req);
-        return Map.of("id", r.getId(), "remoteAccess", workspace.remoteAccess(r.getTenantId()));
+        return Map.of("id", r.getId(), "remoteAccess", workspace.remoteAccess(r.getTenantId()), "maxRuns", Math.max(1, r.getMaxRuns()));
     }
 
     /** Diff of the run's branch against its base (files + patch), shown in the app even after the worktree is gone. */
@@ -194,6 +194,16 @@ public class AgentApiController {
     public ResponseEntity<Void> diff(HttpServletRequest request, @PathVariable UUID id, @RequestBody com.fasterxml.jackson.databind.JsonNode body) {
         workspace.saveDiff(token(request), id, body);
         return ResponseEntity.noContent().build();
+    }
+
+    /** The token owner's machines in their order of preference (first = default), for choosing one in Play. */
+    @GetMapping("/runners")
+    public List<Map<String, Object>> runners(HttpServletRequest request) {
+        AgentToken t = token(request);
+        return workspace.list(t.getTenantId(), t.getUserId()).stream().filter(v -> v.position() != null)
+                .sorted(java.util.Comparator.comparing(AiDtos.RunnerView::position))
+                .map(v -> Map.<String, Object>of("id", v.id(), "name", v.name(), "online", v.online(), "busyRuns", v.busyRuns(),
+                        "maxRuns", v.maxRuns(), "default", v.position() == 0, "shared", v.shared())).toList();
     }
 
     @GetMapping("/remote-access")

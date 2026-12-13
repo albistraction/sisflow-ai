@@ -34,12 +34,17 @@ public class RemoteWorkspaceService {
     private final RepositoryService repositories;
 
     private final RunnerGitAccountService runnerAccounts;
+    private final RunnerDispatchService dispatch;
+    private final RunnerPreferenceRepository preferences;
 
     public RemoteWorkspaceService(RepositoryService repositories, AgentRunnerRepository runners, RemoteAccessSettingsRepository settings, AgentTokenRepository tokens,
                                   AgentRunRepository runRepository, AgentRunService runs, RunnerCommandService commands,
                                   CustomerRepository customers, UserProfileRepository users, AuthorizationService authorization,
-                                  ObjectMapper mapper, RunnerGitAccountService runnerAccounts) {
+                                  ObjectMapper mapper, RunnerGitAccountService runnerAccounts, RunnerDispatchService dispatch,
+                                  RunnerPreferenceRepository preferences) {
         this.runnerAccounts = runnerAccounts;
+        this.dispatch = dispatch;
+        this.preferences = preferences;
         this.runners = runners;
         this.settings = settings;
         this.tokens = tokens;
@@ -81,30 +86,61 @@ public class RemoteWorkspaceService {
         });
     }
 
-    /** Own runners; moderators see every runner of the tenant. */
+    /** Own runners and the ones shared with the whole tenant; moderators see every runner of the tenant. */
     @Transactional(readOnly = true)
     public List<AiDtos.RunnerView> list(UUID tenantId, UUID userId) {
         boolean all = authorization.isModeratorOrAbove(userId);
+        RunnerDispatchService.Lookup machines = dispatch.lookup();
+        List<UUID> order = machines.order(tenantId, userId).stream().map(AgentRunner::getId).toList();
         List<AgentRun> active = runRepository.findByTenantIdOrderByCreatedAtDesc(tenantId, org.springframework.data.domain.PageRequest.of(0, 200))
                 .stream().filter(r -> !r.getStatus().isTerminal() && r.getClaimedByTokenId() != null).toList();
         OffsetDateTime onlineAfter = OffsetDateTime.now().minusSeconds(ONLINE_SECONDS);
         List<AiDtos.RunnerView> out = new ArrayList<>();
         for (AgentRunner r : runners.findByTenantIdOrderByLastSeenAtDesc(tenantId)) {
-            if (!all && !r.getUserId().equals(userId)) continue;
             AgentToken t = tokens.findById(r.getTokenId()).orElse(null);
             if (t == null || t.getRevokedAt() != null) continue;
+            boolean mine = r.getUserId().equals(userId);
+            if (!all && !mine && !t.isTenantWide()) continue;
+            boolean privateDetails = !mine && !all; // a shared machine: no RustDesk id or host details for everyone
             AgentRun run = active.stream().filter(a -> r.getTokenId().equals(a.getClaimedByTokenId())
                     && r.getName().equalsIgnoreCase(Objects.requireNonNullElse(a.getRunnerHost(), ""))).findFirst().orElse(null);
             String customer = t.getCustomerId() == null ? null
                     : customers.findByIdAndTenant_Id(t.getCustomerId(), tenantId).map(c -> c.getName()).orElse(null);
             String owner = users.findById(r.getUserId()).map(u -> u.getName()).orElse(null);
-            out.add(new AiDtos.RunnerView(r.getId(), r.getName(), r.getHostname(), r.getOs(), r.getVersion(), r.getRustdeskId(),
+            int position = order.indexOf(r.getId());
+            out.add(new AiDtos.RunnerView(r.getId(), r.getName(), privateDetails ? null : r.getHostname(), r.getOs(), r.getVersion(),
+                    privateDetails ? null : r.getRustdeskId(),
                     r.getLastSeenAt() != null && r.getLastSeenAt().isAfter(onlineAfter), r.getLastSeenAt(), t.getName(), customer, owner,
                     r.getUserId().equals(userId), run == null ? null : run.getId(), run == null ? null : run.getItemKey(),
                     run == null ? null : run.getTitle(),
-                    r.getUserId().equals(userId) ? runnerAccounts.chosen(r.getId()) : Map.of()));
+                    r.getUserId().equals(userId) ? runnerAccounts.chosen(r.getId()) : Map.of(),
+                    Math.max(1, r.getMaxRuns()), machines.busy(r), position < 0 ? null : position, t.isTenantWide() && !mine));
         }
         return out;
+    }
+
+    /** How many runs a machine executes at the same time: its owner or an admin. */
+    @Transactional
+    public List<AiDtos.RunnerView> setMaxRuns(UUID tenantId, UUID userId, UUID runnerId, int maxRuns) {
+        AgentRunner r = runners.findByIdAndTenantId(runnerId, tenantId).orElseThrow(() -> AiException.notFound("RUNNER"));
+        if (!r.getUserId().equals(userId) && !authorization.isAdminOrAbove(userId)) throw AiException.forbidden();
+        r.setMaxRuns(Math.max(1, Math.min(RunnerDispatchService.MAX_RUNS_LIMIT, maxRuns)));
+        runners.save(r);
+        return list(tenantId, userId);
+    }
+
+    /** The caller's order of preference (the first is their default machine): own machines and machines shared with the tenant. */
+    @Transactional
+    public List<AiDtos.RunnerView> setOrder(UUID tenantId, UUID userId, List<UUID> runnerIds) {
+        RunnerDispatchService.Lookup machines = dispatch.lookup();
+        List<UUID> ids = runnerIds.stream().distinct().toList();
+        for (UUID id : ids)
+            runners.findByIdAndTenantId(id, tenantId).filter(r -> machines.usableBy(r, userId)).orElseThrow(() -> AiException.notFound("RUNNER"));
+        preferences.deleteByTenantIdAndUserId(tenantId, userId);
+        preferences.flush();
+        for (int i = 0; i < ids.size(); i++)
+            preferences.save(RunnerPreference.builder().tenantId(tenantId).userId(userId).runnerId(ids.get(i)).position(i).build());
+        return list(tenantId, userId);
     }
 
     /** The runner (machine) that executed a run, if it ever reported itself. */

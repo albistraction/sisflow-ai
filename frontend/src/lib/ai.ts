@@ -81,6 +81,7 @@ export interface RunView {
   status: RunStatus; currentStep: number; totalSteps: number; stepNames: string[]; runnerHost?: string; heartbeatAt?: string;
   pullRequestUrl?: string; resultSummary?: string; errorMessage?: string; createdAt: string; finishedAt?: string; sourceUrl?: string;
   repositoryId?: string; retryOfRunId?: string; resumeFromStep?: number;
+  targetRunnerId?: string; targetRunnerName?: string; allowFallback?: boolean;
 }
 export type PrStageStatus = "SUCCESS" | "FAILED" | "RUNNING" | "PENDING" | "SKIPPED" | "CANCELED";
 export interface PrStage { name: string; status: PrStageStatus; url?: string; durationSec?: number }
@@ -97,6 +98,8 @@ export interface StartRunInput {
   baseBranch?: string; extraInstructions?: string;
   /** Run without a card: the project to work on (e.g. documenting it) and an optional title. */
   projectId?: string; title?: string;
+  /** Machine: runnerId, or anyRunner (first available of mine); neither = my default. allowFallback: another of mine when it is full/offline. */
+  runnerId?: string; anyRunner?: boolean; allowFallback?: boolean;
 }
 
 // ── Remote workspace / machines ────────────────────────────────────────────
@@ -105,6 +108,8 @@ export interface RunnerView {
   tokenName: string; customerName?: string; ownerName?: string; mine: boolean; activeRunId?: string; activeRunKey?: string; activeRunTitle?: string;
   /** host → Git account chosen for this machine (own machines only). */
   gitAccounts?: Record<string, string>;
+  /** Runs at the same time; runs it is busy with; place in my order (0 = my default; null = I cannot use it); shared with the tenant. */
+  maxRuns: number; busyRuns: number; position?: number | null; shared: boolean;
 }
 export interface RemoteAccess {
   idServer?: string; relayServer?: string; apiServer?: string; publicKey?: string; webClientUrl?: string; linkTemplate?: string;
@@ -126,6 +131,8 @@ const j = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
 export const aiApi = {
   runners: () => j<RunnerView[]>(api.get("/ai/runners")),
   runnerOf: (runId: string) => j<RunnerView | "">(api.get(`/ai/runs/${runId}/runner`)).then((r) => (r ? r : null)),
+  setRunnerMaxRuns: (runnerId: string, maxRuns: number) => j<RunnerView[]>(api.put(`/ai/runners/${runnerId}/max-runs`, { maxRuns })),
+  setRunnerOrder: (runnerIds: string[]) => j<RunnerView[]>(api.put("/ai/runners/order", { runnerIds })),
   setRunnerGitAccounts: (runnerId: string, accountIds: string[]) => j<Record<string, string>>(api.put(`/ai/runners/${runnerId}/git-accounts`, { accountIds })),
   remoteAccess: () => j<RemoteAccess>(api.get("/ai/remote-access")),
   saveRemoteAccess: (body: Partial<RemoteAccess>) => j<RemoteAccess>(api.put("/ai/remote-access", body)),
@@ -320,6 +327,8 @@ export const PROVIDER_LABEL: Record<RepoProvider, string> = {
 export function errorMessage(e: unknown): string {
   const code = e instanceof Error ? e.message : String(e);
   const map: Record<string, string> = {
+    RUNNER_NOT_FOUND: "Máquina não encontrada ou você não pode usá-la.",
+    RUNNER: "Máquina não encontrada ou você não pode usá-la.",
     RUN_ALREADY_ACTIVE: "Já existe um run ativo para este card (ou, sem card, para este projeto com o mesmo workflow).",
     ADO_UNAUTHORIZED: "O PAT do Azure DevOps é inválido ou expirou.",
     ADO_FORBIDDEN: "O PAT não tem permissão para esta operação.",

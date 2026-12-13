@@ -18,6 +18,7 @@ import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { useToast } from "@/hooks/use-toast";
 import { aiApi, errorMessage as runError } from "@/lib/ai";
 import { Textarea } from "@/components/ui/textarea";
+import { DEFAULT_MACHINE, MachinePicker, machineFields, type MachineChoice } from "@/components/ai/MachinePicker";
 import { KbMarkdownView, kbMeta } from "./KbMarkdownView";
 
 const ERRORS: Record<string, string> = {
@@ -422,13 +423,14 @@ function RunPipelineButton({ projectId, projectName }: { projectId?: string; pro
   const [workflowId, setWorkflowId] = useState<string>();
   const [title, setTitle] = useState("");
   const [extra, setExtra] = useState("");
+  const [machine, setMachine] = useState<MachineChoice>(DEFAULT_MACHINE);
   const workflows = useQuery({ queryKey: ["ai-workflows"], queryFn: aiApi.workflows, enabled: open });
   useEffect(() => {
     if (!workflowId && workflows.data?.length)
       setWorkflowId((workflows.data.find((w) => /document/i.test(w.name)) ?? workflows.data.find((w) => w.isDefault) ?? workflows.data[0]).id);
   }, [workflows.data, workflowId]);
   const start = useMutation({
-    mutationFn: () => aiApi.start({ projectId, workflowId, title: title.trim() || undefined, extraInstructions: extra.trim() || undefined }),
+    mutationFn: () => aiApi.start({ projectId, workflowId, title: title.trim() || undefined, extraInstructions: extra.trim() || undefined, ...machineFields(machine) }),
     onSuccess: (run) => { setOpen(false); toast({ title: `Run enfileirado: ${run.itemKey}`, description: run.title }); navigate(`/app/ai/runs/${run.id}`); },
     onError: (e: Error) => toast({ title: "Não foi possível iniciar", description: runError(e), variant: "destructive" }),
   });
@@ -446,6 +448,7 @@ function RunPipelineButton({ projectId, projectName }: { projectId?: string; pro
               <SelectTrigger><SelectValue placeholder={workflows.isLoading ? "Carregando…" : "Escolha a esteira"} /></SelectTrigger>
               <SelectContent>{workflows.data?.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}</SelectContent>
             </Select></div>
+          <MachinePicker value={machine} onChange={setMachine} />
           <div className="space-y-1.5"><Label>Título (opcional)</Label><Input value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Documentar o projeto do zero" /></div>
           <div className="space-y-1.5"><Label>Instruções extras (opcional)</Label><Textarea value={extra} maxLength={8000} rows={4} onChange={(e) => setExtra(e.target.value)} placeholder="Ex.: comece pelos módulos de faturamento" /></div>
         </div>
