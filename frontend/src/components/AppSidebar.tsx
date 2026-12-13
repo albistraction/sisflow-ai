@@ -85,13 +85,21 @@ const ROW = "relative flex h-10 w-full items-center text-left text-sm text-sideb
 const BAR = "before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-[3px]";
 const ICON = "grid w-12 shrink-0 place-items-center";
 
-/** One hub row: the 48px icon column that stays when the bar is collapsed, then the name. */
-function Hub({ item, collapsed, pathname }: { item: NavigationItem; collapsed: boolean; pathname: string }) {
+/**
+ * One hub row. At the top level (the footer) it keeps the 48px icon column that stays when the bar is collapsed;
+ * nested under an open group it is indented past the group's guide line, smaller and quieter than its parent.
+ */
+function Hub({ item, collapsed, pathname, nested = false }: { item: NavigationItem; collapsed: boolean; pathname: string; nested?: boolean }) {
   const active = isActive(item, pathname);
+  const indented = nested && !collapsed;
   const link = (
     <NavLink key={item.url} to={item.url} end={item.end} title={collapsed ? item.title : undefined}
-      className={`${ROW} ${active ? `bg-sidebar-accent ${BAR} before:bg-sidebar-primary` : ""}`}>
-      <span className={ICON}><item.icon className="h-4 w-4" aria-hidden="true" /></span>
+      className={`${ROW} ${indented ? "h-8 gap-2.5 pl-10 text-[13px]" : ""} ${active
+        ? `bg-sidebar-accent font-medium text-sidebar-accent-foreground ${BAR} before:bg-sidebar-primary`
+        : nested ? "text-sidebar-foreground/75 hover:text-sidebar-foreground" : ""}`}>
+      {indented
+        ? <item.icon className="h-4 w-4 shrink-0" weight={active ? "fill" : "regular"} aria-hidden="true" />
+        : <span className={ICON}><item.icon className="h-4 w-4" weight={active ? "fill" : "regular"} aria-hidden="true" /></span>}
       {!collapsed && <span className="truncate pr-1">{item.title}</span>}
     </NavLink>
   );
@@ -106,16 +114,25 @@ function Group({ group, collapsed, pathname }: { group: HubGroup; collapsed: boo
   // Open while one of its hubs is the current page, unless the user opened or closed it by hand.
   const [chosen, setChosen] = useState<boolean>();
   const open = !single && (chosen ?? active);
+  // An open group, or the one holding the current page, reads as selected: strong label, filled icon.
+  const marked = active || open;
   const inside = <>
-    <span className={ICON}><group.icon className={`h-5 w-5 ${active ? "text-sidebar-foreground" : "text-sidebar-foreground/70"}`} weight={active ? "fill" : "regular"} aria-hidden="true" /></span>
-    {!collapsed && <span className="truncate pr-1">{group.label}</span>}
+    <span className={ICON}><group.icon className={`h-5 w-5 ${marked ? "text-sidebar-foreground" : "text-sidebar-foreground/70"}`} weight={marked ? "fill" : "regular"} aria-hidden="true" /></span>
+    {!collapsed && <span className="min-w-0 flex-1 truncate pr-1">{group.label}</span>}
+    {!collapsed && !single && <CaretDownIcon className={`mr-3 h-3.5 w-3.5 shrink-0 text-sidebar-foreground/60 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />}
   </>;
   const content = (
-    <div className={`relative ${open ? "bg-sidebar-accent/50" : ""} ${active ? `${BAR} ${single ? "before:bg-sidebar-primary" : "before:bg-sidebar-foreground/25"}` : ""}`}>
+    <div className={`relative ${open ? "bg-sidebar-accent/40 pb-1" : ""} ${active ? `${BAR} ${single ? "before:bg-sidebar-primary" : "before:bg-sidebar-foreground/30"}` : ""}`}>
       {single
         ? <NavLink to={group.items[0].url} end={group.items[0].end} title={collapsed ? group.label : undefined} className={`${ROW} ${active ? "bg-sidebar-accent font-semibold" : ""}`}>{inside}</NavLink>
-        : <button type="button" onClick={() => setChosen(!open)} aria-expanded={open} title={collapsed ? group.label : undefined} className={`${ROW} ${active ? "font-semibold" : ""}`}>{inside}</button>}
-      {open && group.items.map((item) => <Hub key={item.url} item={item} collapsed={collapsed} pathname={pathname} />)}
+        : <button type="button" onClick={() => setChosen(!open)} aria-expanded={open} title={collapsed ? group.label : undefined} className={`${ROW} ${marked ? "font-semibold text-sidebar-accent-foreground" : ""}`}>{inside}</button>}
+      {open && (
+        <div className="relative">
+          {/* Guide line from the parent's icon down through its hubs. */}
+          {!collapsed && <span className="pointer-events-none absolute bottom-1 left-6 top-0 w-px bg-sidebar-border" aria-hidden="true" />}
+          {group.items.map((item) => <Hub key={item.url} item={item} collapsed={collapsed} pathname={pathname} nested />)}
+        </div>
+      )}
     </div>
   );
   if (group.gate === "admin") return <AdminOnly>{content}</AdminOnly>;
