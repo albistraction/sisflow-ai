@@ -160,9 +160,9 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="gap-0 p-0">
-        {/* The 30px tile is centred in the same 48px column as the row icons below, so the wordmark lines up with their labels. */}
-        <Link to="/app" className={cn("flex h-14 items-center overflow-hidden", collapsed ? "justify-center" : "pl-[9px]")}>
-          <Logo markOnly={collapsed} height={collapsed ? 28 : 30} className="text-sidebar-accent-foreground" />
+        {/* Centred in the bar; collapsed, the mark alone fits the 48px column. */}
+        <Link to="/app" className={cn("flex items-center justify-center overflow-hidden", collapsed ? "h-14" : "h-20")}>
+          <Logo markOnly={collapsed} height={collapsed ? 28 : 42} className="text-sidebar-accent-foreground" />
         </Link>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
