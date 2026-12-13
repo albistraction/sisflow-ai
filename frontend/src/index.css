@@ -236,7 +236,7 @@
 
 /* Knowledge base reading view (KbMarkdownView): long technical documents, many tables. */
 @layer components {
-  .kb-doc { color: hsl(var(--foreground)); font-size: 0.9375rem; line-height: 1.7; max-width: 920px; overflow-wrap: anywhere; }
+  .kb-doc { color: hsl(var(--foreground)); font-size: 0.9375rem; line-height: 1.7; max-width: 920px; overflow-wrap: break-word; }
   .kb-doc > :first-child { margin-top: 0; }
   .kb-doc h1 { font-size: 1.75rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; margin: 0 0 1rem; }
   .kb-doc h2 { font-size: 1.25rem; line-height: 1.35; font-weight: 650; margin: 2.25rem 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid hsl(var(--border)); }
@@ -259,7 +259,7 @@
   .kb-doc blockquote { margin: 0 0 1rem; padding: 0.5rem 1rem; border-left: 3px solid hsl(var(--primary) / 0.5); background: hsl(var(--secondary) / 0.5); border-radius: 0 0.375rem 0.375rem 0; color: hsl(var(--muted-foreground)); }
   .kb-doc blockquote p:last-child { margin-bottom: 0; }
   .kb-doc hr { margin: 2rem 0; border: 0; border-top: 1px solid hsl(var(--border)); }
-  .kb-doc code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.3rem; background: hsl(var(--secondary)); border: 1px solid hsl(var(--border) / 0.6); overflow-wrap: anywhere; }
+  .kb-doc code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.3rem; background: hsl(var(--secondary)); border: 1px solid hsl(var(--border) / 0.6); overflow-wrap: break-word; }
   .kb-doc pre { margin: 0 0 1rem; padding: 0.9rem 1rem; overflow-x: auto; border-radius: 0.5rem; background: hsl(var(--secondary) / 0.7); border: 1px solid hsl(var(--border)); font-size: 0.8125rem; line-height: 1.55; }
   .kb-doc pre code { padding: 0; border: 0; background: transparent; font-size: inherit; overflow-wrap: normal; white-space: pre; }
   .kb-doc img { max-width: 100%; border-radius: 0.375rem; }
