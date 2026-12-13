@@ -21,6 +21,8 @@ public class KbSpace {
     @Column(name = "public_slug") private String publicSlug;
     @Column(name = "public_business_only", nullable = false) private boolean publicBusinessOnly;
     @Column(name = "public_schema", nullable = false) private boolean publicSchema;
+    /** Publish every document except visibility: private (otherwise only the ones marked visibility: public). */
+    @Column(name = "public_all", nullable = false) private boolean publicAll;
     @Column(name = "public_title") private String publicTitle;
     @Column(name = "last_sync_commit") private String lastSyncCommit;
     @Column(name = "last_sync_at") private OffsetDateTime lastSyncAt;

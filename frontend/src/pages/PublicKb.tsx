@@ -56,10 +56,11 @@ export default function PublicKb() {
             <FileTextIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /><span className="truncate">{d.title}</span>
           </button>)}
         </div>)}
-        {!docs.length && <p className="text-sm text-muted-foreground">Nenhum documento publicado ainda.</p>}
+        {!docs.length && <p className="px-2 text-sm text-muted-foreground">Nenhum documento publicado ainda.</p>}
       </nav>
       <main className="min-w-0">
-        {doc.isLoading ? <CircleNotchIcon className="h-5 w-5 animate-spin text-muted-foreground" />
+        {!docs.length ? <div className="rounded-lg border p-6 text-sm text-muted-foreground"><p className="font-medium text-foreground">A página está no ar, mas ainda não tem documentos publicados.</p><p className="mt-1">Quem administra o projeto escolhe o que entra em Base de conhecimento → Publicação: todos os documentos, ou só os marcados com <code>visibility: public</code>.</p></div>
+        : doc.isLoading ? <CircleNotchIcon className="h-5 w-5 animate-spin text-muted-foreground" />
           : doc.isError ? <p className="text-sm text-muted-foreground">Documento não encontrado.</p>
           : doc.data && <article>
             <KbMarkdownView content={doc.data.body} path={doc.data.path} onNavigate={go} />

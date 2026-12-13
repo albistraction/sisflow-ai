@@ -355,7 +355,7 @@ function SettingsDialog({ open, onOpenChange, space }: { open: boolean; onOpenCh
   const save = useMutation({
     mutationFn: () => api.kbUpdateSettings(space.projectId, {
       publicEnabled: form.publicEnabled, publicSlug: form.publicSlug || undefined, publicBusinessOnly: form.publicBusinessOnly,
-      publicSchema: form.publicSchema, publicTitle: form.publicTitle || undefined, gitRoot: form.gitRoot, templateId: form.templateId,
+      publicSchema: form.publicSchema, publicAll: form.publicAll, publicTitle: form.publicTitle || undefined, gitRoot: form.gitRoot, templateId: form.templateId,
     }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["kb-spaces"] }); onOpenChange(false); toast({ title: "Configuração salva" }); },
     onError: (e: Error) => toast({ title: "Não foi possível salvar", description: message(e), variant: "destructive" }),
@@ -364,7 +364,7 @@ function SettingsDialog({ open, onOpenChange, space }: { open: boolean; onOpenCh
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-lg">
       <DialogHeader><DialogTitle>Publicação e repositório · {space.projectName}</DialogTitle>
-        <DialogDescription>A página pública não pede login. Só aparecem documentos com <code>visibility: public</code>.</DialogDescription></DialogHeader>
+        <DialogDescription>A página pública não pede login. Escolha abaixo o que entra nela.</DialogDescription></DialogHeader>
       <div className="space-y-4">
         <label className="flex items-center justify-between gap-4"><span><span className="block text-sm font-medium">Página pública</span><span className="text-xs text-muted-foreground">{url}</span></span>
           <Switch checked={form.publicEnabled} onCheckedChange={(v) => setForm({ ...form, publicEnabled: v })} /></label>
@@ -372,6 +372,8 @@ function SettingsDialog({ open, onOpenChange, space }: { open: boolean; onOpenCh
           <div className="space-y-1"><Label className="text-xs">Endereço</Label><Input value={form.publicSlug} onChange={(e) => setForm({ ...form, publicSlug: e.target.value.toLowerCase() })} placeholder="erp-acme" /></div>
           <div className="space-y-1"><Label className="text-xs">Título</Label><Input value={form.publicTitle} onChange={(e) => setForm({ ...form, publicTitle: e.target.value })} placeholder={space.projectName} /></div>
         </div>
+        <label className="flex items-center justify-between gap-4"><span><span className="block text-sm font-medium">Publicar todos os documentos</span><span className="text-xs text-muted-foreground">Desligado, só entram os marcados com <code>visibility: public</code>. Ligado, entra tudo menos <code>visibility: private</code> e arquivos que começam com _.</span></span>
+          <Switch checked={form.publicAll} onCheckedChange={(v) => setForm({ ...form, publicAll: v })} /></label>
         <label className="flex items-center justify-between gap-4"><span><span className="block text-sm font-medium">Só negócio</span><span className="text-xs text-muted-foreground">Esconde as seções técnicas (código, dados, integrações).</span></span>
           <Switch checked={form.publicBusinessOnly} onCheckedChange={(v) => setForm({ ...form, publicBusinessOnly: v })} /></label>
         <label className="flex items-center justify-between gap-4"><span><span className="block text-sm font-medium">Publicar o mapa do banco</span><span className="text-xs text-muted-foreground">Documentos de database/ marcados como públicos. Colunas com 🔒 nunca aparecem.</span></span>

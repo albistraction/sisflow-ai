@@ -92,7 +92,7 @@ public class KbService {
         long pending = s == null ? 0 : documents.findByTenantIdAndSpaceIdAndPendingExportTrueOrderByPathAsc(c.tenantId(), s.getId()).size();
         KbSpace d = s != null ? s : KbSpace.builder().build();
         return new KbDtos.SpaceView(p.getId(), p.getName(), p.getProjectKey(), count, pending, d.getTemplateId(), d.getGitRoot(),
-                d.isPublicEnabled(), d.getPublicSlug(), d.isPublicBusinessOnly(), d.isPublicSchema(), d.getPublicTitle(),
+                d.isPublicEnabled(), d.getPublicSlug(), d.isPublicBusinessOnly(), d.isPublicSchema(), d.isPublicAll(), d.getPublicTitle(),
                 d.getLastSyncCommit(), d.getLastSyncAt(), repos);
     }
 
@@ -110,6 +110,7 @@ public class KbService {
         }
         if (req.publicBusinessOnly() != null) s.setPublicBusinessOnly(req.publicBusinessOnly());
         if (req.publicSchema() != null) s.setPublicSchema(req.publicSchema());
+        if (req.publicAll() != null) s.setPublicAll(req.publicAll());
         if (req.publicTitle() != null) s.setPublicTitle(req.publicTitle().isBlank() ? null : req.publicTitle().trim());
         if (req.templateId() != null) s.setTemplateId(req.templateId());
         if (req.gitRoot() != null) {
@@ -411,7 +412,12 @@ public class KbService {
     }
 
     private static boolean publicDoc(KbSpace s, KbDocument d) {
-        return !d.isDeleted() && "public".equals(d.getVisibility()) && (s.isPublicSchema() || !d.getPath().startsWith("database/"));
+        if (d.isDeleted() || (!s.isPublicSchema() && d.getPath().startsWith("database/"))) return false;
+        if ("public".equals(d.getVisibility())) return true;
+        if (!s.isPublicAll()) return false;
+        // Publishing everything still leaves out internal working files (_inventario.md) and explicit visibility: private.
+        String file = d.getPath().substring(d.getPath().lastIndexOf('/') + 1);
+        return !file.startsWith("_") && !"private".equalsIgnoreCase(KbMarkdown.metaString(KbMarkdown.parse(d.getContent()).meta(), "visibility"));
     }
 
     @Transactional(readOnly = true)

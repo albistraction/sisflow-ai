@@ -633,7 +633,7 @@ export async function uploadFile(file: File, bucket = "avatars"): Promise<string
 export interface KbSpace {
   projectId: string; projectName: string; projectKey: string; documentCount: number; pendingExport: number;
   templateId: string; gitRoot: string; publicEnabled: boolean; publicSlug?: string | null; publicBusinessOnly: boolean;
-  publicSchema: boolean; publicTitle?: string | null; lastSyncCommit?: string | null; lastSyncAt?: string | null; repositories: string[];
+  publicSchema: boolean; publicAll: boolean; publicTitle?: string | null; lastSyncCommit?: string | null; lastSyncAt?: string | null; repositories: string[];
 }
 export interface KbDocumentSummary {
   id: string; path: string; title: string; docType?: string | null; summary?: string | null; visibility: "private" | "public";
@@ -644,7 +644,7 @@ export interface KbVersion { version: number; title: string; source: string; aut
 export interface KbVersionContent { version: number; title: string; content: string; source: string; createdAt: string }
 export interface KbSearchHit { projectId: string; projectName: string; documentId: string; path: string; title: string; docType?: string | null; summary?: string | null; snippet?: string | null }
 export interface KbSchema { databaseName: string; version: number; adapter?: string | null; sourceCommit?: string | null; tableCount: number; changes?: string | null; createdAt: string }
-export interface KbSettings { publicEnabled?: boolean; publicSlug?: string; publicBusinessOnly?: boolean; publicSchema?: boolean; publicTitle?: string; templateId?: string; gitRoot?: string }
+export interface KbSettings { publicEnabled?: boolean; publicSlug?: string; publicBusinessOnly?: boolean; publicSchema?: boolean; publicAll?: boolean; publicTitle?: string; templateId?: string; gitRoot?: string }
 export interface KbPublicSpace { title: string; projectName: string; businessOnly: boolean; documents: Array<{ path: string; title: string; docType?: string | null }> }
 export interface KbPublicDocument { path: string; title: string; docType?: string | null; body: string; updatedAt: string }
 

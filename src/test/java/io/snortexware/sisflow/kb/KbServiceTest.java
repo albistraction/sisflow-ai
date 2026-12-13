@@ -112,9 +112,9 @@ class KbServiceTest {
         service.save(app, project.getId(), "interno.md", "# Interno\n\nsegredo de negócio", null, "manual");
         service.save(app, project.getId(), "database/principal/fat/TB_NOTA.md", "---\nvisibility: public\n---\n# TB_NOTA", null, "schema");
         assertEquals(404, status(() -> service.publicSpaceView("erp-docs"))); // no slug yet
-        service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(null, "erp-docs", null, null, "ERP", null, null));
+        service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(null, "erp-docs", null, null, null, "ERP", null, null));
         assertEquals(404, status(() -> service.publicSpaceView("erp-docs"))); // slug but not enabled
-        service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(true, null, true, false, null, null, null));
+        service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(true, null, true, false, null, null, null, null));
         var space = service.publicSpaceView("erp-docs");
         assertEquals(List.of("modules/fat.md"), space.documents().stream().map(KbDtos.PublicNavItem::path).toList());
         assertEquals(404, status(() -> service.publicDocument("erp-docs", "interno.md")));
@@ -127,9 +127,9 @@ class KbServiceTest {
     }
 
     @Test void enablingPublicPagesNeedsASlugAndSlugsAreUnique() {
-        assertEquals(400, status(() -> service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(true, null, null, null, null, null, null))));
+        assertEquals(400, status(() -> service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(true, null, null, null, null, null, null, null))));
         spaceRows.add(KbSpace.builder().id(UUID.randomUUID()).tenantId(UUID.randomUUID()).projectId(UUID.randomUUID()).publicSlug("taken").build());
-        assertEquals(409, status(() -> service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(null, "taken", null, null, null, null, null))));
+        assertEquals(409, status(() -> service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(null, "taken", null, null, null, null, null, null))));
     }
 
     @Test void schemaUploadGeneratesDocumentsAndKeepsHumanText() throws Exception {
@@ -172,5 +172,22 @@ class KbServiceTest {
         service.save(app, project.getId(), "manual.md", "# M\n\napp", null, "manual");
         r = service.syncPush(app, project.getId(), new KbDtos.SyncPushRequest("c3", List.of(new KbDtos.SyncFile("manual.md", "# M\n\ngit")), false));
         assertEquals(List.of("manual.md"), r.conflicts());
+    }
+
+    /** "Publish everything": all documents except visibility: private, internal "_" files and (unless enabled) the database map. */
+    @Test void publishingEverythingKeepsPrivateInternalAndDatabaseDocsOut() {
+        service.save(app, project.getId(), "README.md", "# Visão\n\nO produto.", null, "manual");
+        service.save(app, project.getId(), "flows/a.md", "# A\n\nFluxo.", null, "manual");
+        service.save(app, project.getId(), "flows/b.md", "---\nvisibility: private\n---\n# B\n\nSegredo.", null, "manual");
+        service.save(app, project.getId(), "_inventario.md", "# Inventário", null, "manual");
+        service.save(app, project.getId(), "database/p/x/T.md", "# T", null, "schema");
+        service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(true, "erp", false, false, null, null, null, null));
+        assertTrue(service.publicSpaceView("erp").documents().isEmpty()); // only visibility: public by default
+        service.updateSettings(app, project.getId(), new KbDtos.SettingsRequest(null, null, null, null, true, null, null, null));
+        assertEquals(List.of("README.md", "flows/a.md"), service.publicSpaceView("erp").documents().stream().map(KbDtos.PublicNavItem::path).toList());
+        assertEquals(404, status(() -> service.publicDocument("erp", "flows/b.md")));
+        assertEquals(404, status(() -> service.publicDocument("erp", "_inventario.md")));
+        assertEquals(404, status(() -> service.publicDocument("erp", "database/p/x/T.md")));
+        assertTrue(service.publicDocument("erp", "flows/a.md").body().contains("Fluxo."));
     }
 }

@@ -14,7 +14,7 @@ public final class KbDtos {
     // ── app ─────────────────────────────────────────────────────────────────────────────────────
     public record SpaceView(UUID projectId, String projectName, String projectKey, long documentCount, long pendingExport,
                             String templateId, String gitRoot, boolean publicEnabled, String publicSlug,
-                            boolean publicBusinessOnly, boolean publicSchema, String publicTitle,
+                            boolean publicBusinessOnly, boolean publicSchema, boolean publicAll, String publicTitle,
                             String lastSyncCommit, OffsetDateTime lastSyncAt, List<String> repositories) {}
 
     public record DocumentSummary(UUID id, String path, String title, String docType, String summary, String visibility,
@@ -34,6 +34,7 @@ public final class KbDtos {
             @Pattern(regexp = "^[a-z0-9](?:[a-z0-9-]{1,58}[a-z0-9])$", message = "slug: 3 a 60 letras minúsculas, números e hífens") String publicSlug,
             Boolean publicBusinessOnly,
             Boolean publicSchema,
+            Boolean publicAll,
             @Size(max = 160) String publicTitle,
             @Pattern(regexp = "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*@\\d{1,4}$") String templateId,
             @Pattern(regexp = "^[A-Za-z0-9._/-]{1,255}$") String gitRoot) {}

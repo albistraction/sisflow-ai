@@ -20,7 +20,7 @@ public final class KbMarkdown {
     public static final int MAX_CONTENT = 400_000;
     private static final Pattern FRONTMATTER = Pattern.compile("\\A\\uFEFF?---\\r?\\n(.*?)\\r?\\n---[ \\t]*(\\r?\\n|\\z)", Pattern.DOTALL);
     private static final Pattern H1 = Pattern.compile("(?m)^#\\s+(.+?)\\s*#*\\s*$");
-    private static final Pattern SEGMENT = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,99}");
+    private static final Pattern SEGMENT = Pattern.compile("[A-Za-z0-9_][A-Za-z0-9._-]{0,99}");
     /** Section headings of the built-in template whose audience is technical (used when a section has no marker). */
     private static final Set<String> TECHNICAL_HEADINGS = Set.of(
             "como é construído", "por onde começar", "dados", "integrações", "efeitos colaterais", "colunas",
