@@ -286,12 +286,21 @@ public class KbService {
             String hash = KbMarkdown.sha256(f.content());
             KbDocument d = documents.findByTenantIdAndSpaceIdAndPath(c.tenantId(), s.getId(), path).orElse(null);
             if (d != null && hash.equals(d.getGitHash()) && !d.isDeleted()) { unchanged++; continue; }
-            if (d != null && d.isPendingExport() && !d.getContent().equals(f.content())) { conflicts.add(path); continue; }
+            String content = f.content();
+            String source = "git";
+            if (d != null && !d.isDeleted() && d.isPendingExport() && !d.getContent().equals(content)) {
+                // A person's edit made here and not exported yet is never overwritten by Git.
+                if (!"schema".equals(d.getSource())) { conflicts.add(path); continue; }
+                // Only the generated block is pending (schema upload): Git keeps the people's text around it, and
+                // the newest generated block stays. Without this, text written in the repository was lost.
+                String merged = KbSchemaDocs.merge(content, d.getContent());
+                if (merged != null && !merged.equals(content)) { content = merged; source = "schema"; }
+            }
             boolean isNew = d == null || d.isDeleted();
-            d = write(c, s, d, path, f.content(), "git");
+            d = write(c, s, d, path, content, source);
             d.setGitHash(hash);
             d.setGitCommit(commit);
-            d.setPendingExport(false);
+            d.setPendingExport(!content.equals(f.content()));
             documents.save(d);
             if (isNew) created++; else updated++;
         }

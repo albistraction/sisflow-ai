@@ -149,4 +149,28 @@ class KbServiceTest {
         assertEquals(HttpStatus.BAD_REQUEST, invalid.getStatus());
         assertFalse(invalid.getDetails().isEmpty());
     }
+
+    /** Regression: a schema upload pending export must not make Git discard the text people wrote around the generated block. */
+    @Test void gitKeepsPeoplesTextAroundAPendingGeneratedBlock() {
+        String gen1 = "<!-- kb:gen:begin -->\n## Colunas\nv1\n<!-- kb:gen:end -->";
+        String gen2 = "<!-- kb:gen:begin -->\n## Ligações\nv2\n<!-- kb:gen:end -->";
+        service.save(app, project.getId(), "database/p/x/T.md", "# T\n\n_placeholder_\n\n" + gen1 + "\n", null, "schema");
+        // the repository got the generated doc and a person filled the description
+        String human = "# T\n\nUma linha por pedido.\n\n" + gen1 + "\n\n## Quem usa\n\n| Fluxo |\n";
+        var r = service.syncPush(app, project.getId(), new KbDtos.SyncPushRequest("c1", List.of(new KbDtos.SyncFile("database/p/x/T.md", human)), false));
+        assertEquals(List.of(), r.conflicts());
+        KbDocument t = docRows.stream().filter(d -> d.getPath().equals("database/p/x/T.md")).findFirst().orElseThrow();
+        assertEquals(human, t.getContent());
+        assertFalse(t.isPendingExport());
+        // a newer schema upload while Git still has the older block: people's text kept, newest block kept, still pending
+        t.setContent(t.getContent().replace(gen1, gen2)); t.setSource("schema"); t.setPendingExport(true);
+        r = service.syncPush(app, project.getId(), new KbDtos.SyncPushRequest("c2", List.of(new KbDtos.SyncFile("database/p/x/T.md", human.replace("pedido", "pedido de venda"))), false));
+        assertEquals(List.of(), r.conflicts());
+        assertTrue(t.getContent().contains("Uma linha por pedido de venda.") && t.getContent().contains("v2") && !t.getContent().contains("v1"), t.getContent());
+        assertTrue(t.isPendingExport());
+        // a person's edit in the app is still protected
+        service.save(app, project.getId(), "manual.md", "# M\n\napp", null, "manual");
+        r = service.syncPush(app, project.getId(), new KbDtos.SyncPushRequest("c3", List.of(new KbDtos.SyncFile("manual.md", "# M\n\ngit")), false));
+        assertEquals(List.of("manual.md"), r.conflicts());
+    }
 }
