@@ -58,7 +58,7 @@ function Mermaid({ code }: { code: string }) {
     return () => { cancelled = true; };
   }, [code, id]);
   if (error) return <pre className="text-xs"><code>{code}</code>{"\n\n"}<span className="text-destructive">Diagrama inválido: {error}</span></pre>;
-  return <div ref={ref} className="not-prose my-4 flex justify-center overflow-x-auto rounded-md border bg-background p-3 [&_svg]:max-w-full" />;
+  return <div ref={ref} className="mb-5 flex justify-center overflow-x-auto rounded-lg border bg-background p-4 [&_svg]:h-auto [&_svg]:max-w-full" />;
 }
 
 interface Props {
@@ -70,7 +70,7 @@ interface Props {
 
 export function KbMarkdownView({ content, path, onNavigate }: Props) {
   return (
-    <div className="prose prose-sm max-w-none break-words dark:prose-invert prose-headings:scroll-mt-20 prose-table:text-xs prose-th:text-left prose-td:align-top prose-pre:bg-secondary prose-pre:text-foreground">
+    <div className="kb-doc">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         skipHtml
@@ -79,6 +79,9 @@ export function KbMarkdownView({ content, path, onNavigate }: Props) {
             const lang = /language-(\w+)/.exec(className || "")?.[1];
             if (lang === "mermaid") return <Mermaid code={String(children).trim()} />;
             return <code className={className} {...rest}>{children}</code>;
+          },
+          table({ children }) {
+            return <div className="kb-table"><table>{children}</table></div>;
           },
           pre({ children, ...rest }) {
             const child = Array.isArray(children) ? children[0] : children;
