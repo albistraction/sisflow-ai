@@ -1,11 +1,11 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PlusIcon, QuestionIcon, SignOutIcon } from "@phosphor-icons/react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { AppSidebar } from "@/components/AppSidebar";
+import { AppSidebar, locateHub } from "@/components/AppSidebar";
 import { Logo } from "@/components/Logo";
 import { useCurrentProject } from "@/lib/currentProject";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -14,33 +14,35 @@ import { ProtectedComponent } from "@/components/ProtectedComponent";
 import { api } from "@/lib/api";
 import { useRole } from "@/hooks/useRole";
 
-const pages: Record<string, { title: string; area: string }> = {
-  "/app": { title: "Início", area: "Visão geral" },
-  "/app/board": { title: "Boards", area: "Planejar" },
-  "/app/backlog": { title: "Backlogs", area: "Planejar" },
-  "/app/sprints": { title: "Sprints", area: "Planejar" },
-  "/app/roadmap": { title: "Roadmap", area: "Planejar" },
-  "/app/reports": { title: "Relatórios", area: "Analisar" },
-  "/app/timesheet": { title: "Timesheet", area: "Executar" },
+/** Pages that are not hubs of the sidebar; hubs take their area and title from the sidebar's own groups. */
+const pages: Record<string, { title: string; area?: string }> = {
   "/app/inbox": { title: "Caixa de entrada", area: "Pessoal" },
-  "/app/tickets": { title: "Work items", area: "Executar" },
-  "/app/tickets/new": { title: "Novo work item", area: "Executar" },
-  "/app/customers": { title: "Clientes", area: "Organização" },
-  "/app/projects": { title: "Projetos", area: "Organização" },
-  "/app/teams": { title: "Times", area: "Organização" },
-  "/app/support": { title: "Suporte", area: "Operar" },
-  "/app/delivery": { title: "Entregas", area: "Operar" },
-  "/app/queue": { title: "Meu trabalho", area: "Executar" },
   "/app/profile": { title: "Perfil", area: "Pessoal" },
   "/app/docs": { title: "Documentação", area: "Ajuda" },
+  "/app/knowledge-base": { title: "Base de conhecimento", area: "Ajuda" },
+  "/app/tickets/new": { title: "Novo work item" },
 };
+
+type Crumb = { label: string; to?: string };
+
+/** Breadcrumb after the project, as in Azure DevOps: area (its first hub), hub, then the page inside it. */
+function crumbsFor(pathname: string): Crumb[] {
+  const hub = locateHub(pathname);
+  const extra = pages[pathname];
+  if (!hub) return [...(extra?.area ? [{ label: extra.area }] : []), { label: extra?.title ?? "Sisflow" }];
+  const crumbs: Crumb[] = [];
+  if (hub.group.items.length > 1) crumbs.push({ label: hub.group.label, to: hub.group.items[0].url });
+  crumbs.push({ label: hub.item.title, to: hub.item.url });
+  // A page inside a hub, such as a work item or the new-item form.
+  if (pathname !== hub.item.url) crumbs.push({ label: extra?.title ?? (hub.item.url === "/app/tickets" ? "Work item" : "Detalhe") });
+  return crumbs;
+}
 
 export default function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const page = pages[location.pathname] ?? (location.pathname.startsWith("/app/tickets/")
-    ? { title: "Work item", area: "Executar" }
-    : { title: "SisFlow", area: "Workspace" });
+  const crumbs = crumbsFor(location.pathname);
+  const title = crumbs[crumbs.length - 1].label;
   const { data: me, error: meError } = useQuery({ queryKey: ["me"], queryFn: api.getMe, retry: false });
   const { error: rolesError } = useRole();
   const { data: projects = [] } = useQuery({ queryKey: ["projects"], queryFn: api.listProjects, staleTime: 60_000 });
@@ -50,7 +52,7 @@ export default function AppLayout() {
     if (meError?.message === "UNAUTHORIZED" || rolesError === "UNAUTHORIZED") navigate("/", { replace: true });
   }, [meError, rolesError, navigate]);
 
-  useEffect(() => { document.title = `${page.title} · SisFlow`; }, [page.title]);
+  useEffect(() => { document.title = `${title} · Sisflow`; }, [title]);
 
   const handleLogout = async () => {
     await api.logout().catch(() => undefined);
@@ -68,13 +70,19 @@ export default function AppLayout() {
               <Logo height={22} wordScale={0.82} className="text-foreground" />
             </Link>
             <nav className="ml-4 hidden min-w-0 items-center gap-2 text-sm text-muted-foreground sm:flex" aria-label="Breadcrumb">
-              <span aria-hidden="true">/</span>
-              <span className="truncate">{projectName}</span>
-              <span aria-hidden="true">/</span>
-              <span className="truncate">{page.area}</span>
-              <span aria-hidden="true">/</span>
-              <span className="truncate text-foreground">{page.title}</span>
+              {[{ label: projectName, to: "/app" }, ...crumbs].map((crumb, index, all) => {
+                const last = index === all.length - 1;
+                return (
+                  <Fragment key={`${index}-${crumb.label}`}>
+                    <span aria-hidden="true" className="text-muted-foreground/60">/</span>
+                    {crumb.to && !last
+                      ? <Link to={crumb.to} className="truncate rounded-sm px-1 py-0.5 hover:bg-muted hover:text-foreground">{crumb.label}</Link>
+                      : <span className="truncate px-1 text-foreground" aria-current={last ? "page" : undefined}>{crumb.label}</span>}
+                  </Fragment>
+                );
+              })}
             </nav>
+            <span className="ml-3 truncate text-sm font-semibold sm:hidden">{title}</span>
 
             <div className="ml-auto flex items-center gap-1.5">
               <GlobalSearch />

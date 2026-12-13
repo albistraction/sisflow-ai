@@ -10,7 +10,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, useSidebar } fro
 import { cn } from "@/lib/utils";
 import { AdminOnly, ModeratorOrAbove, ProtectedComponent } from "@/components/ProtectedComponent";
 
-type NavigationItem = {
+export type NavigationItem = {
   title: string;
   url: string;
   icon: typeof SquaresFourIcon;
@@ -19,9 +19,9 @@ type NavigationItem = {
   moderatorOnly?: boolean;
 };
 /** A hub group as in the Azure DevOps navigation: an icon, and its hubs listed under it while it is open. */
-type HubGroup = { label: string; icon: typeof SquaresFourIcon; items: NavigationItem[]; gate?: "member" | "moderator" | "admin" };
+export type HubGroup = { label: string; icon: typeof SquaresFourIcon; items: NavigationItem[]; gate?: "member" | "moderator" | "admin" };
 
-const hubGroups: HubGroup[] = [
+export const hubGroups: HubGroup[] = [
   { label: "Início", icon: SquaresFourIcon, items: [{ title: "Início", url: "/app", icon: SquaresFourIcon, end: true }] },
   {
     label: "Planejar", icon: KanbanIcon,
@@ -81,6 +81,17 @@ const hubGroups: HubGroup[] = [
 ];
 
 const isActive = (item: NavigationItem, pathname: string) => pathname === item.url || (!item.end && pathname.startsWith(`${item.url}/`));
+
+/** The group and hub a path belongs to (the most specific hub wins), for the top bar's breadcrumb. */
+export function locateHub(pathname: string): { group: HubGroup; item: NavigationItem } | undefined {
+  let found: { group: HubGroup; item: NavigationItem } | undefined;
+  for (const group of hubGroups) {
+    for (const item of group.items) {
+      if (isActive(item, pathname) && (!found || item.url.length > found.item.url.length)) found = { group, item };
+    }
+  }
+  return found;
+}
 const ROW = "relative flex h-10 w-full items-center text-left text-sm text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-sidebar-ring";
 const BAR = "before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-[3px]";
 const ICON = "grid w-12 shrink-0 place-items-center";
