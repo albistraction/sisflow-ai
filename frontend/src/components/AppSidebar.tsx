@@ -1,5 +1,4 @@
 import { Fragment, useState, type ReactNode } from "react";
-import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpenIcon, BooksIcon, CaretDoubleLeftIcon, CaretDoubleRightIcon, CaretDownIcon, ChartBarIcon, CheckIcon, ClockIcon, CubeIcon, DevicesIcon, FlowArrowIcon, FolderSimpleIcon, GearSixIcon, GitBranchIcon, HeadsetIcon, KanbanIcon, ListChecksIcon, RadioButtonIcon, RobotIcon, RocketLaunchIcon, ShieldIcon, SlidersHorizontalIcon, SquaresFourIcon, TagIcon, TimerIcon, TreeStructureIcon, UsersIcon, UsersThreeIcon } from "@phosphor-icons/react";
@@ -190,12 +189,9 @@ export function AppSidebar() {
   const Collapse = collapsed ? CaretDoubleRightIcon : CaretDoubleLeftIcon;
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+    <Sidebar collapsible="icon" className="top-12 h-[calc(100svh-3rem)] border-r border-sidebar-border">
+      {/* Starts under the page's top bar (h-12), which holds the logo. */}
       <SidebarHeader className="gap-0 p-0">
-        {/* Centred, at the proportions of a top-bar logo (about 24px tall); collapsed, the mark alone fits the 48px column. */}
-        <Link to="/app" className="flex h-14 items-center justify-center overflow-hidden">
-          <Logo markOnly={collapsed} height={collapsed ? 28 : 24} wordScale={1.1} className="text-sidebar-accent-foreground" />
-        </Link>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" className={ROW} title={collapsed ? currentProject?.name ?? "Todos os projetos" : "Trocar de projeto"}>

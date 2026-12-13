@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CaretRightIcon, PlusIcon, QuestionIcon, SignOutIcon } from "@phosphor-icons/react";
+import { PlusIcon, QuestionIcon, SignOutIcon } from "@phosphor-icons/react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { AppSidebar } from "@/components/AppSidebar";
+import { Logo } from "@/components/Logo";
+import { useCurrentProject } from "@/lib/currentProject";
 import { NotificationBell } from "@/components/NotificationBell";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { ProtectedComponent } from "@/components/ProtectedComponent";
@@ -41,6 +43,9 @@ export default function AppLayout() {
     : { title: "SisFlow", area: "Workspace" });
   const { data: me, error: meError } = useQuery({ queryKey: ["me"], queryFn: api.getMe, retry: false });
   const { error: rolesError } = useRole();
+  const { data: projects = [] } = useQuery({ queryKey: ["projects"], queryFn: api.listProjects, staleTime: 60_000 });
+  const [currentProjectId] = useCurrentProject();
+  const projectName = projects.find((project) => project.id === currentProjectId)?.name ?? "Todos os projetos";
   useEffect(() => {
     if (meError?.message === "UNAUTHORIZED" || rolesError === "UNAUTHORIZED") navigate("/", { replace: true });
   }, [meError, rolesError, navigate]);
@@ -55,45 +60,49 @@ export default function AppLayout() {
   return (
     <ProtectedComponent>
       <SidebarProvider>
-        <div className="flex min-h-screen w-full bg-background">
-          <AppSidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-30 flex h-14 items-center border-b bg-card/95 px-3 backdrop-blur md:px-5">
-              <SidebarTrigger className="mr-1 h-9 w-9" aria-label="Abrir ou recolher navegação" />
-              <nav className="hidden min-w-0 items-center gap-1.5 text-sm sm:flex" aria-label="Breadcrumb">
-                <Link to="/app" className="font-medium text-muted-foreground hover:text-foreground">SisFlow</Link>
-                <CaretRightIcon className="h-3.5 w-3.5 text-muted-foreground/60" />
-                <span className="text-muted-foreground">{page.area}</span>
-                <CaretRightIcon className="h-3.5 w-3.5 text-muted-foreground/60" />
-                <span className="truncate font-semibold text-foreground">{page.title}</span>
-              </nav>
-              <span className="truncate text-sm font-semibold sm:hidden">{page.title}</span>
+        {/* As in Azure DevOps: one top bar across the whole page (logo, then where you are), the sidebar under it. */}
+        <div className="flex min-h-screen w-full flex-col bg-background">
+          <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center border-b bg-card px-3 md:px-4">
+            <SidebarTrigger className="mr-1 h-9 w-9 md:hidden" aria-label="Abrir navegação" />
+            <Link to="/app" className="shrink-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Logo height={22} wordScale={0.82} className="text-foreground" />
+            </Link>
+            <nav className="ml-4 hidden min-w-0 items-center gap-2 text-sm text-muted-foreground sm:flex" aria-label="Breadcrumb">
+              <span aria-hidden="true">/</span>
+              <span className="truncate">{projectName}</span>
+              <span aria-hidden="true">/</span>
+              <span className="truncate">{page.area}</span>
+              <span aria-hidden="true">/</span>
+              <span className="truncate text-foreground">{page.title}</span>
+            </nav>
 
-              <div className="ml-auto flex items-center gap-1.5">
-                <GlobalSearch />
-                <Button size="sm" asChild className="hidden h-9 gap-1.5 px-3 lg:flex">
-                  <Link to="/app/tickets/new"><PlusIcon className="h-4 w-4" />Novo item</Link>
-                </Button>
-                <Button variant="ghost" size="icon" asChild className="hidden h-9 w-9 sm:inline-flex">
-                  <Link to="/app/docs" aria-label="Ajuda e documentação"><QuestionIcon className="h-[18px] w-[18px]" /></Link>
-                </Button>
-                <NotificationBell />
-                <Button variant="ghost" size="sm" asChild className="h-9 gap-2 px-1.5 sm:px-2">
-                  <Link to="/app/profile">
-                    <Avatar className="h-7 w-7"><AvatarImage src={me?.avatarUrl} /><AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">{me?.name?.[0]?.toUpperCase() ?? "S"}</AvatarFallback></Avatar>
-                    <span className="hidden max-w-28 truncate text-xs font-medium xl:block">{me?.name ?? "Minha conta"}</span>
-                  </Link>
-                </Button>
-                <Button variant="ghost" size="icon" onClick={handleLogout} className="hidden h-9 w-9 text-muted-foreground hover:text-destructive sm:inline-flex" aria-label="Sair">
-                  <SignOutIcon className="h-4 w-4" />
-                </Button>
-              </div>
+            <div className="ml-auto flex items-center gap-1.5">
+              <GlobalSearch />
+              <Button size="sm" asChild className="hidden h-9 gap-1.5 px-3 lg:flex">
+                <Link to="/app/tickets/new"><PlusIcon className="h-4 w-4" />Novo item</Link>
+              </Button>
+              <Button variant="ghost" size="icon" asChild className="hidden h-9 w-9 sm:inline-flex">
+                <Link to="/app/docs" aria-label="Ajuda e documentação"><QuestionIcon className="h-[18px] w-[18px]" /></Link>
+              </Button>
+              <NotificationBell />
+              <Button variant="ghost" size="sm" asChild className="h-9 gap-2 px-1.5 sm:px-2">
+                <Link to="/app/profile">
+                  <Avatar className="h-7 w-7"><AvatarImage src={me?.avatarUrl} /><AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">{me?.name?.[0]?.toUpperCase() ?? "S"}</AvatarFallback></Avatar>
+                  <span className="hidden max-w-28 truncate text-xs font-medium xl:block">{me?.name ?? "Minha conta"}</span>
+                </Link>
+              </Button>
+              <Button variant="ghost" size="icon" onClick={handleLogout} className="hidden h-9 w-9 text-muted-foreground hover:text-destructive sm:inline-flex" aria-label="Sair">
+                <SignOutIcon className="h-4 w-4" />
+              </Button>
+            </div>
             </header>
-            <main key={location.pathname} className="min-w-0 flex-1 overflow-hidden p-3 md:p-5 lg:p-6">
-              <Outlet />
-            </main>
+            <div className="flex min-h-0 flex-1">
+              <AppSidebar />
+              <main key={location.pathname} className="min-w-0 flex-1 overflow-hidden p-3 md:p-5 lg:p-6">
+                <Outlet />
+              </main>
+            </div>
           </div>
-        </div>
       </SidebarProvider>
     </ProtectedComponent>
   );
