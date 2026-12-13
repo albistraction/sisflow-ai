@@ -37,28 +37,58 @@ projeto quiser, o público (páginas sem login).
 
 Detalhes e exemplos de cada formato: [SPEC.md](SPEC.md).
 
+## Como funciona
+
+```
+repositório (docs/kb, .sisflow/kb.yml)  ──push na main / kb sync──▶  SisFlow (busca, editor, página pública, MCP)
+                ▲                                                         │
+                └──────────── kb pull (esteiras, runner) ◀────────────────┘  edições do app e docs gerados do banco
+```
+
+- **Git é a fonte da verdade.** O SisFlow espelha a branch principal (`POST /agent/v1/kb/projects/{id}/sync`,
+  usado pela Action e por `kb sync`). Arquivos que saem do Git saem do SisFlow.
+- **Edições no app** ficam `pendingExport` até chegarem ao Git (`kb pull` nas esteiras). Um sync da main com
+  o mesmo conteúdo limpa a pendência; com conteúdo diferente vira **conflito** e a edição do app é mantida.
+- **Schema do banco**: `kb schema push` envia o schema canônico; o SisFlow guarda a versão (o que entrou,
+  saiu e mudou) e gera `database/<banco>/README.md`, `database/<banco>/<módulo>/README.md` (ER em Mermaid)
+  e `database/<banco>/<módulo>/<TABELA>.md`. A parte gerada fica entre `<!-- kb:gen:begin -->` e
+  `<!-- kb:gen:end -->`; texto humano fora dos marcadores sobrevive à regeneração.
+- **Página pública** `/p/<endereço>` (sem login, por projeto): só com a opção ligada, só documentos com
+  `visibility: public`, sem frontmatter nem comentários, sem linhas 🔒, e opcionalmente sem as seções técnicas
+  (`<!-- kb:audience technical -->` ou títulos técnicos conhecidos). `database/` só com "publicar o mapa do banco".
+  Mesma resposta 404 para "não existe" e "não é público"; limite de 120 requisições/min por IP.
+- **Acesso**: no app, desenvolvedor lê e edita, moderador configura publicação e instala as esteiras. Token
+  `sfa_` (runner, Action) só em `/agent/v1/kb`; token restrito a um cliente só alcança projetos dele.
+
 ## O que já existe
 
 - **Especificações v1** (JSON Schema) e um validador sem dependências: `sisflow-agent kb validate <arquivo>`.
 - **Modelo pronto `sisflow/padrao@1`**: visão geral, módulo, fluxo (de ponta a ponta, com linha do tempo),
-  tabela, objeto do banco, decisão e glossário, com exemplos de fluxo e de tabela.
-- **Perfilador genérico** (`sisflow-agent kb profile`, MCP `sisflow_kb_profile`): qualquer XML, JSON ou YAML
-  vira uma árvore com contagens, presença, tipos de valor, exemplos, `[arquivo:linha]` e **possíveis
-  referências** (`Ref@ent → Ent@id`). XML lido em streaming, com o encoding declarado (ISO-8859-1 em legado).
-  ~240 mil linhas em ~2 s.
-- **Fixture de formato proprietário fictício** (`agent/test/fixtures/kb/dicdados/`): um "dicionário de dados"
-  em XML com herança, tipos de uma letra, domínios, campos calculados que não existem no banco e `include`
-  entre arquivos, mais o gerador de DDL que o explica, a receita e o `schema.json` esperado. É o teste de
-  ponta a ponta da futura esteira "Criar adaptador": ela precisa sair só da receita e chegar no esperado.
+  tabela, objeto do banco, decisão e glossário, com exemplos de fluxo e de tabela. Um repositório pode ter o
+  seu (`kb init --copy-template` → `.sisflow/kb/template/`).
+- **Perfilador genérico** (`kb profile`, MCP `sisflow_kb_profile`): XML/JSON/YAML em streaming, com contagens,
+  tipos, exemplos, `[arquivo:linha]` e possíveis referências. ~240 mil linhas em ~2 s.
+- **Comparador com DDL** (`kb compare <schema.json> <ddl.sql>`): tabelas, colunas, tipos (normalizados entre
+  dialetos), nulos, PK e FK. É o critério de "pronto" de um adaptador.
+- **CLI do runner**: `kb init [--action] [--copy-template]`, `kb check`, `kb index`, `kb sync`, `kb pull [--ack]`,
+  `kb schema push`, `kb search`, `kb template`.
+- **MCP**: `sisflow_kb_template`, `sisflow_kb_profile`, `sisflow_kb_search`, `sisflow_kb_read`, `sisflow_kb_write`,
+  `sisflow_kb_upload_schema`, `sisflow_kb_pull`, `sisflow_kb_check`, `sisflow_kb_index` e (fora de esteira) `sisflow_kb_sync`.
+- **Esteiras prontas** (botão "Esteiras da KB"): *Documentar projeto do zero* (assimila a doc existente, mapa
+  do banco, inventário de fluxos com aprovação, um fluxo por vez, PR em rascunho), *Criar adaptador de schema*
+  (perfil → extrator em `.sisflow/kb/adapters/` → `kb compare` até bater) e *Atualizar documentação* (por card/PR).
+  A pasta especial `REPO` no acesso a pastas libera ao agente outro repositório mapeado no runner (ex.: o
+  projeto que gera o XML do banco).
+- **GitHub Action** (`kb init --action`): push na main espelha a KB; em PR, opcionalmente, a IA atualiza a doc
+  afetada (só PRs do próprio repositório, nunca de fork).
+- **App**: Base de conhecimento → Projetos (árvore, busca, leitura com Mermaid e links entre documentos,
+  editor, histórico de versões, publicação) e a página pública.
+- **Fixture de formato proprietário fictício** (`agent/test/fixtures/kb/dicdados/`) com gerador de DDL,
+  receita e `schema.json` esperado, usada nos testes de ponta a ponta do perfil, da comparação e da geração.
 
 ## Próximas etapas
 
-1. **Esteira "Criar adaptador de schema"**: receita → perfil → leitura do contexto → extrator → comparação com
-   a verdade (`truth`) → iteração → aprovação. Adaptador versionado na biblioteca da empresa (`acme/dicdados@1`).
-   Precisa liberar ao agente os repositórios de `context` além do worktree.
-2. **Adaptadores prontos**: Flyway, Liquibase, EF Core, JPA/Hibernate, Prisma, DDL puro e introspecção
-   (SQL Server, Oracle, Postgres, MySQL) pelo runner, só metadados.
-3. **`kb.yml` do projeto e geração dos documentos de banco** a partir do schema canônico e do modelo.
-4. **KB no SisFlow**: upload do schema (CLI, MCP, Action), espelho da `main`, busca, editor com gravação no Git.
-5. **Bootstrap de projeto**: assimilar a doc existente, inventário de pontos de entrada, um run por fluxo.
-6. **Action/etapa "Atualizar KB"** por PR, e **páginas públicas** `/p/<empresa>/<projeto>`.
+1. **Adaptadores prontos** sem IA: Flyway, Liquibase, EF Core, JPA/Hibernate, Prisma e introspecção
+   (SQL Server, Oracle, Postgres, MySQL) pelo runner, só metadados. Hoje a esteira gera o schema dessas fontes.
+2. **Biblioteca de adaptadores da empresa** versionada (`acme/dicdados@1`) para reaproveitar entre projetos.
+3. **Ligação PR ↔ documentos** pelo `covers` dos módulos, para avisar no PR quando a doc ficou para trás.

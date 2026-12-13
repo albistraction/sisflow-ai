@@ -96,7 +96,7 @@ export async function executeRun(api, config, run, logger = console) {
     // Resuming past a "Liberar pasta" step: the folder it opened stays open for the steps that follow.
     for (const step of steps.slice(0, startAt)) {
       if (step.type !== "FOLDER_ACCESS") continue;
-      try { addFolder(state, resolveFolderAccess(step), step, emit); } catch (e) { emit("WARN", "FOLDER", `Pasta do passo "${step.name}" não foi liberada de novo: ${e.message}`); }
+      try { addFolder(state, resolveFolderAccess(step, { repos: config.repos }), step, emit); } catch (e) { emit("WARN", "FOLDER", `Pasta do passo "${step.name}" não foi liberada de novo: ${e.message}`); }
     }
 
     for (let i = startAt; i < steps.length; i++) {
@@ -340,7 +340,7 @@ async function executeStep(ctx) {
     }
 
     case "FOLDER_ACCESS": {
-      const dir = resolveFolderAccess(step);
+      const dir = resolveFolderAccess(step, { repos: config.repos });
       addFolder(state, dir, step, emit);
       return { summary: `Os próximos passos do Claude podem ler e editar ${dir}.` };
     }

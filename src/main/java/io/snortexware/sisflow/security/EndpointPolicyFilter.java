@@ -49,7 +49,8 @@ public class EndpointPolicyFilter extends OncePerRequestFilter {
                 || path.equals("/delivery") || path.startsWith("/delivery/")
                 || path.equals("/jenkins/pipelines") || path.startsWith("/jenkins/pipelines/")
                 || path.equals("/jenkins/runs") || path.startsWith("/jenkins/runs/")
-                || path.startsWith("/ai/");
+                || path.startsWith("/ai/")
+                || path.equals("/kb") || path.startsWith("/kb/");
 
         boolean allowed = !adminRequired && !moderatorRequired && !developerRequired
                 || adminRequired && authorization.isAdminOrAbove(userId)

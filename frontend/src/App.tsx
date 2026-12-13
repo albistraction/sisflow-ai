@@ -13,6 +13,7 @@ const Auth = lazy(() => import("./pages/Auth.tsx"));
 const Welcome = lazy(() => import("./pages/Welcome.tsx"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const PublicKb = lazy(() => import("./pages/PublicKb.tsx"));
 const EmailConfirmed = lazy(() => import("./pages/EmailConfirmed.tsx"));
 const AppLayout = lazy(() => import("./components/AppLayout.tsx"));
 const Dashboard = lazy(() => import("./pages/app/Dashboard.tsx"));
@@ -78,6 +79,7 @@ const App = () => (
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/email-confirmed" element={<EmailConfirmed />} />
+          <Route path="/p/:slug/*" element={<PublicKb />} />
           <Route path="/app" element={<AppLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="board" element={<Board />} />

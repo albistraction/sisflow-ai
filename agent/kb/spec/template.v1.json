@@ -29,7 +29,7 @@
         "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Vai no frontmatter de cada documento (type: flow)." },
         "name": { "type": "string", "minLength": 1 },
         "purpose": { "type": "string", "description": "Quando existe um documento deste tipo (\"um por fluxo de negócio, do gatilho à saída\")." },
-        "path": { "type": "string", "pattern": "\\.md$", "description": "Onde fica, relativo à raiz da KB. Aceita {id} e {module}: flows/{id}.md." },
+        "path": { "type": "string", "pattern": "\\.md$", "description": "Onde fica, relativo à raiz da KB. Aceita {id}, {module} e {database}: flows/{id}.md." },
         "from": {
           "enum": ["schema.table", "schema.view", "schema.routine", "schema.domain", "schema.module", "schema.database"],
           "description": "Gerado a partir do schema canônico: um documento por item. Campos de estrutura (colunas, chaves) saem sem IA; a IA escreve só o que pede interpretação."

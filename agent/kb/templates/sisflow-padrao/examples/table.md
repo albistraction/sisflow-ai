@@ -8,7 +8,7 @@ module: fat
 
 ## Em uma frase
 
-Uma linha por NF-e emitida, da emissão até a autorização ou o cancelamento. Nasce no passo 3 da [emissão de nota](../../flows/emissao-nota-fiscal.md) e nunca é apagada.
+Uma linha por NF-e emitida, da emissão até a autorização ou o cancelamento. Nasce no passo 3 da [emissão de nota](../../../flows/emissao-nota-fiscal.md) e nunca é apagada.
 
 **Chave:** `ID_NOTA` (sequence `SQ_NOTA`) · **Volume aproximado:** não informado
 
@@ -33,7 +33,7 @@ Uma linha por NF-e emitida, da emissão até a autorização ou o cancelamento. 
 
 | Fluxo | Operação |
 |---|---|
-| [Emissão de nota fiscal](../../flows/emissao-nota-fiscal.md) | grava (passo 3), atualiza ST_NOTA |
+| [Emissão de nota fiscal](../../../flows/emissao-nota-fiscal.md) | grava (passo 3), atualiza ST_NOTA |
 
 ## Histórico
 

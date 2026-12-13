@@ -12,8 +12,27 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { BookOpenIcon, CircleNotchIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ProjectKnowledgeBase } from "@/components/kb/ProjectKnowledgeBase";
 
 export default function KnowledgeBase() {
+  return (
+    <div className="sf-page animate-fade-in">
+      <div className="sf-page-header"><div>
+        <p className="sf-eyebrow">Documentação viva</p>
+        <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Base de conhecimento</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Negócio e técnica de cada projeto, do repositório para cá e daqui para o repositório.</p>
+      </div></div>
+      <Tabs defaultValue="projects">
+        <TabsList><TabsTrigger value="projects">Projetos</TabsTrigger><TabsTrigger value="articles">Artigos</TabsTrigger></TabsList>
+        <TabsContent value="projects" className="mt-4"><ProjectKnowledgeBase /></TabsContent>
+        <TabsContent value="articles" className="mt-4"><Articles /></TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function Articles() {
   const qc = useQueryClient();
   const { toast } = useToast();
 
@@ -82,12 +101,9 @@ export default function KnowledgeBase() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="space-y-4">
       <div className="flex items-end justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground mb-1">Artigos e documentação</p>
-          <h1 className="text-4xl font-bold font-serif-display">Base de Conhecimento</h1>
-        </div>
+        <p className="text-sm text-muted-foreground">Artigos avulsos, ligados a tickets do suporte.</p>
         <Button className="gap-2" onClick={() => setCreateOpen(true)}>
           <PlusIcon className="h-4 w-4" /> Novo Artigo
         </Button>

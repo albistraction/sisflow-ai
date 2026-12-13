@@ -12,6 +12,7 @@ export const SPECIAL_FOLDERS = {
   VIDEOS: "Vídeos",
   MUSIC: "Músicas",
   HOME: "Pasta do usuário",
+  REPO: "Repositório mapeado",
 };
 
 // Windows keeps where each folder really is (OneDrive, another drive, a translated name) under User Shell Folders.
@@ -52,6 +53,7 @@ export function specialFolderPath(folder, { platform = process.platform, home = 
  * The folder has to exist: the step never creates folders in the user's home.
  */
 export function resolveFolderAccess(step, options = {}) {
+  if (step.folder === "REPO") return resolveRepoFolder(step.subfolder, options.repos || {});
   const base = path.resolve(specialFolderPath(step.folder, options));
   const sub = String(step.subfolder || "").trim();
   if (sub && (path.isAbsolute(sub) || /^[A-Za-z]:/.test(sub) || sub.split(/[/\\]+/).some((p) => p === "." || p === ".."))) {
@@ -64,4 +66,22 @@ export function resolveFolderAccess(step, options = {}) {
   try { stat = fs.statSync(target); } catch { stat = null; }
   if (!stat?.isDirectory()) throw new Error(`A pasta ${target} não existe nesta máquina. Crie a pasta ou ajuste a subpasta no workflow.`);
   return target;
+}
+
+/**
+ * FOLDER_ACCESS with folder REPO: another repository this runner already maps (repos scan / repos add), by slug
+ * (github.com/acme/gerador), by owner/name or by name. Lets an agent read, say, the project that generates a schema.
+ */
+export function resolveRepoFolder(ref, repos = {}) {
+  const wanted = String(ref || "").trim().toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
+  if (!wanted) throw new Error("Informe o repositório (slug, dono/nome ou nome) na subpasta do passo.");
+  const entries = Object.entries(repos);
+  const match = entries.find(([slug]) => slug.toLowerCase() === wanted)
+    || entries.find(([slug]) => slug.toLowerCase().endsWith(`/${wanted}`));
+  if (!match) throw new Error(`O repositório "${ref}" não está mapeado neste runner. Rode: sisflow-agent repos add <repositorio> <pasta-do-clone>`);
+  const dir = path.resolve(match[1]);
+  let stat;
+  try { stat = fs.statSync(dir); } catch { stat = null; }
+  if (!stat?.isDirectory()) throw new Error(`A pasta do repositório ${match[0]} (${dir}) não existe nesta máquina.`);
+  return dir;
 }

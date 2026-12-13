@@ -21,6 +21,8 @@
 | `frontend/src/components/AuditLog.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ColorPicker.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/GlobalSearch.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/kb/KbMarkdownView.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/kb/ProjectKnowledgeBase.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/Logo.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/MarkdownEditor.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/NavLink.tsx` | Reusable product component or application shell. |
@@ -138,6 +140,7 @@
 | `frontend/src/pages/EmailConfirmed.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/Landing.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/NotFound.tsx` | Route page: composes product workflows and server state. |
+| `frontend/src/pages/PublicKb.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/ResetPassword.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/pages/Welcome.tsx` | Route page: composes product workflows and server state. |
 | `frontend/src/test/breadcrumb.test.ts` | Project source or configuration file. |
@@ -413,6 +416,23 @@
 | `src/main/java/io/snortexware/sisflow/entities/UserProfile.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
 | `src/main/java/io/snortexware/sisflow/entities/UserRole.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
 | `src/main/java/io/snortexware/sisflow/entities/WorkItemRelation.java` | Persistence model: database mapping; avoid exposing sensitive fields. |
+| `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbController.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbDocument.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbDocumentRepository.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbDocumentVersion.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbDocumentVersionRepository.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbDtos.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbMarkdown.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbPayloadLimitFilter.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbPublicController.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbSchema.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbSchemaDocs.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbSchemaRepository.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbService.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbSpace.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbSpaceRepository.java` | Project source or configuration file. |
+| `src/main/java/io/snortexware/sisflow/kb/KbWorkflows.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/notifications/RabbitTicketNotificationPublisher.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/notifications/TicketNotificationMessage.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/notifications/TicketNotificationType.java` | Project source or configuration file. |
@@ -532,10 +552,13 @@
 | `src/test/java/io/snortexware/sisflow/ai/RunnerGitAccountServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/TaskContextServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfigTest.java` | Runtime wiring and infrastructure configuration. |
+| `src/test/java/io/snortexware/sisflow/kb/KbMarkdownTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/kb/KbSchemaDocsTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/kb/KbServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/security/AgentTokenAuthFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
 | `src/test/java/io/snortexware/sisflow/security/BrowserRequestOriginFilterTest.java` | Security boundary: authentication, tenant isolation, policy, or error handling. |
 | `src/test/java/io/snortexware/sisflow/services/JenkinsRemoteClientTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **533**.
+Total indexed source files: **556**.

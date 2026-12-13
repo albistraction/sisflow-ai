@@ -628,6 +628,26 @@ export async function uploadFile(file: File, bucket = "avatars"): Promise<string
   return url;
 }
 
+
+// ── Project knowledge base (docs/kb in the repository, mirrored and edited here) ──
+export interface KbSpace {
+  projectId: string; projectName: string; projectKey: string; documentCount: number; pendingExport: number;
+  templateId: string; gitRoot: string; publicEnabled: boolean; publicSlug?: string | null; publicBusinessOnly: boolean;
+  publicSchema: boolean; publicTitle?: string | null; lastSyncCommit?: string | null; lastSyncAt?: string | null; repositories: string[];
+}
+export interface KbDocumentSummary {
+  id: string; path: string; title: string; docType?: string | null; summary?: string | null; visibility: "private" | "public";
+  source: "manual" | "git" | "schema" | "ai"; version: number; pendingExport: boolean; updatedAt: string;
+}
+export interface KbDocument extends KbDocumentSummary { projectId: string; gitCommit?: string | null; content: string }
+export interface KbVersion { version: number; title: string; source: string; authorId?: string | null; createdAt: string }
+export interface KbVersionContent { version: number; title: string; content: string; source: string; createdAt: string }
+export interface KbSearchHit { projectId: string; projectName: string; documentId: string; path: string; title: string; docType?: string | null; summary?: string | null; snippet?: string | null }
+export interface KbSchema { databaseName: string; version: number; adapter?: string | null; sourceCommit?: string | null; tableCount: number; changes?: string | null; createdAt: string }
+export interface KbSettings { publicEnabled?: boolean; publicSlug?: string; publicBusinessOnly?: boolean; publicSchema?: boolean; publicTitle?: string; templateId?: string; gitRoot?: string }
+export interface KbPublicSpace { title: string; projectName: string; businessOnly: boolean; documents: Array<{ path: string; title: string; docType?: string | null }> }
+export interface KbPublicDocument { path: string; title: string; docType?: string | null; body: string; updatedAt: string }
+
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -855,6 +875,23 @@ export const api = {
   updateTicketType: (id: string, body: CreateTicketTypeRequest) =>
     apiFetch<TicketTypeConfig>(`/ticket-types/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deleteTicketType: (id: string) => apiFetch<void>(`/ticket-types/${id}`, { method: "DELETE" }),
+
+  // Project knowledge base
+  kbSpaces: () => apiFetch<KbSpace[]>("/kb/spaces"),
+  kbSpace: (projectId: string) => apiFetch<KbSpace>(`/kb/projects/${projectId}`),
+  kbUpdateSettings: (projectId: string, body: KbSettings) => apiFetch<KbSpace>(`/kb/projects/${projectId}/settings`, { method: "PUT", body: JSON.stringify(body) }),
+  kbDocuments: (projectId: string) => apiFetch<KbDocumentSummary[]>(`/kb/projects/${projectId}/documents`),
+  kbDocument: (projectId: string, id: string) => apiFetch<KbDocument>(`/kb/projects/${projectId}/documents/${id}`),
+  kbSave: (projectId: string, body: { path: string; content: string; baseVersion?: number }) =>
+    apiFetch<KbDocument>(`/kb/projects/${projectId}/documents`, { method: "PUT", body: JSON.stringify(body) }),
+  kbDelete: (projectId: string, id: string) => apiFetch<void>(`/kb/projects/${projectId}/documents/${id}`, { method: "DELETE" }),
+  kbVersions: (projectId: string, id: string) => apiFetch<KbVersion[]>(`/kb/projects/${projectId}/documents/${id}/versions`),
+  kbVersion: (projectId: string, id: string, version: number) => apiFetch<KbVersionContent>(`/kb/projects/${projectId}/documents/${id}/versions/${version}`),
+  kbSchemas: (projectId: string) => apiFetch<KbSchema[]>(`/kb/projects/${projectId}/schemas`),
+  kbSearch: (q: string, projectId?: string) => apiFetch<KbSearchHit[]>(`/kb/search?q=${encodeURIComponent(q)}${projectId ? `&projectId=${projectId}` : ""}`),
+  kbInstallWorkflows: () => apiFetch<{ created: string[]; existing: string[] }>("/kb/workflows/install", { method: "POST" }),
+  kbPublicSpace: (slug: string) => apiFetch<KbPublicSpace>(`/public/kb/${encodeURIComponent(slug)}`),
+  kbPublicDocument: (slug: string, path: string) => apiFetch<KbPublicDocument>(`/public/kb/${encodeURIComponent(slug)}/document?path=${encodeURIComponent(path)}`),
 
   // Knowledge base
   listArticles: (q?: string) =>

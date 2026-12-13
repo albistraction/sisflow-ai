@@ -77,6 +77,8 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/health", "/tenants/branding", "/swagger-ui/**", "/v3/api-docs/**", "/github/webhook", "/integrations/webhooks/**", "/jenkins/webhooks/**", "/internal/files/download/**").permitAll()
+                        // Public documentation pages: read-only, only what a project published (KbPublicController).
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/public/kb/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(localhostOnlyFilter,

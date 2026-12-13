@@ -103,7 +103,7 @@ export async function startMcp(config) {
       model: z.string().max(80).optional().describe("AGENT: sobrepõe o modelo do workflow neste passo."),
       maxTurns: z.number().int().min(1).max(500).optional(),
       newSession: z.boolean().optional().describe("AGENT: começa em uma sessão nova do Claude, sem a conversa dos passos anteriores (recebe o contexto do card de novo). Sem isso, os passos AGENT continuam a mesma sessão."),
-      folder: z.enum(["DOCUMENTS", "DOWNLOADS", "DESKTOP", "PICTURES", "VIDEOS", "MUSIC", "HOME"]).optional().describe("FOLDER_ACCESS (obrigatório): pasta especial do usuário na máquina do runner."),
+      folder: z.enum(["DOCUMENTS", "DOWNLOADS", "DESKTOP", "PICTURES", "VIDEOS", "MUSIC", "HOME", "REPO"]).optional().describe("FOLDER_ACCESS (obrigatório): pasta especial do usuário na máquina do runner, ou REPO: outro repositório mapeado no runner (informe-o em subfolder: slug, dono/nome ou nome)."),
       subfolder: z.string().max(255).optional().describe("FOLDER_ACCESS: subpasta dentro da pasta especial (opcional), ex.: notas/xml."),
       continueOnError: z.boolean().optional().describe("O run segue mesmo se este passo falhar."),
       timeoutMinutes: z.number().int().min(1).max(600).optional(),
@@ -155,6 +155,102 @@ export async function startMcp(config) {
       if (root) assertInside(root, base);
       return text(renderProfile(await profileFiles(paths, { cwd: base, root, format, ...(samples ? { samples } : {}) })));
     });
+
+  // ── Knowledge base of the project in the working folder (the run's worktree, or the session's repository) ──
+  const kb = async () => (await import("./kb/project.js")).kbContext(process.cwd(), api);
+
+  tool("sisflow_kb_template", "Modelo de documentação do projeto (tipos de documento, onde ficam, frontmatter, seções e regras) com os exemplos, e a pasta da KB no repositório. Leia antes de escrever documentação. part=schema-spec ou recipe-spec devolve a especificação do schema canônico do banco ou da receita de fonte.",
+    { part: z.enum(["template", "schema-spec", "recipe-spec"]).optional() },
+    async ({ part }) => {
+      const { loadTemplate, specText } = await import("./kb/template.js");
+      if (part === "schema-spec" || part === "recipe-spec") return text(specText(part.split("-")[0]));
+      const { kbContext } = await import("./kb/project.js");
+      const ctx = await kbContext(process.cwd()).catch(() => null);
+      const tpl = loadTemplate(ctx?.config.template, ctx?.repoDir);
+      const examples = Object.entries(tpl.examples).map(([f, c]) => `\n## Exemplo: ${f}\n\n${c}`).join("\n");
+      return text(`Pasta da KB: ${ctx?.root || "docs/kb"} (no repositório)\nModelo: ${tpl.id} (${tpl.source})\n\n${tpl.text}\n${examples}`);
+    });
+
+  tool("sisflow_kb_search", "Busca na base de conhecimento do projeto (título, caminho e conteúdo). all=true busca em todos os projetos que o token alcança. Use para achar documentação existente antes de escrever ou para entender uma parte do sistema.",
+    { query: z.string().min(2).max(200), all: z.boolean().optional(), limit: z.number().int().min(1).max(50).optional() },
+    async ({ query, all, limit }) => {
+      const projectId = all ? undefined : (await kb()).projectId;
+      const hits = await api.kbSearch(query, projectId, limit || 15);
+      return text(hits.map((h) => `${h.path} — ${h.title}${all ? ` [${h.projectName}]` : ""}\n  ${h.snippet || h.summary || ""}`).join("\n") || "Nada encontrado.");
+    });
+
+  tool("sisflow_kb_read", "Lê um documento da base de conhecimento no SisFlow pelo caminho (ex.: flows/emissao-nota-fiscal.md). Inclui o que foi editado no app e ainda não está no Git.",
+    { path: z.string().min(1).max(300) },
+    async ({ path: p }) => { const d = await api.kbDocument((await kb()).projectId, p); return text(`${d.path} · v${d.version} · ${d.source}${d.pendingExport ? " · ainda não está no Git" : ""}\n\n${d.content}`); });
+
+  tool("sisflow_kb_write", "Grava um documento direto no SisFlow (fica pendente de ir para o Git). Prefira escrever o arquivo na pasta da KB do repositório; use esta ferramenta quando o projeto não tem repositório ou para notas fora da branch. baseVersion evita sobrescrever a edição de outra pessoa.",
+    { path: z.string().min(1).max(300), content: z.string().min(1).max(400_000), baseVersion: z.number().int().min(1).optional() },
+    async ({ path: p, content, baseVersion }) => { const d = await api.kbWrite((await kb()).projectId, { path: p, content, baseVersion }); return text(`Gravado ${d.path} (v${d.version}).`); });
+
+  tool("sisflow_kb_upload_schema", "Envia um schema canônico (sisflow.kb.schema/1, arquivo JSON no repositório) ao SisFlow, que gera os documentos do banco: tabela por tabela, diagrama ER por módulo e índice. Depois use sisflow_kb_pull para trazer esses documentos ao repositório.",
+    { file: z.string().min(1).max(1000) },
+    async ({ file }) => {
+      const { validateFile, readDocument } = await import("./kb/cli.js");
+      const abs = path.resolve(process.cwd(), file);
+      if (envRun) assertInside(process.cwd(), abs);
+      const { errors } = validateFile(abs, "schema");
+      if (errors.length) throw new Error(`O schema não segue a especificação:\n${errors.slice(0, 30).join("\n")}`);
+      const ctx = await kb();
+      const doc = readDocument(abs);
+      if (ctx.commit && !doc.source.commit) doc.source.commit = ctx.commit;
+      const results = await api.kbUploadSchema(ctx.projectId, doc);
+      return text(results.map((r) => `Banco ${r.databaseName} v${r.version}: ${r.changes}. Documentos ${r.created} novo(s), ${r.updated} atualizado(s), ${r.unchanged} igual(is).`
+        + (r.added.length ? `\nNovas: ${r.added.join(", ")}` : "") + (r.removed.length ? `\nRemovidas: ${r.removed.join(", ")}` : "")
+        + (r.changed.length ? `\nAlteradas: ${r.changed.join(", ")}` : "") + (r.skipped.length ? `\nNão atualizadas (sem marcadores kb:gen): ${r.skipped.join(", ")}` : "")).join("\n\n"));
+    });
+
+  tool("sisflow_kb_pull", "Traz para a pasta da KB no repositório os documentos editados no SisFlow ou gerados do schema que o Git ainda não tem. Os arquivos entram no próximo commit.",
+    {},
+    async () => {
+      const { syncPull } = await import("./kb/sync.js");
+      const ctx = await kb();
+      const r = await syncPull(api, ctx, { ack: false });
+      return text(r.total ? `${r.written.length} gravado(s), ${r.removed.length} removido(s) em ${ctx.root}/:\n${[...r.written, ...r.removed].join("\n")}` : "Nada pendente.");
+    });
+
+  tool("sisflow_kb_check", "Confere os documentos da KB do repositório contra o modelo: tipo e frontmatter obrigatório, seções obrigatórias e links quebrados. Rode antes de terminar e corrija o que aparecer.",
+    {},
+    async () => {
+      const { kbContext, kbFiles } = await import("./kb/project.js");
+      const { loadTemplate } = await import("./kb/template.js");
+      const { checkDocs } = await import("./kb/docs.js");
+      const ctx = await kbContext(process.cwd());
+      const files = kbFiles(ctx.kbDir);
+      const problems = checkDocs(files, loadTemplate(ctx.config.template, ctx.repoDir).template);
+      return text(problems.length ? `${problems.length} problema(s) em ${files.length} documento(s):\n${problems.map((p) => `${p.path}: ${p.problem}`).join("\n")}` : `OK: ${files.length} documento(s) seguem o modelo.`);
+    });
+
+  tool("sisflow_kb_index", "Gera o INDEX.md da KB do repositório: todos os documentos por tipo, com o resumo de cada um.",
+    {},
+    async () => {
+      const fs = await import("node:fs");
+      const { kbContext, kbFiles } = await import("./kb/project.js");
+      const { loadTemplate } = await import("./kb/template.js");
+      const { buildIndex } = await import("./kb/docs.js");
+      const ctx = await kbContext(process.cwd());
+      fs.mkdirSync(ctx.kbDir, { recursive: true });
+      fs.writeFileSync(path.join(ctx.kbDir, "INDEX.md"), buildIndex(kbFiles(ctx.kbDir), loadTemplate(ctx.config.template, ctx.repoDir).template));
+      return text(`${ctx.root}/INDEX.md gerado.`);
+    });
+
+  // Publishing the working copy only makes sense from a person's session on the main branch: inside a run the
+  // branch is not merged yet (main is mirrored by the Action / kb sync after the PR).
+  if (!envRun) {
+    tool("sisflow_kb_sync", "Envia a pasta da KB do repositório atual ao SisFlow (espelho: o que saiu do Git sai do SisFlow). Use na branch principal, depois do merge.",
+      {},
+      async () => {
+        const { syncPush } = await import("./kb/sync.js");
+        const ctx = await kb();
+        const r = await syncPush(api, ctx);
+        return text(`${r.created} novo(s), ${r.updated} atualizado(s), ${r.unchanged} igual(is), ${r.deleted} removido(s).`
+          + (r.conflicts.length ? `\nEditados no SisFlow e ainda não no Git (mantidos; use sisflow_kb_pull): ${r.conflicts.join(", ")}` : ""));
+      });
+  }
 
   tool("sisflow_list_ado_work_items", "Lista work items do Azure DevOps (consulta padrão da conexão: abertos e atribuídos a você).",
     { connectionId: z.string().uuid().optional(), top: z.number().int().min(1).max(100).optional() },

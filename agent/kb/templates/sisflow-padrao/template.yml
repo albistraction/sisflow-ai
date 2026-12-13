@@ -71,7 +71,7 @@ docTypes:
   - type: table
     name: Tabela
     purpose: Uma por tabela do banco. Estrutura sai do schema canônico; a IA escreve o significado.
-    path: database/{module}/{id}.md
+    path: database/{database}/{module}/{id}.md
     from: schema.table
     example: examples/table.md
     frontmatter:
@@ -88,7 +88,7 @@ docTypes:
   - type: db-object
     name: Objeto do banco
     purpose: Procedures, functions, triggers e jobs com regra de negócio. Escrito como um fluxo curto.
-    path: database/{module}/{id}.md
+    path: database/{database}/{module}/{id}.md
     from: schema.routine
     frontmatter:
       database: { type: string, required: true }

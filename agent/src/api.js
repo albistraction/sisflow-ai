@@ -1,10 +1,11 @@
 import { apiBase } from "./config.js";
 
 export class ApiError extends Error {
-  constructor(status, code) {
-    super(`${status} ${code}`);
+  constructor(status, code, details = []) {
+    super(`${status} ${code}${details.length ? `: ${details.slice(0, 10).join("; ")}` : ""}`);
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -12,7 +13,7 @@ export function createClient(config) {
   if (!config.token) throw new Error("Token ausente. Gere um em SisFlow → Esteira de IA → Tokens e rode sisflow-agent login.");
   const base = `${apiBase(config)}/agent/v1`;
 
-  async function request(method, path, body) {
+  async function request(method, path, body, { timeoutMs = 30_000 } = {}) {
     let lastError;
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
@@ -24,14 +25,14 @@ export function createClient(config) {
             "X-Sisflow-Runner": config.runnerName,
           },
           body: body === undefined ? undefined : JSON.stringify(body),
-          signal: AbortSignal.timeout(30_000),
+          signal: AbortSignal.timeout(timeoutMs),
         });
         if (res.status === 204) return null;
         const text = await res.text();
         let json = null;
         try { json = text ? JSON.parse(text) : null; } catch { /* non json */ }
         if (!res.ok) {
-          const err = new ApiError(res.status, json?.code || text.slice(0, 200) || res.statusText);
+          const err = new ApiError(res.status, json?.code || text.slice(0, 200) || res.statusText, Array.isArray(json?.details) ? json.details : []);
           if (res.status >= 500 && res.status !== 502 && attempt < 3) { lastError = err; await sleep(1000 * 2 ** attempt); continue; }
           throw err;
         }
@@ -77,6 +78,18 @@ export function createClient(config) {
     hello: (body) => request("POST", "/runner/hello", body),
     diff: (id, body) => request("POST", `/runs/${id}/diff`, body),
     remoteAccess: () => request("GET", "/remote-access"),
+    // Knowledge base
+    kbResolve: (repo) => request("GET", `/kb/resolve?repo=${encodeURIComponent(repo)}`),
+    kbSpaces: () => request("GET", "/kb/spaces"),
+    kbDocuments: (projectId) => request("GET", `/kb/projects/${projectId}/documents`),
+    kbDocument: (projectId, path) => request("GET", `/kb/projects/${projectId}/document?path=${encodeURIComponent(path)}`),
+    kbWrite: (projectId, body) => request("PUT", `/kb/projects/${projectId}/document`, body),
+    kbSearch: (q, projectId, limit = 20) => request("GET", `/kb/search?q=${encodeURIComponent(q)}&limit=${limit}${projectId ? `&projectId=${projectId}` : ""}`),
+    kbSync: (projectId, body) => request("POST", `/kb/projects/${projectId}/sync`, body, { timeoutMs: 300_000 }),
+    kbPending: (projectId) => request("GET", `/kb/projects/${projectId}/pending`),
+    kbAck: (projectId, items) => request("POST", `/kb/projects/${projectId}/pending/ack`, { items }),
+    kbUploadSchema: (projectId, schema) => request("POST", `/kb/projects/${projectId}/schemas`, schema, { timeoutMs: 300_000 }),
+    kbSchemas: (projectId) => request("GET", `/kb/projects/${projectId}/schemas`),
   };
 }
 

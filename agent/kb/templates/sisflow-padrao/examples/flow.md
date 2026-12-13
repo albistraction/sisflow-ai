@@ -38,7 +38,7 @@ sequenceDiagram
 
 Só pedido aprovado pode ser faturado, e o cliente precisa estar ativo com CPF/CNPJ válido. Pedido de exportação pula o cálculo de ICMS (pedido do fiscal, card #1234).
 
-- **Entra:** número do pedido · **Lê:** [TB_PED](../database/fat/TB_PED.md), [TB_CLI](../database/cad/TB_CLI.md)
+- **Entra:** número do pedido · **Lê:** [TB_PED](../database/principal/fat/TB_PED.md), [TB_CLI](../database/principal/cad/TB_CLI.md)
 - **Dá errado quando:** situação diferente de `P` → resposta 409 "Pedido não aprovado"; cliente inativo → 422
 - <details><summary>Código</summary>
 
@@ -60,7 +60,7 @@ ICMS, PIS e COFINS por item, com a alíquota da UF de destino. O total da nota �
 
 A nota é gravada como Emitida (`E`) antes do envio, para não se perder se a SEFAZ não responder. Na resposta, passa para Autorizada (`A`).
 
-- **Grava:** [TB_NOTA](../database/fat/TB_NOTA.md) (situação `E`, depois `A`) · **Atualiza:** TB_PED.ST_PED → `F`
+- **Grava:** [TB_NOTA](../database/principal/fat/TB_NOTA.md) (situação `E`, depois `A`) · **Atualiza:** TB_PED.ST_PED → `F`
 - **Sai:** evento `NotaEmitida` na fila `faturamento`
 
 ## Caminhos alternativos e erros

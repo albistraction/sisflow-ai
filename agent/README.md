@@ -25,6 +25,12 @@ sisflow-agent monitor                          # Ctrl+C termina após os runs em
 | `rustdesk [id\|setup]` | mostra o ID do RustDesk desta máquina / aplica o servidor RustDesk privado do SisFlow |
 | `kb profile <arquivos\|pastas\|globs...> [--json] [--out arq]` | perfil estrutural de um formato desconhecido (XML/JSON/YAML, em streaming): elementos, contagens, tipos de valor, exemplos e possíveis referências. Base da esteira que cria adaptadores de schema (`docs/kb/`) |
 | `kb validate <arquivo>` | confere um schema canônico, uma receita de fonte ou um modelo de documentação contra a especificação (`kb/spec/`) |
+| `kb init [--action] [--copy-template]` | prepara o repositório para a base de conhecimento: `.sisflow/kb.yml`, `docs/kb` e, com `--action`, a GitHub Action que espelha a KB no SisFlow |
+| `kb check` / `kb index` | confere os documentos contra o modelo (seções, frontmatter, links) / gera `INDEX.md` |
+| `kb sync` / `kb pull [--ack]` | envia a pasta da KB ao SisFlow / traz o que foi editado lá ou gerado do banco |
+| `kb schema push <schema.json>` | envia um schema canônico; o SisFlow gera a documentação do banco (tabelas, ER por módulo) |
+| `kb compare <schema.json> <ddl.sql>` | compara um schema canônico com o DDL real (critério de pronto de um adaptador) |
+| `kb search <texto>` / `kb template` | busca na doc do projeto / mostra o modelo de documentação |
 | `config set <chave> <valor>` | `screenSharing` (tela pelo app, padrão true), `browserPath`, `reposDir`, `clonesDir`, `autoClone`, `rustdeskId`, `rustdeskPath`, `defaultRepo`, `allowShell`, `pollSeconds`, `concurrency`, `keepWorktrees`, `claudePath`, `worktreesDir` |
 
 Enquanto o `monitor` roda ele se anuncia ao app (**Máquinas**: online, RustDesk ID) e atende pedidos sobre os workspaces dos runs que executou: árvore de pastas, arquivo, diff, salvar e commit + push (detalhes em `docs/REMOTE_ACCESS.md`). Os worktrees ficam registrados em `~/.sisflow/workspaces.json`; a cada passo que mexe no código o diff é enviado ao app. Ele também atende **pedidos do app** para os hosts em que o `gh` está logado: listar e criar repositórios de um GitHub Enterprise que só a sua máquina (na VPN) alcança.
@@ -44,7 +50,9 @@ Config em `~/.sisflow/agent.json` (`SISFLOW_URL`, `SISFLOW_TOKEN` e `SISFLOW_HOM
 
 Workflows: `sisflow_get_workflow` lê um workflow por inteiro; `sisflow_create_workflow` e `sisflow_update_workflow` criam e alteram (perfil de moderador ou acima — ex.: “cria um workflow que planeja, espera aprovação e abre PR”). As duas últimas não existem dentro de um run: o agente da esteira não reescreve a própria esteira.
 
-Base de conhecimento: `sisflow_kb_profile` perfila arquivos de um formato desconhecido (o mesmo que `kb profile`). Dentro de um run, só lê arquivos da pasta de trabalho.
+Base de conhecimento (projeto descoberto pelo remote do repositório da pasta de trabalho, ou `projectId` em `.sisflow/kb.yml`): `sisflow_kb_template`, `sisflow_kb_profile`, `sisflow_kb_search`, `sisflow_kb_read`, `sisflow_kb_write`, `sisflow_kb_upload_schema`, `sisflow_kb_pull`, `sisflow_kb_check`, `sisflow_kb_index` e, fora de um run, `sisflow_kb_sync`. Dentro de um run, os arquivos lidos ficam restritos à pasta de trabalho.
+
+Acesso a pastas: além das pastas especiais do sistema, `REPO` com subpasta `<repositório>` (ex.: `acme/gerador-estrutura`) libera um repositório mapeado neste runner, para o agente ler o contexto de outro projeto.
 
 ## Testes
 

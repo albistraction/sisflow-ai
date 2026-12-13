@@ -23,7 +23,8 @@ import java.util.Set;
  *   <li>APPROVAL — pauses until someone approves the run in the app.</li>
  *   <li>FOLDER_ACCESS — lets the AGENT steps after it read and edit a folder outside the project: one of the user's special
  *       folders on the runner machine ({@code folder}: DOCUMENTS, DOWNLOADS, DESKTOP, PICTURES, VIDEOS, MUSIC, HOME), optionally
- *       a {@code subfolder} inside it. The runner resolves the folder for whoever runs it and passes it to Claude with --add-dir.</li>
+ *       a {@code subfolder} inside it, or REPO: another repository the runner maps, named in {@code subfolder}. The runner
+ *       resolves the folder for whoever runs it and passes it to Claude with --add-dir.</li>
  *   <li>PR_CHECKS — follows the pipeline of the pull request on the runner (gh / az) until it ends; fails when the pipeline fails,
  *       is skipped when the PR has none. {@code timeoutMinutes} caps the wait.</li>
  * </ul>
@@ -35,7 +36,7 @@ public final class WorkflowDefinition {
     public static final Set<String> STEP_TYPES = Set.of("AGENT", "SHELL", "GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "SET_STATE", "COMMENT", "APPROVAL", "PR_CHECKS", "FOLDER_ACCESS");
     /** Steps that need the run's branch: refused in a workflow without worktree. */
     public static final Set<String> BRANCH_STEPS = Set.of("GIT_COMMIT", "GIT_PUSH", "OPEN_PR", "PR_CHECKS");
-    public static final Set<String> SPECIAL_FOLDERS = Set.of("DOCUMENTS", "DOWNLOADS", "DESKTOP", "PICTURES", "VIDEOS", "MUSIC", "HOME");
+    public static final Set<String> SPECIAL_FOLDERS = Set.of("DOCUMENTS", "DOWNLOADS", "DESKTOP", "PICTURES", "VIDEOS", "MUSIC", "HOME", "REPO");
     /** A path inside a special folder: relative, no drive or root, no "." / ".." segments, no characters Windows forbids. */
     private static final java.util.regex.Pattern SUBFOLDER = java.util.regex.Pattern.compile("[^<>:\"|?*\\x00-\\x1f]{1,255}");
     public static final Set<String> PERMISSION_MODES = Set.of("acceptEdits", "auto", "plan", "manual", "dontAsk", "bypassPermissions");
@@ -68,6 +69,8 @@ public final class WorkflowDefinition {
             if ("FOLDER_ACCESS".equals(s.type())) {
                 if (s.folder() == null || !SPECIAL_FOLDERS.contains(s.folder())) throw AiException.badRequest("WORKFLOW_FOLDER_INVALID");
                 if (s.subfolder() != null && !s.subfolder().isBlank() && !validSubfolder(s.subfolder())) throw AiException.badRequest("WORKFLOW_SUBFOLDER_INVALID");
+                // REPO opens another repository the runner maps; subfolder names it (slug, owner/name or name).
+                if ("REPO".equals(s.folder()) && (s.subfolder() == null || s.subfolder().isBlank())) throw AiException.badRequest("WORKFLOW_SUBFOLDER_INVALID");
             }
             if (s.permissionMode() != null && !PERMISSION_MODES.contains(s.permissionMode())) throw AiException.badRequest("WORKFLOW_PERMISSION_MODE_INVALID");
             if (s.maxTurns() != null && (s.maxTurns() < 1 || s.maxTurns() > 500)) throw AiException.badRequest("WORKFLOW_MAX_TURNS_INVALID");

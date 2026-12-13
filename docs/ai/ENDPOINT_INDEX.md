@@ -302,5 +302,30 @@
 | GET | `/work-items/{ticketId}/relations` | `list` | WorkItemRelationController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/controllers/WorkItemRelationController.java:20` |
 | POST | `/work-items/{ticketId}/relations` | `create` | WorkItemRelationController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/controllers/WorkItemRelationController.java:25` |
 | DELETE | `/work-items/{ticketId}/relations/{relationId}` | `delete` | WorkItemRelationController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/controllers/WorkItemRelationController.java:36` |
+| GET | `/agent/v1/kb/resolve` | `resolve` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:41` |
+| GET | `/agent/v1/kb/spaces` | `spaces` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:49` |
+| GET | `/agent/v1/kb/projects/{projectId}/documents` | `documents` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:52` |
+| GET | `/agent/v1/kb/projects/{projectId}/document` | `document` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:57` |
+| PUT | `/agent/v1/kb/projects/{projectId}/document` | `write` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:62` |
+| GET | `/agent/v1/kb/search` | `search` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:67` |
+| POST | `/agent/v1/kb/projects/{projectId}/sync` | `sync` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:73` |
+| GET | `/agent/v1/kb/projects/{projectId}/pending` | `pending` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:78` |
+| POST | `/agent/v1/kb/projects/{projectId}/pending/ack` | `ack` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:83` |
+| POST | `/agent/v1/kb/projects/{projectId}/schemas` | `uploadSchema` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:88` |
+| GET | `/agent/v1/kb/projects/{projectId}/schemas` | `schemas` | KbAgentController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbAgentController.java:93` |
+| GET | `/kb/spaces` | `spaces` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:41` |
+| GET | `/kb/projects/{projectId}` | `space` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:44` |
+| PUT | `/kb/projects/{projectId}/settings` | `settings` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:47` |
+| GET | `/kb/projects/{projectId}/documents` | `documents` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:54` |
+| GET | `/kb/projects/{projectId}/documents/{documentId}` | `document` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:57` |
+| PUT | `/kb/projects/{projectId}/documents` | `save` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:63` |
+| DELETE | `/kb/projects/{projectId}/documents/{documentId}` | `delete` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:68` |
+| GET | `/kb/projects/{projectId}/documents/{documentId}/versions` | `versions` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:74` |
+| GET | `/kb/projects/{projectId}/documents/{documentId}/versions/{version}` | `version` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:79` |
+| GET | `/kb/projects/{projectId}/schemas` | `schemas` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:84` |
+| GET | `/kb/search` | `search` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:87` |
+| POST | `/kb/workflows/install` | `installWorkflows` | KbController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbController.java:93` |
+| GET | `/public/kb/{slug}` | `space` | KbPublicController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbPublicController.java:35` |
+| GET | `/public/kb/{slug}/document` | `document` | KbPublicController | JWT + tenant + object/function policy | `src/main/java/io/snortexware/sisflow/kb/KbPublicController.java:41` |
 
-Total indexed endpoints: **298**.
+Total indexed endpoints: **323**.

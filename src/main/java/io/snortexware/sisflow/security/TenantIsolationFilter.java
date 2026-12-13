@@ -33,7 +33,8 @@ public class TenantIsolationFilter implements Filter {
 
     private static final String[] PUBLIC_PATHS = {
             "/auth/", "/health", "/swagger-ui/",
-            "/v3/api-docs/", "/github/webhook", "/integrations/webhooks/", "/jenkins/webhooks/", "/error", "/tenants/branding"
+            "/v3/api-docs/", "/github/webhook", "/integrations/webhooks/", "/jenkins/webhooks/", "/error", "/tenants/branding",
+            "/public/kb/"
     };
 
     public TenantIsolationFilter(JwtService jwtService, TenantContext tenantContext,

@@ -18,6 +18,8 @@ public class AiExceptionHandler {
     @ExceptionHandler(AiException.class)
     public ResponseEntity<Map<String, Object>> handle(AiException ex) {
         log.warn("AI pipeline error [{}]: {}", ex.getStatus().value(), ex.getCode());
+        if (!ex.getDetails().isEmpty())
+            return ResponseEntity.status(ex.getStatus()).body(Map.of("status", ex.getStatus().value(), "code", ex.getCode(), "details", ex.getDetails()));
         return ResponseEntity.status(ex.getStatus()).body(Map.of("status", ex.getStatus().value(), "code", ex.getCode()));
     }
 
