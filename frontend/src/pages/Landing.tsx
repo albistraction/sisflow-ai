@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { CheckCircleIcon, FlowArrowIcon, GitBranchIcon, KanbanIcon, PaperPlaneRightIcon, TimerIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, GitBranchIcon, KanbanIcon, PaperPlaneRightIcon, TimerIcon } from "@phosphor-icons/react";
+import { Logo } from "@/components/Logo";
 
 const Landing = () => {
   const navigate = useNavigate();
@@ -11,10 +12,7 @@ const Landing = () => {
       {/* Header */}
       <div className="border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2">
-            <FlowArrowIcon className="w-5 h-5 text-primary" />
-            <span className="font-semibold text-foreground font-serif-display">SisFlow</span>
-          </div>
+          <Logo height={24} className="text-foreground" />
           <Button size="sm" onClick={() => navigate("/auth/login")} className="gap-2">
             Entrar
           </Button>
