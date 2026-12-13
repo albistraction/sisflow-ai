@@ -1,17 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Ticket,
-  MessageSquare,
-  Clock,
-  CheckCircle2,
-  ChevronRight,
-  ChevronLeft,
-  X,
-  BookOpen,
-  Hash,
-} from "lucide-react";
+import { BookOpenIcon, CaretLeftIcon, CaretRightIcon, ChatTextIcon, CheckCircleIcon, ClockIcon, HashIcon, TicketIcon, XIcon } from "@phosphor-icons/react";
 
 interface Step {
   icon: React.ReactNode;
@@ -22,42 +12,42 @@ interface Step {
 
 const clientSteps: Step[] = [
   {
-    icon: <Hash className="h-8 w-8 text-primary" />,
+    icon: <HashIcon className="h-8 w-8 text-primary" />,
     title: "Cada ticket tem um código único",
     description:
       "Quando você abre um chamado, ele recebe um número como #1001. Use esse código para referenciar seu ticket em qualquer comunicação com o suporte.",
     tip: "Guarde o número do seu ticket para acompanhamento rápido.",
   },
   {
-    icon: <Ticket className="h-8 w-8 text-primary" />,
+    icon: <TicketIcon className="h-8 w-8 text-primary" />,
     title: "Acompanhe seus chamados",
     description:
       "Na lista de tickets você vê todos os seus chamados com status em tempo real: Aberto, Em andamento, Aguardando sua resposta ou Fechado.",
     tip: "Clique em qualquer linha para ver os detalhes completos do chamado.",
   },
   {
-    icon: <MessageSquare className="h-8 w-8 text-primary" />,
+    icon: <ChatTextIcon className="h-8 w-8 text-primary" />,
     title: "Comunique-se pelo Chat",
     description:
       "Dentro de cada ticket há uma aba de Chat. Use-a para enviar mensagens ao atendente, tirar dúvidas ou fornecer informações adicionais sem precisar abrir um novo chamado.",
     tip: "Mensagens públicas são visíveis para você e para o atendente.",
   },
   {
-    icon: <Clock className="h-8 w-8 text-primary" />,
+    icon: <ClockIcon className="h-8 w-8 text-primary" />,
     title: "Respeite o SLA",
     description:
       "Cada ticket tem um prazo de resposta e resolução definido pelo SLA contratado. Você pode ver o SLA aplicado nos detalhes do ticket.",
     tip: "Responda rapidamente quando o status for 'Aguardando' para não impactar o prazo.",
   },
   {
-    icon: <BookOpen className="h-8 w-8 text-primary" />,
+    icon: <BookOpenIcon className="h-8 w-8 text-primary" />,
     title: "Base de Conhecimento",
     description:
       "Antes de abrir um chamado, consulte a Base de Conhecimento. Muitas dúvidas comuns já têm soluções documentadas lá.",
     tip: "Acesse pelo menu lateral em 'Base de Conhecimento'.",
   },
   {
-    icon: <CheckCircle2 className="h-8 w-8 text-success" />,
+    icon: <CheckCircleIcon className="h-8 w-8 text-success" />,
     title: "Pronto para começar!",
     description:
       "Você já sabe o essencial. Clique em 'Novo Ticket' para abrir seu primeiro chamado ou explore os tickets existentes.",
@@ -124,7 +114,7 @@ export function OnboardingTutorial({ role = "client" }: { role?: string }) {
               className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
               onClick={dismiss}
             >
-              <X className="h-4 w-4" />
+              <XIcon className="h-4 w-4" />
             </Button>
           </div>
 
@@ -145,12 +135,12 @@ export function OnboardingTutorial({ role = "client" }: { role?: string }) {
                   className="gap-1.5"
                   onClick={() => setStep((s) => s - 1)}
                 >
-                  <ChevronLeft className="h-4 w-4" /> Anterior
+                  <CaretLeftIcon className="h-4 w-4" /> Anterior
                 </Button>
               )}
               {isLast ? (
                 <Button size="sm" className="gap-1.5" onClick={dismiss}>
-                  <CheckCircle2 className="h-4 w-4" /> Entendido!
+                  <CheckCircleIcon className="h-4 w-4" /> Entendido!
                 </Button>
               ) : (
                 <Button
@@ -158,7 +148,7 @@ export function OnboardingTutorial({ role = "client" }: { role?: string }) {
                   className="gap-1.5"
                   onClick={() => setStep((s) => s + 1)}
                 >
-                  Próximo <ChevronRight className="h-4 w-4" />
+                  Próximo <CaretRightIcon className="h-4 w-4" />
                 </Button>
               )}
             </div>
@@ -177,7 +167,7 @@ export function TutorialReopenButton() {
   }
   return (
     <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground" onClick={reopen}>
-      <BookOpen className="h-4 w-4" /> Tutorial
+      <BookOpenIcon className="h-4 w-4" /> Tutorial
     </Button>
   );
 }

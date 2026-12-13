@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, UsersRound, Loader2, Pencil, Trash2, UserMinus } from "lucide-react";
+import { CircleNotchIcon, PencilSimpleIcon, PlusIcon, TrashIcon, UserMinusIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Groups() {
@@ -124,7 +124,7 @@ export default function Groups() {
           <h1 className="text-4xl font-bold font-serif-display">Grupos</h1>
         </div>
         <Button className="gap-2" onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4" /> Novo Grupo
+          <PlusIcon className="h-4 w-4" /> Novo Grupo
         </Button>
       </div>
 
@@ -143,7 +143,7 @@ export default function Groups() {
             {isLoading && (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground py-12">
-                  <Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
+                  <CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
                 </TableCell>
               </TableRow>
             )}
@@ -162,13 +162,13 @@ export default function Groups() {
                 <TableCell>
                   <div className="flex items-center gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleManageMembers(group)} title="Gerenciar Membros">
-                      <UsersRound className="h-4 w-4" />
+                      <UsersThreeIcon className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(group)} title="Editar">
-                      <Pencil className="h-4 w-4" />
+                      <PencilSimpleIcon className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(group)} title="Excluir">
-                      <Trash2 className="h-4 w-4" />
+                      <TrashIcon className="h-4 w-4" />
                     </Button>
                   </div>
                 </TableCell>
@@ -179,7 +179,7 @@ export default function Groups() {
                 <TableCell colSpan={5} className="py-16">
                   <div className="flex flex-col items-center gap-3 text-muted-foreground">
                     <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center">
-                      <UsersRound className="h-5 w-5" />
+                      <UsersThreeIcon className="h-5 w-5" />
                     </div>
                     <p className="text-sm">Nenhum grupo ainda.</p>
                   </div>
@@ -211,7 +211,7 @@ export default function Groups() {
               onClick={() => createMutation.mutate({ name: createName, description: createDesc || undefined })}
               disabled={!createName.trim() || createMutation.isPending}
             >
-              {createMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+              {createMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -238,7 +238,7 @@ export default function Groups() {
               onClick={() => editingGroup && updateMutation.mutate({ id: editingGroup.id, name: editName, description: editDesc || undefined })}
               disabled={!editName.trim() || updateMutation.isPending}
             >
-              {updateMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+              {updateMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -260,7 +260,7 @@ export default function Groups() {
               onClick={() => deletingGroup && deleteMutation.mutate(deletingGroup.id)}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Excluindo...</> : "Excluir"}
+              {deleteMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Excluindo...</> : "Excluir"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -294,7 +294,7 @@ export default function Groups() {
                     onClick={() => currentMembersGroup && removeMemberMutation.mutate({ groupId: currentMembersGroup.id, userId: member.id })}
                     disabled={removeMemberMutation.isPending}
                   >
-                    <UserMinus className="h-4 w-4" />
+                    <UserMinusIcon className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
@@ -310,7 +310,7 @@ export default function Groups() {
                 onClick={() => currentMembersGroup && addMemberMutation.mutate({ groupId: currentMembersGroup.id, userId: addUserId.trim() })}
                 disabled={!addUserId.trim() || addMemberMutation.isPending}
               >
-                {addMemberMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Adicionar"}
+                {addMemberMutation.isPending ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : "Adicionar"}
               </Button>
             </div>
           </div>

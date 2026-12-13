@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrentProject } from "@/lib/currentProject";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, Filter, Loader2, Plus, Save, Search, X } from "lucide-react";
+import { CircleNotchIcon, FloppyDiskIcon, FunnelIcon, MagnifyingGlassIcon, PlusIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
 import { api, Ticket } from "@/lib/api";
 import { aiApi } from "@/lib/ai";
 import { AdoBoard, AdoBoardSwitcher } from "@/components/workitems/AdoBoard";
@@ -127,14 +127,14 @@ export default function Board() {
           <div className="flex items-baseline gap-2"><h1 className="text-xl font-semibold">{selectedTeam?.name ?? selectedProject?.name ?? "Board"}</h1><span className="text-xs text-muted-foreground">{page?.totalElements ?? 0} itens</span></div>
         </div>
         {viewToggle}
-        <Button size="sm" onClick={() => navigate("/app/tickets/new")} className="h-8 gap-1.5"><Plus className="h-4 w-4" />Novo item</Button>
+        <Button size="sm" onClick={() => navigate("/app/tickets/new")} className="h-8 gap-1.5"><PlusIcon className="h-4 w-4" />Novo item</Button>
         <Select value={savedQuery} onValueChange={setSavedQuery}>
           <SelectTrigger className="h-8 w-[160px] bg-card text-xs"><SelectValue placeholder="Minhas visões" /></SelectTrigger>
           <SelectContent><SelectItem value="none">Visão atual</SelectItem>{savedQueries.map((saved) => <SelectItem key={saved.id} value={saved.id}>{saved.name}</SelectItem>)}</SelectContent>
         </Select>
-        <Button variant="ghost" size="sm" onClick={() => saveQuery.mutate()} className="h-8 gap-1.5 text-xs" title="Salvar os filtros atuais como visão"><Save className="h-4 w-4" />Salvar visão</Button>
+        <Button variant="ghost" size="sm" onClick={() => saveQuery.mutate()} className="h-8 gap-1.5 text-xs" title="Salvar os filtros atuais como visão"><FloppyDiskIcon className="h-4 w-4" />Salvar visão</Button>
         <Button variant={filtersOpen ? "secondary" : "ghost"} size="icon" className="relative h-8 w-8" onClick={() => setFiltersOpen(!filtersOpen)} title="Filtros (como no Azure Boards)">
-          <Filter className="h-4 w-4" />
+          <FunnelIcon className="h-4 w-4" />
           {activeFilterCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{activeFilterCount}</span>}
         </Button>
       </div>
@@ -142,9 +142,9 @@ export default function Board() {
       {filtersOpen && (
         <div className="flex flex-wrap items-center gap-1.5 rounded-sm border bg-card px-2 py-1.5">
           <div className="relative min-w-[200px] flex-1 lg:max-w-xs">
-            <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+            <MagnifyingGlassIcon className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
             <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Filtrar por palavra-chave" className="h-7 border-0 bg-transparent pl-8 pr-7 text-xs shadow-none focus-visible:ring-0" aria-label="Buscar no board" autoFocus />
-            {search && <button onClick={() => setSearch("")} className="absolute right-2 top-1.5 text-muted-foreground hover:text-foreground" aria-label="Limpar busca"><X className="h-3.5 w-3.5" /></button>}
+            {search && <button onClick={() => setSearch("")} className="absolute right-2 top-1.5 text-muted-foreground hover:text-foreground" aria-label="Limpar busca"><XIcon className="h-3.5 w-3.5" /></button>}
           </div>
           <CompactFilter value={kind} set={setKind} label="Tipos" items={KINDS.map((entry) => [entry, KIND_META[entry].label])} />
           <CompactFilter value={assignee} set={setAssignee} label="Responsável" items={[["me", "Atribuídos a mim"]]} />
@@ -153,12 +153,12 @@ export default function Board() {
           <CompactFilter value={project} set={(value) => { setProject(value); setSavedQuery("none"); }} label="Projeto" items={projects.map((entry) => [entry.id, `${entry.projectKey} · ${entry.name}`])} />
           <CompactFilter value={team} set={(value) => { setTeam(value); setSavedQuery("none"); }} label="Time" items={teams.map((entry) => [entry.id, entry.name])} />
           <CompactFilter value={sprint} set={(value) => { setSprint(value); setSavedQuery("none"); }} label="Sprint" items={sprints.filter((entry) => (project === "all" || entry.project?.id === project) && (team === "all" || entry.team?.id === team)).map((entry) => [entry.id, entry.name])} />
-          {activeFilterCount > 0 && <Button variant="ghost" size="sm" onClick={reset} className="ml-auto h-7 gap-1 text-xs"><X className="h-3.5 w-3.5" />Limpar</Button>}
+          {activeFilterCount > 0 && <Button variant="ghost" size="sm" onClick={reset} className="ml-auto h-7 gap-1 text-xs"><XIcon className="h-3.5 w-3.5" />Limpar</Button>}
         </div>
       )}
 
       {isLoading ? (
-        <div className="grid flex-1 place-items-center"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando board…</div></div>
+        <div className="grid flex-1 place-items-center"><div className="flex items-center gap-2 text-sm text-muted-foreground"><CircleNotchIcon className="h-4 w-4 animate-spin" />Carregando board…</div></div>
       ) : orderedStatuses.length === 0 ? (
         <div className="grid flex-1 place-items-center rounded-sm border border-dashed bg-card p-8 text-center"><div><h2 className="text-base font-semibold">Este time ainda não tem um fluxo</h2><p className="mt-1 max-w-sm text-sm text-muted-foreground">Configure as colunas (status) do time para usar o board.</p><Button variant="outline" size="sm" className="mt-4" onClick={() => navigate("/app/settings/statuses")}>Configurar colunas</Button></div></div>
       ) : (
@@ -177,11 +177,11 @@ export default function Board() {
                   <span className={`text-xs tabular-nums ${atLimit ? "font-semibold text-red-700" : "text-muted-foreground"}`} title={status.wipLimit ? "Itens / limite de trabalho em andamento" : "Itens"}>
                     {cards.length}{status.wipLimit ? `/${status.wipLimit}` : ""}
                   </span>
-                  {atLimit && <AlertTriangle className="h-3.5 w-3.5 text-red-700" />}
+                  {atLimit && <WarningIcon className="h-3.5 w-3.5 text-red-700" />}
                 </header>
                 {index === 0 && (
                   <button onClick={() => navigate("/app/tickets/new")} className="mx-2 mb-1 flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-medium text-primary hover:bg-black/5">
-                    <Plus className="h-4 w-4" />Novo item
+                    <PlusIcon className="h-4 w-4" />Novo item
                   </button>
                 )}
                 <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-2 pb-2">
@@ -193,7 +193,7 @@ export default function Board() {
         </div>
       )}
       <WorkItemDialog ticketId={opened} onClose={() => { setOpened(undefined); client.invalidateQueries({ queryKey: ["board-query"] }); }} />
-      {move.isPending && <div className="fixed bottom-5 right-5 z-50 flex items-center rounded-sm border bg-card px-3 py-2 text-xs font-medium shadow-lg"><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-primary" />Atualizando item…</div>}
+      {move.isPending && <div className="fixed bottom-5 right-5 z-50 flex items-center rounded-sm border bg-card px-3 py-2 text-xs font-medium shadow-lg"><CircleNotchIcon className="mr-2 h-3.5 w-3.5 animate-spin text-primary" />Atualizando item…</div>}
     </div>
   );
 }

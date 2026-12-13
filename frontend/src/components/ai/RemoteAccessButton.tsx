@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Copy, ExternalLink, Maximize2, Monitor, MonitorOff, ScreenShare } from "lucide-react";
+import { ArrowSquareOutIcon, ArrowsOutSimpleIcon, CopyIcon, MonitorIcon, MonitorPlayIcon, ScreencastIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { aiApi, runnerHasScreen, rustdeskAppLink, rustdeskWebLink, type RunnerView } from "@/lib/ai";
 import { RemoteScreenDialog } from "@/components/ai/RemoteScreen";
@@ -28,7 +28,7 @@ export function RemoteAccessButton({ runner, size = "sm" }: { runner?: RunnerVie
         <>
           <Button size={size} variant="outline" disabled={!runner.online} onClick={() => setScreen(true)}
             title={runner.online ? "Ver e controlar a tela desta máquina (conexão direta)" : "Runner offline: inicie 'sisflow-agent monitor' na máquina"}>
-            <ScreenShare className={`mr-2 h-4 w-4 ${runner.online ? "text-emerald-600" : "text-muted-foreground"}`} />Acessar máquina
+            <ScreencastIcon className={`mr-2 h-4 w-4 ${runner.online ? "text-emerald-600" : "text-muted-foreground"}`} />Acessar máquina
           </Button>
           {screenDialog}
         </>
@@ -36,7 +36,7 @@ export function RemoteAccessButton({ runner, size = "sm" }: { runner?: RunnerVie
     }
     return (
       <Button size={size} variant="outline" disabled title="Atualize o runner (sisflow-agent 0.3.0+) para ver a tela pelo app, ou instale o RustDesk na máquina">
-        <MonitorOff className="mr-2 h-4 w-4" />Sem acesso remoto
+        <MonitorPlayIcon className="mr-2 h-4 w-4" />Sem acesso remoto
       </Button>
     );
   }
@@ -47,7 +47,7 @@ export function RemoteAccessButton({ runner, size = "sm" }: { runner?: RunnerVie
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size={size} variant="outline" title={`RustDesk ${id}${runner.online ? "" : " · runner offline (a máquina pode estar ligada mesmo assim)"}`}>
-            <Monitor className={`mr-2 h-4 w-4 ${runner.online ? "text-emerald-600" : "text-muted-foreground"}`} />Acessar máquina
+            <MonitorIcon className={`mr-2 h-4 w-4 ${runner.online ? "text-emerald-600" : "text-muted-foreground"}`} />Acessar máquina
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">
@@ -55,20 +55,20 @@ export function RemoteAccessButton({ runner, size = "sm" }: { runner?: RunnerVie
           <DropdownMenuSeparator />
           {canScreen && (
             <>
-              <DropdownMenuItem disabled={!runner.online} onClick={() => setScreen(true)}><ScreenShare className="mr-2 h-4 w-4" />Ver e controlar a tela (direto)</DropdownMenuItem>
+              <DropdownMenuItem disabled={!runner.online} onClick={() => setScreen(true)}><ScreencastIcon className="mr-2 h-4 w-4" />Ver e controlar a tela (direto)</DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           )}
           {web ? (
             <>
-              <DropdownMenuItem onClick={() => setEmbedded(true)}><Maximize2 className="mr-2 h-4 w-4" />Abrir aqui no navegador</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => window.open(web, "_blank", "noopener")}><ExternalLink className="mr-2 h-4 w-4" />Abrir em nova aba</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setEmbedded(true)}><ArrowsOutSimpleIcon className="mr-2 h-4 w-4" />Abrir aqui no navegador</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => window.open(web, "_blank", "noopener")}><ArrowSquareOutIcon className="mr-2 h-4 w-4" />Abrir em nova aba</DropdownMenuItem>
             </>
           ) : (
-            <DropdownMenuItem asChild><Link to="/app/ai/settings?tab=remote"><ExternalLink className="mr-2 h-4 w-4" />Configurar o web client do RustDesk</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to="/app/ai/settings?tab=remote"><ArrowSquareOutIcon className="mr-2 h-4 w-4" />Configurar o web client do RustDesk</Link></DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => { window.location.href = rustdeskAppLink(id); }}><Monitor className="mr-2 h-4 w-4" />Abrir no app RustDesk</DropdownMenuItem>
-          <DropdownMenuItem onClick={copy}><Copy className="mr-2 h-4 w-4" />Copiar ID</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => { window.location.href = rustdeskAppLink(id); }}><MonitorIcon className="mr-2 h-4 w-4" />Abrir no app RustDesk</DropdownMenuItem>
+          <DropdownMenuItem onClick={copy}><CopyIcon className="mr-2 h-4 w-4" />Copiar ID</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {web && (
@@ -77,8 +77,8 @@ export function RemoteAccessButton({ runner, size = "sm" }: { runner?: RunnerVie
             <DialogHeader className="flex-row items-center justify-between space-y-0 pr-8">
               <DialogTitle className="text-sm">{runner.name} · RustDesk <span className="font-mono">{id}</span></DialogTitle>
               <div className="flex gap-2">
-                <Button size="sm" variant="ghost" onClick={copy}><Copy className="mr-1.5 h-3.5 w-3.5" />ID</Button>
-                <Button size="sm" variant="ghost" onClick={() => window.open(web, "_blank", "noopener")}><ExternalLink className="mr-1.5 h-3.5 w-3.5" />Nova aba</Button>
+                <Button size="sm" variant="ghost" onClick={copy}><CopyIcon className="mr-1.5 h-3.5 w-3.5" />ID</Button>
+                <Button size="sm" variant="ghost" onClick={() => window.open(web, "_blank", "noopener")}><ArrowSquareOutIcon className="mr-1.5 h-3.5 w-3.5" />Nova aba</Button>
               </div>
             </DialogHeader>
             <iframe src={web} title="RustDesk" className="min-h-0 flex-1 rounded-md border bg-black"

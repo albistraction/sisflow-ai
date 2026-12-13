@@ -18,29 +18,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  ArrowLeft,
-  Loader2,
-  Send,
-  Clock,
-  Trash2,
-  Link,
-  Unlink,
-  ArrowRightLeft,
-  Pencil,
-  Building2,
-  CheckCircle2,
-  AlertCircle,
-  ArrowRightCircle,
-  UserCheck,
-  Timer,
-  FileText,
-  Paperclip,
-  XCircle,
-  StickyNote,
-} from "lucide-react";
+import { ArrowCircleRightIcon, ArrowLeftIcon, ArrowsLeftRightIcon, BuildingsIcon, CaretDownIcon, CheckCircleIcon, CircleNotchIcon, ClockIcon, FileTextIcon, LinkBreakIcon, LinkIcon, NoteIcon, PaperPlaneRightIcon, PaperclipIcon, PencilSimpleIcon, TimerIcon, TrashIcon, UserCheckIcon, WarningCircleIcon, XCircleIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronDown } from "lucide-react";
+
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { useTicketStatuses } from "@/hooks/use-ticket-statuses";
@@ -90,12 +70,12 @@ function auditValueLabel(action: string, value: string) {
 
 function auditIcon(action: string) {
   const cls = "h-4 w-4";
-  if (action === "TICKET_CREATED") return <FileText className={`${cls} text-primary`} />;
-  if (action === "STATUS_CHANGED") return <CheckCircle2 className={`${cls} text-info`} />;
-  if (action === "PRIORITY_CHANGED") return <AlertCircle className={`${cls} text-warning`} />;
-  if (action === "TRANSFERRED" || action === "ASSIGNED_TO_CHANGED") return <UserCheck className={`${cls} text-success`} />;
-  if (action === "TIME_LOGGED") return <Timer className={`${cls} text-muted-foreground`} />;
-  return <ArrowRightCircle className={`${cls} text-muted-foreground`} />;
+  if (action === "TICKET_CREATED") return <FileTextIcon className={`${cls} text-primary`} />;
+  if (action === "STATUS_CHANGED") return <CheckCircleIcon className={`${cls} text-info`} />;
+  if (action === "PRIORITY_CHANGED") return <WarningCircleIcon className={`${cls} text-warning`} />;
+  if (action === "TRANSFERRED" || action === "ASSIGNED_TO_CHANGED") return <UserCheckIcon className={`${cls} text-success`} />;
+  if (action === "TIME_LOGGED") return <TimerIcon className={`${cls} text-muted-foreground`} />;
+  return <ArrowCircleRightIcon className={`${cls} text-muted-foreground`} />;
 }
 
 // ── CustomerNotesPopover ──────────────────────────────────────────────────────
@@ -104,7 +84,7 @@ function CustomerNotesPopover({ notes }: { notes: string }) {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 shrink-0">
-          <StickyNote className="h-3.5 w-3.5" />
+          <NoteIcon className="h-3.5 w-3.5" />
           Obs. cliente
         </Button>
       </PopoverTrigger>
@@ -177,13 +157,13 @@ function TicketAttachments({ ticketId, qc, toast }: {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="font-serif-display text-lg">Anexos</CardTitle>
         <Button variant="outline" size="sm" className="gap-2" disabled={uploading} onClick={() => fileRef.current?.click()}>
-          {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+          {uploading ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <PaperclipIcon className="h-4 w-4" />}
           {uploading ? "Enviando..." : "Anexar arquivo"}
         </Button>
         <input ref={fileRef} type="file" className="hidden" onChange={handleUpload} />
       </CardHeader>
       <CardContent className="space-y-2">
-        {isLoading && <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Carregando...</div>}
+        {isLoading && <div className="flex items-center gap-2 text-muted-foreground"><CircleNotchIcon className="h-4 w-4 animate-spin" /> Carregando...</div>}
         {attachments?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum anexo ainda.</p>}
         {attachments?.map((a) => (
           <div key={a.id} className="flex items-center justify-between rounded-lg border border-border/40 bg-secondary/20 px-3 py-2 text-sm">
@@ -199,7 +179,7 @@ function TicketAttachments({ ticketId, qc, toast }: {
               </div>
             </div>
             <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-destructive/70 hover:text-destructive" onClick={() => deleteMutation.mutate(a.id)}>
-              <Trash2 className="h-3.5 w-3.5" />
+              <TrashIcon className="h-3.5 w-3.5" />
             </Button>
           </div>
         ))}
@@ -254,7 +234,7 @@ function TicketHomologationTab({ ticketId, qc, toast }: {
           <CardTitle className="font-serif-display text-lg">Homologadores</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {isLoading && <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Carregando...</div>}
+          {isLoading && <div className="flex items-center gap-2 text-muted-foreground"><CircleNotchIcon className="h-4 w-4 animate-spin" /> Carregando...</div>}
           {homologations?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum homologador atribuído.</p>}
           {homologations?.map((h) => (
             <div key={h.id} className="rounded-lg border border-border/40 bg-secondary/20 p-3 space-y-2">
@@ -264,7 +244,7 @@ function TicketHomologationTab({ ticketId, qc, toast }: {
                   {statusBadge(h.status)}
                 </div>
                 <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive/70 hover:text-destructive" onClick={() => removeMutation.mutate(h.id)}>
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <TrashIcon className="h-3.5 w-3.5" />
                 </Button>
               </div>
               {h.comment && <p className="text-xs text-muted-foreground italic">"{h.comment}"</p>}
@@ -279,11 +259,11 @@ function TicketHomologationTab({ ticketId, qc, toast }: {
                   <div className="flex gap-2">
                     <Button size="sm" variant="outline" className="gap-1.5 text-success border-success/30 hover:bg-success/10"
                       onClick={() => decideMutation.mutate({ id: h.id, status: "approved", comment: commentMap[h.id] })}>
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Aprovar
+                      <CheckCircleIcon className="h-3.5 w-3.5" /> Aprovar
                     </Button>
                     <Button size="sm" variant="outline" className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/10"
                       onClick={() => decideMutation.mutate({ id: h.id, status: "rejected", comment: commentMap[h.id] })}>
-                      <XCircle className="h-3.5 w-3.5" /> Rejeitar
+                      <XCircleIcon className="h-3.5 w-3.5" /> Rejeitar
                     </Button>
                   </div>
                 </div>
@@ -300,7 +280,7 @@ function TicketHomologationTab({ ticketId, qc, toast }: {
         <CardContent className="flex gap-2">
           <Input value={newUserId} onChange={(e) => setNewUserId(e.target.value)} placeholder="ID do usuário (UUID)" className="flex-1" />
           <Button size="sm" disabled={!newUserId.trim() || assignMutation.isPending} onClick={() => assignMutation.mutate()} className="gap-2">
-            {assignMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />}
+            {assignMutation.isPending ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <UserCheckIcon className="h-4 w-4" />}
             Atribuir
           </Button>
         </CardContent>
@@ -345,7 +325,7 @@ function TicketNotes({ ticket, ticketId, qc, toast }: {
         <CardTitle className="font-serif-display text-lg">Notas Internas</CardTitle>
         {!editing && (
           <Button variant="outline" size="sm" className="gap-2" onClick={() => setEditing(true)}>
-            <Pencil className="h-4 w-4" /> Editar
+            <PencilSimpleIcon className="h-4 w-4" /> Editar
           </Button>
         )}
       </CardHeader>
@@ -361,7 +341,7 @@ function TicketNotes({ ticket, ticketId, qc, toast }: {
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => { setNotes(ticket.privateNotes ?? ""); setEditing(false); }}>Cancelar</Button>
             <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
-              {saveMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+              {saveMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
             </Button>
           </div>
         )}
@@ -415,11 +395,11 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
         <div className="flex gap-2">
           {!editing && (
             <Button variant="outline" size="sm" className="gap-2" onClick={() => setEditing(true)}>
-              <Pencil className="h-4 w-4" /> Editar
+              <PencilSimpleIcon className="h-4 w-4" /> Editar
             </Button>
           )}
           <Button variant="outline" size="sm" className="gap-2" onClick={onTransfer}>
-            <ArrowRightLeft className="h-4 w-4" /> Transferir
+            <ArrowsLeftRightIcon className="h-4 w-4" /> Transferir
           </Button>
         </div>
       </CardHeader>
@@ -525,7 +505,7 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
             <div className="flex gap-2 pt-2">
               <Button variant="outline" onClick={() => { setEditing(false); onClose?.(); }}>Cancelar</Button>
               <Button onClick={() => updateMutation.mutate()} disabled={!title || !customerId || !slaId || !!codeError || updateMutation.isPending}>
-                {updateMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+                {updateMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
               </Button>
             </div>
           </div>
@@ -536,7 +516,7 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
               <div className="h-10 w-10 rounded-lg border border-border/40 bg-secondary/40 flex items-center justify-center overflow-hidden shrink-0">
                 {selectedCustomer?.logoUrl
                   ? <img src={selectedCustomer.logoUrl} alt="" className="h-full w-full object-cover" />
-                  : <Building2 className="h-5 w-5 text-muted-foreground/40" />}
+                  : <BuildingsIcon className="h-5 w-5 text-muted-foreground/40" />}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-muted-foreground uppercase tracking-wider">Cliente</p>
@@ -729,7 +709,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
   if (ticketLoading) {
     return (
       <div className="flex items-center justify-center py-24 text-muted-foreground">
-        <Loader2 className="h-5 w-5 animate-spin mr-2" /> Carregando...
+        <CircleNotchIcon className="h-5 w-5 animate-spin mr-2" /> Carregando...
       </div>
     );
   }
@@ -739,7 +719,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
       <div className="max-w-4xl mx-auto space-y-4">
         {embedded ? <Button variant="ghost" onClick={onClose} className="m-4">Fechar</Button> : (
           <Button variant="ghost" onClick={() => navigate("/app/tickets")} className="gap-2">
-            <ArrowLeft className="h-4 w-4" /> Voltar para Tickets
+            <ArrowLeftIcon className="h-4 w-4" /> Voltar para Tickets
           </Button>
         )}
         <p className={`text-muted-foreground ${embedded ? "px-6" : ""}`}>Ticket não encontrado.</p>
@@ -755,7 +735,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
         <RouterLink to={`/app/tickets/${ticket.id}`} className="ml-5 mt-3 inline-block text-[13px] text-muted-foreground hover:text-foreground hover:underline sm:ml-7">Abrir em página inteira</RouterLink>
       ) : (
         <button type="button" onClick={() => navigate(-1)} className="mb-2 flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-3.5 w-3.5" />Voltar
+          <ArrowLeftIcon className="h-3.5 w-3.5" />Voltar
         </button>
       )}
       <div className={embedded ? "px-5 pb-8 pt-3 sm:px-7" : "rounded-md border bg-card px-5 pb-8 pt-5 sm:px-7"}>
@@ -766,7 +746,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
           {MAIN_TABS.map(([v, l]) => <TabsTrigger key={v} value={v} className={TAB_CLASS}>{l}</TabsTrigger>)}
           {MORE_TABS.some(([v]) => v === tab) && <TabsTrigger value={tab} className={TAB_CLASS}>{MORE_TABS.find(([v]) => v === tab)?.[1]}</TabsTrigger>}
           <DropdownMenu>
-            <DropdownMenuTrigger className="-mb-px flex items-center gap-1 border-b-2 border-transparent pb-2 text-sm text-muted-foreground hover:text-foreground">Mais<ChevronDown className="h-3.5 w-3.5" /></DropdownMenuTrigger>
+            <DropdownMenuTrigger className="-mb-px flex items-center gap-1 border-b-2 border-transparent pb-2 text-sm text-muted-foreground hover:text-foreground">Mais<CaretDownIcon className="h-3.5 w-3.5" /></DropdownMenuTrigger>
             <DropdownMenuContent align="start">{MORE_TABS.map(([v, l]) => <DropdownMenuItem key={v} onClick={() => setTab(v)}>{l}</DropdownMenuItem>)}</DropdownMenuContent>
           </DropdownMenu>
         </TabsList>
@@ -786,14 +766,14 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
             <Card className="border-border/60 bg-card/50">
               <CardHeader>
                 <CardTitle className="font-serif-display text-lg flex items-center gap-2">
-                  <Clock className="h-5 w-5" />
+                  <ClockIcon className="h-5 w-5" />
                   Total: {totalHours.toFixed(1)}h
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {timeLoading && (
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Carregando...
+                    <CircleNotchIcon className="h-4 w-4 animate-spin" /> Carregando...
                   </div>
                 )}
                 {timeEntries?.length === 0 && (
@@ -823,7 +803,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
                         onClick={() => deleteTimeMutation.mutate(e.id)}
                         disabled={deleteTimeMutation.isPending}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <TrashIcon className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </div>
@@ -864,7 +844,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
                   onClick={() => logTimeMutation.mutate()}
                   className="gap-2"
                 >
-                  {logTimeMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {logTimeMutation.isPending && <CircleNotchIcon className="h-4 w-4 animate-spin" />}
                   Registrar
                 </Button>
               </CardContent>
@@ -896,7 +876,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
               <CardContent className="space-y-2">
                 {articlesLoading && (
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Carregando...
+                    <CircleNotchIcon className="h-4 w-4 animate-spin" /> Carregando...
                   </div>
                 )}
                 {articles?.length === 0 && (
@@ -927,7 +907,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
                       onClick={() => unlinkMutation.mutate(a.id)}
                       disabled={unlinkMutation.isPending}
                     >
-                      <Unlink className="h-3.5 w-3.5" />
+                      <LinkBreakIcon className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 ))}
@@ -953,9 +933,9 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
                   className="gap-2"
                 >
                   {linkMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <CircleNotchIcon className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Link className="h-4 w-4" />
+                    <LinkIcon className="h-4 w-4" />
                   )}
                   Vincular
                 </Button>
@@ -973,7 +953,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
             <CardContent>
               {auditLoading && (
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Carregando...
+                  <CircleNotchIcon className="h-4 w-4 animate-spin" /> Carregando...
                 </div>
               )}
               {auditEvents?.length === 0 && (
@@ -1051,7 +1031,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
               disabled={!targetAgentId.trim() || transferMutation.isPending}
               onClick={() => transferMutation.mutate()}
             >
-              {transferMutation.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+              {transferMutation.isPending && <CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />}
               Transferir
             </Button>
           </DialogFooter>

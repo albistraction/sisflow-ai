@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircleIcon, CircleNotchIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { api, translateError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 
@@ -32,9 +32,9 @@ export default function EmailConfirmed() {
       <div className="text-center space-y-6 max-w-sm">
         <div className="flex justify-center">
           <div className={`h-20 w-20 rounded-full flex items-center justify-center ${state === "error" ? "bg-destructive/10" : "bg-success/10"}`}>
-            {state === "loading" && <Loader2 className="h-10 w-10 animate-spin text-primary" />}
-            {state === "success" && <CheckCircle2 className="h-10 w-10 text-success" />}
-            {state === "error" && <AlertCircle className="h-10 w-10 text-destructive" />}
+            {state === "loading" && <CircleNotchIcon className="h-10 w-10 animate-spin text-primary" />}
+            {state === "success" && <CheckCircleIcon className="h-10 w-10 text-success" />}
+            {state === "error" && <WarningCircleIcon className="h-10 w-10 text-destructive" />}
           </div>
         </div>
         <div className="space-y-2">

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, HelpCircle, LogOut, Plus } from "lucide-react";
+import { CaretRightIcon, PlusIcon, QuestionIcon, SignOutIcon } from "@phosphor-icons/react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -62,9 +62,9 @@ export default function AppLayout() {
               <SidebarTrigger className="mr-1 h-9 w-9" aria-label="Abrir ou recolher navegação" />
               <nav className="hidden min-w-0 items-center gap-1.5 text-sm sm:flex" aria-label="Breadcrumb">
                 <Link to="/app" className="font-medium text-muted-foreground hover:text-foreground">SisFlow</Link>
-                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
+                <CaretRightIcon className="h-3.5 w-3.5 text-muted-foreground/60" />
                 <span className="text-muted-foreground">{page.area}</span>
-                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
+                <CaretRightIcon className="h-3.5 w-3.5 text-muted-foreground/60" />
                 <span className="truncate font-semibold text-foreground">{page.title}</span>
               </nav>
               <span className="truncate text-sm font-semibold sm:hidden">{page.title}</span>
@@ -72,10 +72,10 @@ export default function AppLayout() {
               <div className="ml-auto flex items-center gap-1.5">
                 <GlobalSearch />
                 <Button size="sm" asChild className="hidden h-9 gap-1.5 px-3 lg:flex">
-                  <Link to="/app/tickets/new"><Plus className="h-4 w-4" />Novo item</Link>
+                  <Link to="/app/tickets/new"><PlusIcon className="h-4 w-4" />Novo item</Link>
                 </Button>
                 <Button variant="ghost" size="icon" asChild className="hidden h-9 w-9 sm:inline-flex">
-                  <Link to="/app/docs" aria-label="Ajuda e documentação"><HelpCircle className="h-[18px] w-[18px]" /></Link>
+                  <Link to="/app/docs" aria-label="Ajuda e documentação"><QuestionIcon className="h-[18px] w-[18px]" /></Link>
                 </Button>
                 <NotificationBell />
                 <Button variant="ghost" size="sm" asChild className="h-9 gap-2 px-1.5 sm:px-2">
@@ -85,7 +85,7 @@ export default function AppLayout() {
                   </Link>
                 </Button>
                 <Button variant="ghost" size="icon" onClick={handleLogout} className="hidden h-9 w-9 text-muted-foreground hover:text-destructive sm:inline-flex" aria-label="Sair">
-                  <LogOut className="h-4 w-4" />
+                  <SignOutIcon className="h-4 w-4" />
                 </Button>
               </div>
             </header>

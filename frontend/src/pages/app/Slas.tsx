@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Clock, Loader2 } from "lucide-react";
+import { CircleNotchIcon, ClockIcon, PlusIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 
 interface SForm { name: string; responseTimeHours: number; resolutionTimeHours: number; autoEscalatePercent: number; }
@@ -79,7 +79,7 @@ export default function Slas() {
           <p className="text-sm text-muted-foreground mb-1">Acordos de nível de serviço</p>
           <h1 className="text-4xl font-bold font-serif-display">SLAs</h1>
         </div>
-        <Button className="gap-2" onClick={openNew}><Plus className="h-4 w-4" /> Novo SLA</Button>
+        <Button className="gap-2" onClick={openNew}><PlusIcon className="h-4 w-4" /> Novo SLA</Button>
       </div>
 
       <Card className="border-border/60 bg-card/50 overflow-hidden">
@@ -92,7 +92,7 @@ export default function Slas() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-12"><Loader2 className="h-5 w-5 animate-spin inline mr-2" />Carregando...</TableCell></TableRow>}
+            {isLoading && <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-12"><CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" />Carregando...</TableCell></TableRow>}
             {data?.map((s) => (
               <TableRow key={s.id} className="border-border/40 hover:bg-secondary/30 cursor-pointer" onClick={() => openView(s)}>
                 <TableCell className="font-medium">{s.name}</TableCell>
@@ -102,7 +102,7 @@ export default function Slas() {
             ))}
             {data && data.length === 0 && <TableRow><TableCell colSpan={3} className="py-16">
               <div className="flex flex-col items-center gap-3 text-muted-foreground">
-                <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center"><Clock className="h-5 w-5" /></div>
+                <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center"><ClockIcon className="h-5 w-5" /></div>
                 <p className="text-sm">Nenhum SLA ainda.</p>
               </div>
             </TableCell></TableRow>}
@@ -126,7 +126,7 @@ export default function Slas() {
                 <Button variant="outline" onClick={() => mode === "edit" ? setMode("view") : setOpen(false)}>Cancelar</Button>
                 {mode === "edit" && <Button variant="outline" onClick={() => { createMutation.mutate(form); }} disabled={!form.name || isPending}>Novo</Button>}
                 <Button onClick={handleSave} disabled={!form.name || isPending}>
-                  {isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+                  {isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
                 </Button>
               </>
             )}

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Workflow, Send, Columns3, Timer, GitBranch, CheckCircle } from "lucide-react";
+import { CheckCircleIcon, FlowArrowIcon, GitBranchIcon, KanbanIcon, PaperPlaneRightIcon, TimerIcon } from "@phosphor-icons/react";
 
 const Landing = () => {
   const navigate = useNavigate();
@@ -12,7 +12,7 @@ const Landing = () => {
       <div className="border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
-            <Workflow className="w-5 h-5 text-primary" />
+            <FlowArrowIcon className="w-5 h-5 text-primary" />
             <span className="font-semibold text-foreground font-serif-display">SisFlow</span>
           </div>
           <Button size="sm" onClick={() => navigate("/auth/login")} className="gap-2">
@@ -30,7 +30,7 @@ const Landing = () => {
             transition={{ duration: 0.6 }}
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 mb-8">
-              <Columns3 className="w-4 h-4 text-primary" />
+              <KanbanIcon className="w-4 h-4 text-primary" />
               <span className="text-sm text-muted-foreground">Boards e sprints para startups</span>
             </div>
 
@@ -44,7 +44,7 @@ const Landing = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" onClick={() => navigate("/auth/register")} className="gap-2 text-base">
-                <Send className="w-5 h-5" />
+                <PaperPlaneRightIcon className="w-5 h-5" />
                 Criar minha conta
               </Button>
               <Button size="lg" variant="outline" onClick={() => navigate("/auth/login")} className="gap-2 text-base">
@@ -70,17 +70,17 @@ const Landing = () => {
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                icon: <Columns3 className="w-8 h-8 text-primary" />,
+                icon: <KanbanIcon className="w-8 h-8 text-primary" />,
                 title: "Visualize o fluxo",
                 description: "Organize work items em um board Kanban com limites de WIP.",
               },
               {
-                icon: <Timer className="w-8 h-8 text-primary" />,
+                icon: <TimerIcon className="w-8 h-8 text-primary" />,
                 title: "Planeje sprints",
                 description: "Priorize o backlog, estime e acompanhe a entrega semanal.",
               },
               {
-                icon: <GitBranch className="w-8 h-8 text-primary" />,
+                icon: <GitBranchIcon className="w-8 h-8 text-primary" />,
                 title: "Conecte o código",
                 description: "Vincule pull e merge requests do GitHub ou GitLab aos itens.",
               },
@@ -105,7 +105,7 @@ const Landing = () => {
       {/* CTA */}
       <section className="py-20 px-6 border-t border-border">
         <div className="mx-auto max-w-2xl text-center">
-          <CheckCircle className="w-12 h-12 text-primary mx-auto mb-6" />
+          <CheckCircleIcon className="w-12 h-12 text-primary mx-auto mb-6" />
           <h2 className="text-3xl font-bold text-foreground font-serif-display mb-4">
             Pronto para começar?
           </h2>
@@ -113,7 +113,7 @@ const Landing = () => {
             Crie seu workspace e comece com um workflow pronto em poucos minutos.
           </p>
           <Button size="lg" onClick={() => navigate("/auth/register")} className="gap-2">
-            <Send className="w-5 h-5" />
+            <PaperPlaneRightIcon className="w-5 h-5" />
             Começar agora
           </Button>
         </div>

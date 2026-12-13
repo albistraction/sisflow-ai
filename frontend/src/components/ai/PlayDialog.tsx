@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { FolderGit2, Loader2, Play, TriangleAlert } from "lucide-react";
+import { CircleNotchIcon, FolderSimpleIcon, PlayIcon, WarningIcon } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { aiApi, errorMessage, PROVIDER_LABEL, type StartRunInput } from "@/lib/ai";
@@ -74,7 +74,7 @@ export function PlayDialog({ open, onOpenChange, source, title }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Play className="h-4 w-4 text-primary" />Desenvolver com IA</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><PlayIcon className="h-4 w-4 text-primary" />Desenvolver com IA</DialogTitle>
           <DialogDescription className="line-clamp-2">{title}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -105,11 +105,11 @@ export function PlayDialog({ open, onOpenChange, source, title }: {
                   </Select>
                 )}
                 {chosenRepo && (
-                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><FolderGit2 className="h-3.5 w-3.5" />{chosenRepo.slug} · PR {chosenRepo.pullRequestVia === "SERVER" ? "aberto pelo servidor" : "aberto pelo gh do runner"}</p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><FolderSimpleIcon className="h-3.5 w-3.5" />{chosenRepo.slug} · PR {chosenRepo.pullRequestVia === "SERVER" ? "aberto pelo servidor" : "aberto pelo gh do runner"}</p>
                 )}
                 {preview?.message && (
                   <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
-                    <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <WarningIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>{preview.message} <Link className="underline" to="/app/ai/settings?tab=repos" onClick={() => onOpenChange(false)}>Configurar repositórios</Link></span>
                   </div>
                 )}
@@ -139,7 +139,7 @@ export function PlayDialog({ open, onOpenChange, source, title }: {
             <Textarea rows={3} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Ex.: não altere a API pública; use o padrão do módulo X…" />
           </div>
           <Button className="w-full gap-2" disabled={!workflowId || start.isPending} onClick={() => start.mutate()}>
-            {start.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}Dar play
+            {start.isPending ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <PlayIcon className="h-4 w-4" />}Dar play
           </Button>
         </div>
       </DialogContent>

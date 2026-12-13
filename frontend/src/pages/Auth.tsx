@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Lock, User, Building2 } from "lucide-react";
+import { BuildingsIcon, EnvelopeIcon, LockIcon, UserIcon } from "@phosphor-icons/react";
 import { useNavigate, useParams } from "react-router-dom";
 
 type AuthMode = "login" | "register" | "reset";
@@ -90,7 +90,7 @@ const Auth = () => {
         <div className="text-center space-y-6 max-w-sm">
           <div className="flex justify-center">
             <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center">
-              <Mail className="h-10 w-10 text-primary" />
+              <EnvelopeIcon className="h-10 w-10 text-primary" />
             </div>
           </div>
           <div className="space-y-2">
@@ -116,7 +116,7 @@ const Auth = () => {
         <div className="text-center space-y-6 max-w-sm">
           <div className="flex justify-center">
             <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center">
-              <Mail className="h-10 w-10 text-primary" />
+              <EnvelopeIcon className="h-10 w-10 text-primary" />
             </div>
           </div>
           <div className="space-y-2">
@@ -160,7 +160,7 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="organizationName">Nome da startup</Label>
                   <div className="relative">
-                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <BuildingsIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input id="organizationName" type="text" placeholder="Acme Labs" value={organizationName}
                       onChange={(e) => setOrganizationName(e.target.value)} className="pl-10" required />
                   </div>
@@ -168,7 +168,7 @@ const Auth = () => {
                 <div className="space-y-2">
                 <Label htmlFor="fullName">Nome completo</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input id="fullName" type="text" placeholder="Seu nome" value={fullName}
                     onChange={(e) => setFullName(e.target.value)} className="pl-10" required />
                 </div>
@@ -179,7 +179,7 @@ const Auth = () => {
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <EnvelopeIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input id="email" type="email" placeholder="seu@email.com" value={email}
                   onChange={(e) => setEmail(e.target.value)} className="pl-10" required />
               </div>
@@ -189,7 +189,7 @@ const Auth = () => {
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input id="password" type="password" placeholder="••••••••" value={password}
                     onChange={(e) => setPassword(e.target.value)} className="pl-10" required minLength={6} />
                 </div>

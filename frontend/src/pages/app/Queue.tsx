@@ -3,7 +3,7 @@ import { api, Priority, TicketStatus } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ListTodo, Loader2 } from "lucide-react";
+import { CircleNotchIcon, ListChecksIcon } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
 const priorityClass: Record<Priority, string> = {
@@ -54,7 +54,7 @@ export default function Queue() {
             {isLoading && (
               <TableRow>
                 <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
-                  <Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
+                  <CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
                 </TableCell>
               </TableRow>
             )}
@@ -90,7 +90,7 @@ export default function Queue() {
                 <TableCell colSpan={6} className="py-16">
                   <div className="flex flex-col items-center gap-3 text-muted-foreground">
                     <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center">
-                      <ListTodo className="h-5 w-5" />
+                      <ListChecksIcon className="h-5 w-5" />
                     </div>
                     <p className="text-sm">Nenhum ticket na sua fila.</p>
                   </div>

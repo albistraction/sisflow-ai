@@ -1,9 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import {
-  AlertTriangle, ArrowRight, CheckCircle2, CircleDot, Clock3, Columns3,
-  FolderGit2, Headphones, ListTodo, Plus, Rocket, Timer, UserRoundX,
-} from "lucide-react";
+import { ArrowRightIcon, CheckCircleIcon, ClockIcon, FolderSimpleIcon, HeadsetIcon, KanbanIcon, ListChecksIcon, PlusIcon, RadioButtonIcon, RocketLaunchIcon, TimerIcon, UserCircleMinusIcon, WarningIcon } from "@phosphor-icons/react";
 import { api, Ticket } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,10 +27,10 @@ export default function Dashboard() {
   const totalStatusItems = overview.data?.pointsByStatus.reduce((sum, status) => sum + status.items, 0) || 1;
 
   const metrics = [
-    { label: "Em aberto", value: overview.data?.openItems, icon: CircleDot, helper: "Work items ativos", color: "text-blue-700 bg-blue-50" },
-    { label: "Concluídos", value: overview.data?.completedThisWeek, icon: CheckCircle2, helper: "Nesta semana", color: "text-emerald-700 bg-emerald-50" },
-    { label: "Atrasados", value: overview.data?.overdue, icon: AlertTriangle, helper: "Precisam de atenção", color: "text-red-700 bg-red-50" },
-    { label: "Sem responsável", value: overview.data?.unassigned, icon: UserRoundX, helper: "Aguardando triagem", color: "text-amber-700 bg-amber-50" },
+    { label: "Em aberto", value: overview.data?.openItems, icon: RadioButtonIcon, helper: "Work items ativos", color: "text-blue-700 bg-blue-50" },
+    { label: "Concluídos", value: overview.data?.completedThisWeek, icon: CheckCircleIcon, helper: "Nesta semana", color: "text-emerald-700 bg-emerald-50" },
+    { label: "Atrasados", value: overview.data?.overdue, icon: WarningIcon, helper: "Precisam de atenção", color: "text-red-700 bg-red-50" },
+    { label: "Sem responsável", value: overview.data?.unassigned, icon: UserCircleMinusIcon, helper: "Aguardando triagem", color: "text-amber-700 bg-amber-50" },
   ];
 
   return (
@@ -45,8 +42,8 @@ export default function Dashboard() {
           <p className="mt-1 text-sm text-muted-foreground">O que requer atenção agora, sem precisar procurar em vários lugares.</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" asChild><Link to="/app/board"><Columns3 className="mr-2 h-4 w-4" />Abrir board</Link></Button>
-          <Button asChild><Link to="/app/tickets/new"><Plus className="mr-2 h-4 w-4" />Novo item</Link></Button>
+          <Button variant="outline" asChild><Link to="/app/board"><KanbanIcon className="mr-2 h-4 w-4" />Abrir board</Link></Button>
+          <Button asChild><Link to="/app/tickets/new"><PlusIcon className="mr-2 h-4 w-4" />Novo item</Link></Button>
         </div>
       </div>
 
@@ -69,20 +66,20 @@ export default function Dashboard() {
         <section className="sf-panel overflow-hidden">
           <header className="flex items-center justify-between border-b px-4 py-3">
             <div><h2 className="text-sm font-semibold">Atualizados recentemente</h2><p className="text-xs text-muted-foreground">Continue de onde o time parou</p></div>
-            <Button variant="ghost" size="sm" asChild className="h-8"><Link to="/app/tickets">Ver todos <ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link></Button>
+            <Button variant="ghost" size="sm" asChild className="h-8"><Link to="/app/tickets">Ver todos <ArrowRightIcon className="ml-1.5 h-3.5 w-3.5" /></Link></Button>
           </header>
           <div className="divide-y">
             {tickets.isLoading && Array.from({ length: 5 }).map((_, index) => <div key={index} className="flex items-center gap-3 p-4"><Skeleton className="h-7 w-7" /><Skeleton className="h-4 flex-1" /></div>)}
             {!tickets.isLoading && recentItems.map((item) => <WorkRow key={item.id} item={item} />)}
-            {!tickets.isLoading && recentItems.length === 0 && <div className="p-10 text-center"><ListTodo className="mx-auto mb-3 h-8 w-8 text-muted-foreground/45" /><p className="text-sm font-medium">Nenhum item por aqui ainda</p><p className="mt-1 text-xs text-muted-foreground">Crie o primeiro work item para começar.</p></div>}
+            {!tickets.isLoading && recentItems.length === 0 && <div className="p-10 text-center"><ListChecksIcon className="mx-auto mb-3 h-8 w-8 text-muted-foreground/45" /><p className="text-sm font-medium">Nenhum item por aqui ainda</p><p className="mt-1 text-xs text-muted-foreground">Crie o primeiro work item para começar.</p></div>}
           </div>
         </section>
 
         <div className="space-y-4">
           <section className="sf-panel p-4">
-            <div className="flex items-center justify-between"><div><p className="sf-eyebrow">Sprint atual</p><h2 className="mt-1 text-base font-semibold">{activeSprint?.name ?? "Sem sprint ativa"}</h2></div><span className="grid h-9 w-9 place-items-center rounded-md bg-violet-50 text-violet-700"><Timer className="h-[18px] w-[18px]" /></span></div>
+            <div className="flex items-center justify-between"><div><p className="sf-eyebrow">Sprint atual</p><h2 className="mt-1 text-base font-semibold">{activeSprint?.name ?? "Sem sprint ativa"}</h2></div><span className="grid h-9 w-9 place-items-center rounded-md bg-violet-50 text-violet-700"><TimerIcon className="h-[18px] w-[18px]" /></span></div>
             <p className="mt-2 text-sm text-muted-foreground">{activeSprint?.goal ?? "Ative uma sprint para acompanhar o objetivo e a capacidade do time."}</p>
-            {activeSprint?.endsAt && <div className="mt-4 flex items-center gap-2 rounded-md bg-secondary px-3 py-2 text-xs"><Clock3 className="h-4 w-4 text-muted-foreground" /><span>Termina em {new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" }).format(new Date(activeSprint.endsAt))}</span></div>}
+            {activeSprint?.endsAt && <div className="mt-4 flex items-center gap-2 rounded-md bg-secondary px-3 py-2 text-xs"><ClockIcon className="h-4 w-4 text-muted-foreground" /><span>Termina em {new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" }).format(new Date(activeSprint.endsAt))}</span></div>}
             <Button variant="outline" size="sm" asChild className="mt-4 w-full"><Link to="/app/sprints">Planejar sprint</Link></Button>
           </section>
 
@@ -103,11 +100,11 @@ export default function Dashboard() {
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Atalhos">
         {[
-          { label: "Projetos", detail: `${projects.data?.length ?? 0} no workspace`, icon: FolderGit2, to: "/app/projects" },
-          { label: "Meu trabalho", detail: "Itens atribuídos a mim", icon: ListTodo, to: "/app/queue" },
-          { label: "Central de suporte", detail: "Filas, SLAs e clientes", icon: Headphones, to: "/app/support" },
-          { label: "Entregas", detail: "Pipelines e ambientes", icon: Rocket, to: "/app/delivery" },
-        ].map((shortcut) => <Link key={shortcut.label} to={shortcut.to} className="sf-panel flex items-center gap-3 p-3.5 transition-colors hover:border-primary/40 hover:bg-accent/30"><span className="grid h-9 w-9 place-items-center rounded-md bg-secondary text-muted-foreground"><shortcut.icon className="h-[18px] w-[18px]" /></span><span className="min-w-0"><span className="block text-sm font-semibold">{shortcut.label}</span><span className="block truncate text-xs text-muted-foreground">{shortcut.detail}</span></span><ArrowRight className="ml-auto h-4 w-4 text-muted-foreground/60" /></Link>)}
+          { label: "Projetos", detail: `${projects.data?.length ?? 0} no workspace`, icon: FolderSimpleIcon, to: "/app/projects" },
+          { label: "Meu trabalho", detail: "Itens atribuídos a mim", icon: ListChecksIcon, to: "/app/queue" },
+          { label: "Central de suporte", detail: "Filas, SLAs e clientes", icon: HeadsetIcon, to: "/app/support" },
+          { label: "Entregas", detail: "Pipelines e ambientes", icon: RocketLaunchIcon, to: "/app/delivery" },
+        ].map((shortcut) => <Link key={shortcut.label} to={shortcut.to} className="sf-panel flex items-center gap-3 p-3.5 transition-colors hover:border-primary/40 hover:bg-accent/30"><span className="grid h-9 w-9 place-items-center rounded-md bg-secondary text-muted-foreground"><shortcut.icon className="h-[18px] w-[18px]" /></span><span className="min-w-0"><span className="block text-sm font-semibold">{shortcut.label}</span><span className="block truncate text-xs text-muted-foreground">{shortcut.detail}</span></span><ArrowRightIcon className="ml-auto h-4 w-4 text-muted-foreground/60" /></Link>)}
       </section>
     </div>
   );
@@ -117,7 +114,7 @@ function WorkRow({ item }: { item: Ticket }) {
   const kind = item.workItemKind ?? item.type ?? "TASK";
   return (
     <Link to={`/app/tickets/${item.id}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 hover:bg-secondary/45 focus-visible:bg-secondary/45">
-      <span className="grid h-7 w-7 place-items-center rounded" style={{ backgroundColor: `${item.cardColor ?? item.status?.color ?? "#64748b"}18`, color: item.cardColor ?? item.status?.color ?? "#64748b" }}><CircleDot className="h-4 w-4" /></span>
+      <span className="grid h-7 w-7 place-items-center rounded" style={{ backgroundColor: `${item.cardColor ?? item.status?.color ?? "#64748b"}18`, color: item.cardColor ?? item.status?.color ?? "#64748b" }}><RadioButtonIcon className="h-4 w-4" /></span>
       <span className="min-w-0"><span className="flex items-center gap-2"><span className="font-mono text-[11px] text-muted-foreground">SF-{item.code ?? "—"}</span><span className="truncate text-sm font-medium">{item.title}</span></span><span className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground"><span>{kind}</span>{item.project?.name && <><span>·</span><span className="truncate">{item.project.name}</span></>}</span></span>
       <span className="flex items-center gap-2"><Badge variant="outline" className={`hidden h-6 text-[10px] font-medium sm:inline-flex ${priorityClass[item.priority]}`}>{priorityLabel[item.priority]}</Badge>{item.assignedTo?.name && <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary" title={item.assignedTo.name}>{item.assignedTo.name.slice(0, 1).toUpperCase()}</span>}</span>
     </Link>

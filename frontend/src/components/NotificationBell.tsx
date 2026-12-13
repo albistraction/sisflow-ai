@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Bot, CheckCheck, GitPullRequest, MessageSquare, UserPlus, Workflow } from "lucide-react";
+import { BellIcon, ChatTextIcon, ChecksIcon, FlowArrowIcon, GitPullRequestIcon, RobotIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { api, type AppNotification } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-export const NOTIFICATION_ICONS: Record<string, typeof Bell> = { ASSIGNED: UserPlus, COMMENTED: MessageSquare, MENTIONED: MessageSquare, STATUS_CHANGED: Workflow, INTEGRATION: GitPullRequest, AI_RUN: Bot };
+export const NOTIFICATION_ICONS: Record<string, typeof BellIcon> = { ASSIGNED: UserPlusIcon, COMMENTED: ChatTextIcon, MENTIONED: ChatTextIcon, STATUS_CHANGED: FlowArrowIcon, INTEGRATION: GitPullRequestIcon, AI_RUN: RobotIcon };
 
 /** Where a notification leads: its own in-app link (AI runs) or the ticket. Only paths inside the app are followed. */
 export function notificationTarget(n: AppNotification): string | undefined {
@@ -40,18 +40,18 @@ export function NotificationBell() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative h-9 w-9" aria-label={unread ? `Notificações: ${unread} não lida(s)` : "Notificações"}>
-          <Bell className="h-[18px] w-[18px]" />
+          <BellIcon className="h-[18px] w-[18px]" />
           {unread > 0 && <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-destructive px-1 text-center text-[9px] font-bold leading-4 text-white">{Math.min(unread, 99)}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[360px] max-w-[calc(100vw-1rem)] p-0">
         <div className="flex items-center justify-between border-b px-3 py-2">
           <span className="text-sm font-semibold">Notificações</span>
-          <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" onClick={() => all.mutate()} disabled={!unread}><CheckCheck className="h-3.5 w-3.5" />Marcar todas como lidas</Button>
+          <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" onClick={() => all.mutate()} disabled={!unread}><ChecksIcon className="h-3.5 w-3.5" />Marcar todas como lidas</Button>
         </div>
         <div className="max-h-[420px] overflow-auto">
           {data.slice(0, 12).map((n) => {
-            const Icon = NOTIFICATION_ICONS[n.type] || Bell;
+            const Icon = NOTIFICATION_ICONS[n.type] || BellIcon;
             return (
               <button key={n.id} onClick={() => go(n)} className={`flex w-full gap-2.5 border-b px-3 py-2.5 text-left last:border-0 hover:bg-accent ${n.readAt ? "" : "bg-primary/5"}`}>
                 <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${n.readAt ? "text-muted-foreground" : "text-primary"}`} />

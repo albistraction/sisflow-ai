@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, CheckCircle2, Copy, KeyRound, Loader2, Plus, RefreshCw, Star, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, ArrowsClockwiseIcon, CheckCircleIcon, CircleNotchIcon, CopyIcon, KeyIcon, PlusIcon, StarIcon, TrashIcon, WarningIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   aiApi, errorMessage, PLACEHOLDERS, SPECIAL_FOLDERS, STEP_TYPES,
@@ -41,7 +41,7 @@ const NO_PROJECT = "__none";
 function copy(text: string) { navigator.clipboard.writeText(text); toast.success("Copiado"); }
 
 function Code({ children }: { children: string }) {
-  return <div className="group relative"><pre className="overflow-auto rounded-md bg-zinc-950 p-3 text-xs text-zinc-100">{children}</pre><button type="button" onClick={() => copy(children)} className="absolute right-2 top-2 rounded bg-white/10 p-1 text-zinc-200 opacity-0 group-hover:opacity-100"><Copy className="h-3.5 w-3.5" /></button></div>;
+  return <div className="group relative"><pre className="overflow-auto rounded-md bg-zinc-950 p-3 text-xs text-zinc-100">{children}</pre><button type="button" onClick={() => copy(children)} className="absolute right-2 top-2 rounded bg-white/10 p-1 text-zinc-200 opacity-0 group-hover:opacity-100"><CopyIcon className="h-3.5 w-3.5" /></button></div>;
 }
 
 // ── Tokens ────────────────────────────────────────────────────────────────
@@ -66,19 +66,19 @@ function TokensTab() {
           <p className="text-sm text-muted-foreground">O token só acessa a API do runner (<code>/agent/v1</code>): busca e executa os runs que você dá play. Ele não acessa o resto do SisFlow.</p>
           <div className="flex gap-2"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: notebook-trabalho" />
             <Select value={customerId} onValueChange={setCustomerId}><SelectTrigger className="w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL}>Todos os clientes</SelectItem>{customers.map((c) => <SelectItem key={c.id} value={c.id}>Cliente: {c.name}</SelectItem>)}</SelectContent></Select>
-            <Button disabled={!name.trim() || create.isPending} onClick={() => create.mutate()}><KeyRound className="mr-2 h-4 w-4" />Gerar</Button></div>
+            <Button disabled={!name.trim() || create.isPending} onClick={() => create.mutate()}><KeyIcon className="mr-2 h-4 w-4" />Gerar</Button></div>
           <p className="text-xs text-muted-foreground">Com um cliente escolhido, este runner só executa cards dos projetos desse cliente, e o <code>repos scan</code> cria os projetos nele. Ex.: um token "Empresa" no notebook da VPN e outro "Pessoal" em casa.</p>
           <AdminOnly><label className="flex items-center gap-2 text-sm"><Switch checked={tenantWide} onCheckedChange={setTenantWide} />Runner compartilhado (executa runs de qualquer pessoa da organização)</label></AdminOnly>
         </div>
         {issued && (
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950">
-            <div className="flex items-start gap-3"><TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" /><div className="min-w-0 flex-1 space-y-2"><p className="font-semibold">Copie agora — o token não será exibido de novo.</p><Code>{issued}</Code><p className="text-xs">Configure o runner:</p><Code>{`npx sisflow-agent login --url ${origin} --token ${issued}`}</Code></div></div>
+            <div className="flex items-start gap-3"><WarningIcon className="mt-0.5 h-5 w-5 shrink-0" /><div className="min-w-0 flex-1 space-y-2"><p className="font-semibold">Copie agora — o token não será exibido de novo.</p><Code>{issued}</Code><p className="text-xs">Configure o runner:</p><Code>{`npx sisflow-agent login --url ${origin} --token ${issued}`}</Code></div></div>
           </div>
         )}
         <div className="divide-y rounded-xl border bg-card">
           {tokens.map((t) => (
             <div key={t.id} className="flex items-center gap-3 px-4 py-3 text-sm">
-              <KeyRound className="h-4 w-4 text-muted-foreground" />
+              <KeyIcon className="h-4 w-4 text-muted-foreground" />
               <div className="min-w-0 flex-1"><p className="font-medium">{t.name} {t.customerName && <Badge variant="secondary" className="ml-1">{t.customerName}</Badge>}{t.tenantWide && <Badge variant="outline" className="ml-1">compartilhado</Badge>}</p><p className="text-xs text-muted-foreground">{t.tokenPrefix}… · {t.lastUsedAt ? `usado ${new Date(t.lastUsedAt).toLocaleString("pt-BR")}${t.lastUsedHost ? ` por ${t.lastUsedHost}` : ""}` : "nunca usado"}</p></div>
               {t.revokedAt ? <Badge variant="secondary">revogado</Badge> : <Button variant="ghost" size="sm" className="text-destructive" onClick={() => revoke.mutate(t.id)}>Revogar</Button>}
             </div>
@@ -134,7 +134,7 @@ function AdoBoardPicker({ connectionId, form, set }: { connectionId?: string; fo
     <div className="space-y-2 rounded-md border p-3">
       <div className="flex items-center gap-2">
         <p className="text-sm font-medium">Board do Azure DevOps</p>
-        {isFetching && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+        {isFetching && <CircleNotchIcon className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
         {!asked && <Button type="button" variant="outline" size="sm" className="ml-auto h-7" disabled={!can} onClick={() => setAsked(true)}>Listar projetos do token</Button>}
       </div>
       {!can && <p className="text-xs text-muted-foreground">Informe a URL da organização e o token para listar os projetos.</p>}
@@ -175,16 +175,16 @@ function AdoTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between"><div><h2 className="font-semibold">Organizações Azure DevOps</h2><p className="text-sm text-muted-foreground">Lista work items para dar play, comenta, move estados e abre PRs vinculados ao card.</p></div>
-        <AdminOnly><Button size="sm" onClick={() => setEditing({ form: { ...emptyAdo } })}><Plus className="mr-2 h-4 w-4" />Conectar</Button></AdminOnly></div>
+        <AdminOnly><Button size="sm" onClick={() => setEditing({ form: { ...emptyAdo } })}><PlusIcon className="mr-2 h-4 w-4" />Conectar</Button></AdminOnly></div>
       <div className="grid gap-3">
         {connections.map((c) => (
           <div key={c.id} className="sf-panel flex items-center gap-4 p-4">
-            <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><p className="font-semibold">{c.name}</p><Badge variant={c.verified ? "secondary" : "destructive"}>{c.verified ? <><CheckCircle2 className="mr-1 h-3 w-3" />Conectado</> : errorMessage(c.lastError ?? "Atenção")}</Badge></div>
+            <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><p className="font-semibold">{c.name}</p><Badge variant={c.verified ? "secondary" : "destructive"}>{c.verified ? <><CheckCircleIcon className="mr-1 h-3 w-3" />Conectado</> : errorMessage(c.lastError ?? "Atenção")}</Badge></div>
               <p className="truncate text-xs text-muted-foreground">{c.organizationUrl}/{c.projectName} · cards → {projects.find((p) => p.id === c.projectId)?.name ?? <span className="text-amber-700">escolha o projeto do SisFlow</span>} · estados: {c.activeState} / {c.reviewState || "-"} / {c.doneState || "-"}</p>
               <p className="mt-0.5 text-xs">{c.syncEnabled
                 ? <span className={c.syncError ? "text-red-700" : "text-emerald-700"}>Board sincronizado{c.lastSyncedAt ? ` · última vez ${new Date(c.lastSyncedAt).toLocaleString("pt-BR")}` : " · aguardando a primeira sincronização"}{c.syncStats ? ` · ${c.syncStats}` : ""}{c.syncError ? ` · erro: ${errorMessage(c.syncError)}` : ""}</span>
                 : <span className="text-muted-foreground">Board não sincronizado (ative em Editar)</span>}</p></div>
-            <AdminOnly><Button variant="outline" size="sm" onClick={() => test.mutate(c.id)}><RefreshCw className={`mr-1 h-3.5 w-3.5 ${test.isPending ? "animate-spin" : ""}`} />Testar</Button>{c.syncEnabled && <Button variant="outline" size="sm" disabled={sync.isPending} onClick={() => sync.mutate(c.id)}><RefreshCw className={`mr-1 h-3.5 w-3.5 ${sync.isPending && sync.variables === c.id ? "animate-spin" : ""}`} />Sincronizar</Button>}<Button variant="outline" size="sm" onClick={() => edit(c)}>Editar</Button><Button variant="ghost" size="icon" onClick={() => remove.mutate(c.id)}><Trash2 className="h-4 w-4" /></Button></AdminOnly>
+            <AdminOnly><Button variant="outline" size="sm" onClick={() => test.mutate(c.id)}><ArrowsClockwiseIcon className={`mr-1 h-3.5 w-3.5 ${test.isPending ? "animate-spin" : ""}`} />Testar</Button>{c.syncEnabled && <Button variant="outline" size="sm" disabled={sync.isPending} onClick={() => sync.mutate(c.id)}><ArrowsClockwiseIcon className={`mr-1 h-3.5 w-3.5 ${sync.isPending && sync.variables === c.id ? "animate-spin" : ""}`} />Sincronizar</Button>}<Button variant="outline" size="sm" onClick={() => edit(c)}>Editar</Button><Button variant="ghost" size="icon" onClick={() => remove.mutate(c.id)}><TrashIcon className="h-4 w-4" /></Button></AdminOnly>
           </div>
         ))}
         {!connections.length && <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">Nenhuma organização conectada.</div>}
@@ -220,7 +220,7 @@ function AdoTab() {
                   placeholder="SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.AreaPath] UNDER 'ERP - Senior\Meu time' AND [System.State] <> 'Closed'" />
               </F>}
             </div>
-            <Button className="w-full" disabled={!f.name || !f.projectName || save.isPending} onClick={() => save.mutate()}>{save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Salvar e testar</Button>
+            <Button className="w-full" disabled={!f.name || !f.projectName || save.isPending} onClick={() => save.mutate()}>{save.isPending && <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />}Salvar e testar</Button>
           </div>}
         </DialogContent>
       </Dialog>
@@ -259,14 +259,14 @@ function WorkflowsTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between"><div><h2 className="font-semibold">Workflows</h2><p className="text-sm text-muted-foreground">O que acontece quando você dá play: passos do agente, commits, PR, comentários e estados.</p></div>
-        <ModeratorOrAbove><Button size="sm" onClick={() => setDraft(toDraft())}><Plus className="mr-2 h-4 w-4" />Novo workflow</Button></ModeratorOrAbove></div>
+        <ModeratorOrAbove><Button size="sm" onClick={() => setDraft(toDraft())}><PlusIcon className="mr-2 h-4 w-4" />Novo workflow</Button></ModeratorOrAbove></div>
       <div className="grid gap-3 md:grid-cols-2">
         {workflows.map((w) => (
           <div key={w.id} className="sf-panel flex flex-col gap-3 p-4">
             <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="font-semibold">{w.name} {w.isDefault && <Badge className="ml-1">padrão</Badge>}</p><p className="text-xs text-muted-foreground">{w.description}</p></div></div>
             <ol className="flex flex-wrap gap-1.5 text-[11px]">{w.steps.map((s, i) => <li key={i} className="rounded border bg-secondary/50 px-1.5 py-0.5">{i + 1}. {s.name}</li>)}</ol>
             <p className="text-[11px] text-muted-foreground">Permissão: {w.permissionMode} · {w.useWorktree === false ? "sem branch (só teste)" : <>branch {w.branchPattern}</>}{w.mcpServers ? ` · MCP: ${Object.keys(w.mcpServers).join(", ")}` : ""}</p>
-            <ModeratorOrAbove><div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setDraft(toDraft(w))}>Editar</Button><Button size="sm" variant="outline" onClick={() => setDraft({ ...toDraft(w), id: undefined, name: `${w.name} (cópia)` })}>Duplicar</Button>{!w.isDefault && <Button size="sm" variant="ghost" onClick={() => makeDefault.mutate(w.id)}><Star className="mr-1 h-3.5 w-3.5" />Tornar padrão</Button>}<Button size="icon" variant="ghost" className="ml-auto" onClick={() => remove.mutate(w.id)}><Trash2 className="h-4 w-4" /></Button></div></ModeratorOrAbove>
+            <ModeratorOrAbove><div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setDraft(toDraft(w))}>Editar</Button><Button size="sm" variant="outline" onClick={() => setDraft({ ...toDraft(w), id: undefined, name: `${w.name} (cópia)` })}>Duplicar</Button>{!w.isDefault && <Button size="sm" variant="ghost" onClick={() => makeDefault.mutate(w.id)}><StarIcon className="mr-1 h-3.5 w-3.5" />Tornar padrão</Button>}<Button size="icon" variant="ghost" className="ml-auto" onClick={() => remove.mutate(w.id)}><TrashIcon className="h-4 w-4" /></Button></div></ModeratorOrAbove>
           </div>
         ))}
       </div>
@@ -285,23 +285,23 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between"><h2 className="font-semibold">{draft.id ? "Editar workflow" : "Novo workflow"}</h2><div className="flex gap-2"><Button variant="outline" onClick={onCancel}>Cancelar</Button><Button onClick={onSave} disabled={saving || !draft.name.trim() || !draft.steps.length}>{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Salvar</Button></div></div>
+      <div className="flex items-center justify-between"><h2 className="font-semibold">{draft.id ? "Editar workflow" : "Novo workflow"}</h2><div className="flex gap-2"><Button variant="outline" onClick={onCancel}>Cancelar</Button><Button onClick={onSave} disabled={saving || !draft.name.trim() || !draft.steps.length}>{saving && <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />}Salvar</Button></div></div>
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3"><F label="Nome"><Input value={draft.name} onChange={(e) => set("name", e.target.value)} /></F><F label="Descrição"><Input value={draft.description} onChange={(e) => set("description", e.target.value)} /></F></div>
           {draft.steps.map((s, i) => (
             <Fragment key={i}>
             <div className="-my-1.5 flex justify-center">
-              <Button size="sm" variant="ghost" className="h-6 gap-1 px-2 text-[11px] text-muted-foreground" title="Criar uma etapa personalizada nesta posição" onClick={() => add("AGENT", i)}><Plus className="h-3 w-3" />Etapa aqui</Button>
+              <Button size="sm" variant="ghost" className="h-6 gap-1 px-2 text-[11px] text-muted-foreground" title="Criar uma etapa personalizada nesta posição" onClick={() => add("AGENT", i)}><PlusIcon className="h-3 w-3" />Etapa aqui</Button>
             </div>
             <div className="sf-panel space-y-2 p-3">
               <div className="flex items-center gap-2">
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{i + 1}</span>
                 <Select value={s.type} onValueChange={(v: StepType) => setStep(i, { type: v })}><SelectTrigger className="h-8 w-48"><SelectValue /></SelectTrigger><SelectContent>{STEP_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent></Select>
                 <Input className="h-8 flex-1" value={s.name} onChange={(e) => setStep(i, { name: e.target.value })} />
-                <Button size="icon" variant="ghost" className="h-8 w-8" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" className="h-8 w-8" disabled={i === draft.steps.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => set("steps", draft.steps.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+                <Button size="icon" variant="ghost" className="h-8 w-8" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUpIcon className="h-4 w-4" /></Button>
+                <Button size="icon" variant="ghost" className="h-8 w-8" disabled={i === draft.steps.length - 1} onClick={() => move(i, 1)}><ArrowDownIcon className="h-4 w-4" /></Button>
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => set("steps", draft.steps.filter((_, j) => j !== i))}><TrashIcon className="h-4 w-4" /></Button>
               </div>
               <p className="text-[11px] text-muted-foreground">{STEP_TYPES.find((t) => t.value === s.type)?.hint}</p>
               {s.type === "AGENT" && <>
@@ -330,12 +330,12 @@ function WorkflowEditor({ draft, setDraft, onSave, saving, onCancel }: { draft: 
           ))}
           <div className="sf-panel space-y-2 p-3">
             <div className="flex flex-wrap items-center gap-3">
-              <Button size="sm" onClick={() => add("AGENT")}><Plus className="mr-1 h-3.5 w-3.5" />Etapa personalizada</Button>
+              <Button size="sm" onClick={() => add("AGENT")}><PlusIcon className="mr-1 h-3.5 w-3.5" />Etapa personalizada</Button>
               <p className="text-xs text-muted-foreground">Você dá o nome e escreve as instruções; o Claude executa no worktree do card. Crie quantas quiser, em qualquer posição.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-muted-foreground">Etapas prontas:</span>
-              {STEP_TYPES.filter((t) => t.value !== "AGENT" && (draft.useWorktree || !BRANCH_STEPS.includes(t.value))).map((t) => <Button key={t.value} size="sm" variant="outline" className="h-7 text-xs" onClick={() => add(t.value)}><Plus className="mr-1 h-3 w-3" />{t.label}</Button>)}
+              {STEP_TYPES.filter((t) => t.value !== "AGENT" && (draft.useWorktree || !BRANCH_STEPS.includes(t.value))).map((t) => <Button key={t.value} size="sm" variant="outline" className="h-7 text-xs" onClick={() => add(t.value)}><PlusIcon className="mr-1 h-3 w-3" />{t.label}</Button>)}
             </div>
           </div>
           <p className="text-xs text-muted-foreground">Placeholders: <code>{PLACEHOLDERS}</code></p>

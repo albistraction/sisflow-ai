@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, ChevronRight, ExternalLink, Loader2, MoreHorizontal, Pencil, Send } from "lucide-react";
+import { ArrowSquareOutIcon, ArrowsLeftRightIcon, CaretRightIcon, CircleNotchIcon, DotsThreeIcon, PaperPlaneRightIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { api, type Priority, type Ticket, type TicketType } from "@/lib/api";
 import { aiApi } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
@@ -94,18 +94,18 @@ export function WorkItemHeader({ ticket, onTransfer, onEditAll }: { ticket: Tick
         <Icon className="h-4 w-4 shrink-0" style={{ color: meta.color }} />
         <span className="text-muted-foreground">{ado ? ticket.externalType ?? meta.label : meta.label}</span>
         <span className="font-semibold tabular-nums">{displayId(ticket)}</span>
-        {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-label="Salvando" />}
+        {busy && <CircleNotchIcon className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-label="Salvando" />}
         <div className="ml-auto flex items-center gap-1">
           {ado && ticket.externalUrl && (
             <Button asChild variant="ghost" size="sm" className="h-8 gap-1.5 text-[13px] font-normal text-muted-foreground hover:text-foreground">
-              <a href={ticket.externalUrl} target="_blank" rel="noreferrer" title={ticket.externalSyncedAt ? `Sincronizado em ${new Date(ticket.externalSyncedAt).toLocaleString("pt-BR")}` : undefined}>Azure DevOps<ExternalLink className="h-3.5 w-3.5" /></a>
+              <a href={ticket.externalUrl} target="_blank" rel="noreferrer" title={ticket.externalSyncedAt ? `Sincronizado em ${new Date(ticket.externalSyncedAt).toLocaleString("pt-BR")}` : undefined}>Azure DevOps<ArrowSquareOutIcon className="h-3.5 w-3.5" /></a>
             </Button>
           )}
           <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Mais ações"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Mais ações"><DotsThreeIcon className="h-4 w-4" /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={onEditAll}><Pencil className="mr-2 h-4 w-4" />Editar ficha completa</DropdownMenuItem>
-              <DropdownMenuItem onClick={onTransfer}><ArrowRightLeft className="mr-2 h-4 w-4" />Transferir</DropdownMenuItem>
+              <DropdownMenuItem onClick={onEditAll}><PencilSimpleIcon className="mr-2 h-4 w-4" />Editar ficha completa</DropdownMenuItem>
+              <DropdownMenuItem onClick={onTransfer}><ArrowsLeftRightIcon className="mr-2 h-4 w-4" />Transferir</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <TicketPlayButton ticketId={ticket.id} title={ticket.title} />
@@ -350,7 +350,7 @@ function Discussion({ ticketId }: { ticketId: string }) {
           <label className="flex cursor-pointer items-center gap-1.5"><input type="radio" name={`aud-${ticketId}`} checked={internal} onChange={() => setInternal(true)} />Só a equipe</label>
           <label className="flex cursor-pointer items-center gap-1.5"><input type="radio" name={`aud-${ticketId}`} checked={!internal} onChange={() => setInternal(false)} />O cliente recebe</label>
           <Button size="sm" className="ml-auto h-7 gap-1.5" disabled={!message.trim() || post.isPending} onClick={() => post.mutate()}>
-            {post.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}{internal ? "Comentar" : "Responder"}
+            {post.isPending ? <CircleNotchIcon className="h-3.5 w-3.5 animate-spin" /> : <PaperPlaneRightIcon className="h-3.5 w-3.5" />}{internal ? "Comentar" : "Responder"}
           </Button>
         </div>
       </div>

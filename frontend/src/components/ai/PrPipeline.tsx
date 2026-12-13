@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Check, ExternalLink, GitPullRequest, Loader2, MessageCircleQuestion, Minus, RefreshCw, Send, X } from "lucide-react";
+import { ArrowSquareOutIcon, ArrowsClockwiseIcon, ChatCircleTextIcon, CheckIcon, CircleNotchIcon, GitPullRequestIcon, MinusIcon, PaperPlaneRightIcon, ProhibitIcon, XIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { aiApi, errorMessage, type PrPipeline, type PrPipelineView, type PrStage, type PrStageStatus } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
@@ -21,11 +21,11 @@ const OVERALL: Record<string, { label: string; cls: string }> = {
 };
 
 function StageIcon({ status, className }: { status: PrStageStatus; className: string }) {
-  if (status === "SUCCESS") return <Check className={className} strokeWidth={3} />;
-  if (status === "FAILED") return <X className={className} strokeWidth={3} />;
-  if (status === "RUNNING") return <Loader2 className={`${className} animate-spin`} strokeWidth={3} />;
-  if (status === "CANCELED") return <Ban className={className} strokeWidth={3} />;
-  if (status === "SKIPPED") return <Minus className={className} strokeWidth={3} />;
+  if (status === "SUCCESS") return <CheckIcon className={className} weight="bold" />;
+  if (status === "FAILED") return <XIcon className={className} weight="bold" />;
+  if (status === "RUNNING") return <CircleNotchIcon className={`${className} animate-spin`} weight="bold" />;
+  if (status === "CANCELED") return <ProhibitIcon className={className} weight="bold" />;
+  if (status === "SKIPPED") return <MinusIcon className={className} weight="bold" />;
   return null;
 }
 
@@ -91,7 +91,7 @@ export function CardPipeline({ ticketId, adoWorkItemId }: { ticketId?: string; a
   const shown = view.pipelines.slice(0, 3);
   return (
     <div className="mt-2 border-t border-black/10 pt-2 dark:border-white/10" title={`Pipeline do pull request · lida em ${new Date(view.updatedAt).toLocaleString("pt-BR")}`}>
-      <p className={`mb-1 flex items-center gap-1 text-[11px] font-semibold ${overall.cls}`}><GitPullRequest className="h-3 w-3" />{overall.label}</p>
+      <p className={`mb-1 flex items-center gap-1 text-[11px] font-semibold ${overall.cls}`}><GitPullRequestIcon className="h-3 w-3" />{overall.label}</p>
       <div className="space-y-1">
         {shown.map((p, i) => (
           <div key={i} className="flex min-w-0 items-center gap-2">
@@ -120,13 +120,13 @@ export function RunPipeline({ runId, pullRequestUrl, live }: { runId: string; pu
     <section className="sf-panel mb-6 p-4">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <GitPullRequest className="h-4 w-4" />Pipeline do pull request
+          <GitPullRequestIcon className="h-4 w-4" />Pipeline do pull request
           {overall && <span className={`text-xs font-medium ${overall.cls}`}>· {overall.label.replace("Pipeline ", "")}</span>}
         </h2>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {view?.updatedAt && <span>lida em {new Date(view.updatedAt).toLocaleString("pt-BR")}</span>}
           <Button size="sm" variant="outline" className="h-7 gap-1.5 text-xs" onClick={() => refresh.mutate()} disabled={refresh.isPending} title="Pede ao runner para ler a pipeline de novo">
-            <RefreshCw className={`h-3.5 w-3.5 ${refresh.isPending ? "animate-spin" : ""}`} />Atualizar
+            <ArrowsClockwiseIcon className={`h-3.5 w-3.5 ${refresh.isPending ? "animate-spin" : ""}`} />Atualizar
           </Button>
         </div>
       </header>
@@ -135,7 +135,7 @@ export function RunPipeline({ runId, pullRequestUrl, live }: { runId: string; pu
           {view.pipelines.map((p: PrPipeline, i) => (
             <div key={i}>
               <p className="mb-2 flex items-center gap-1.5 text-xs font-medium">
-                {p.url ? <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">{p.name}<ExternalLink className="h-3 w-3" /></a> : p.name}
+                {p.url ? <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">{p.name}<ArrowSquareOutIcon className="h-3 w-3" /></a> : p.name}
               </p>
               <StageLine stages={p.stages} />
             </div>
@@ -162,12 +162,12 @@ export function RunQuestions({ runId, live }: { runId: string; live?: boolean })
   if (!open) return null;
   return (
     <section className="mb-6 rounded-lg border border-amber-400/70 bg-amber-50 p-4 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
-      <h2 className="flex items-center gap-2 text-sm font-semibold"><MessageCircleQuestion className="h-4 w-4" />Claude tem uma dúvida e está esperando sua resposta</h2>
+      <h2 className="flex items-center gap-2 text-sm font-semibold"><ChatCircleTextIcon className="h-4 w-4" />Claude tem uma dúvida e está esperando sua resposta</h2>
       <p className="mt-2 whitespace-pre-wrap text-sm">{open.question}</p>
       <form className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); if (text.trim()) answer.mutate(open.id); }}>
         <Textarea rows={2} maxLength={8000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Sua resposta…" aria-label="Resposta para o Claude" className="bg-background text-foreground"
           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && text.trim()) answer.mutate(open.id); }} />
-        <Button type="submit" size="sm" disabled={!text.trim() || answer.isPending} className="shrink-0"><Send className="mr-2 h-4 w-4" />Responder</Button>
+        <Button type="submit" size="sm" disabled={!text.trim() || answer.isPending} className="shrink-0"><PaperPlaneRightIcon className="mr-2 h-4 w-4" />Responder</Button>
       </form>
     </section>
   );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Bot, ExternalLink, Play, RefreshCw, Settings2 } from "lucide-react";
+import { ArrowSquareOutIcon, ArrowsClockwiseIcon, GearSixIcon, PlayIcon, RobotIcon } from "@phosphor-icons/react";
 import { aiApi, ACTIVE_STATUSES, errorMessage, type AdoWorkItem } from "@/lib/ai";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ export default function AiPipeline() {
             <span className={`h-2 w-2 rounded-full ${runnerOnline ? "bg-emerald-500" : "bg-slate-300"}`} />
             {runnerOnline ? `Runner online · ${lastSeen?.lastUsedHost ?? lastSeen?.name}` : "Nenhum runner ativo"}
           </span>
-          <Button asChild variant="outline" size="sm"><Link to="/app/ai/settings"><Settings2 className="mr-2 h-4 w-4" />Configurar</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link to="/app/ai/settings"><GearSixIcon className="mr-2 h-4 w-4" />Configurar</Link></Button>
         </div>
       </div>
 
@@ -73,7 +73,7 @@ function AdoBoard() {
           <SelectTrigger className="w-72"><SelectValue /></SelectTrigger>
           <SelectContent>{connections.map((c) => <SelectItem key={c.id} value={c.id}>{c.name} · {c.projectName}</SelectItem>)}</SelectContent>
         </Select>
-        <Button variant="outline" size="sm" onClick={() => items.refetch()}><RefreshCw className={`mr-2 h-4 w-4 ${items.isFetching ? "animate-spin" : ""}`} />Atualizar</Button>
+        <Button variant="outline" size="sm" onClick={() => items.refetch()}><ArrowsClockwiseIcon className={`mr-2 h-4 w-4 ${items.isFetching ? "animate-spin" : ""}`} />Atualizar</Button>
         <span className="text-xs text-muted-foreground">Consulta: {current?.defaultQuery ? "personalizada" : "abertos atribuídos a mim"}</span>
       </div>
       {items.error && <p className="text-sm text-destructive">{errorMessage(items.error)}</p>}
@@ -83,12 +83,12 @@ function AdoBoard() {
             <span className="w-16 font-mono text-xs text-muted-foreground">#{wi.id}</span>
             <Badge variant="outline" className="shrink-0">{wi.type}</Badge>
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{wi.title}</span><span className="block truncate text-xs text-muted-foreground">{wi.state}{wi.assignedTo ? ` · ${wi.assignedTo}` : ""}{wi.iterationPath ? ` · ${wi.iterationPath}` : ""}</span></span>
-            {current && <a className="text-muted-foreground hover:text-foreground" target="_blank" rel="noreferrer" href={`${current.organizationUrl}/${encodeURIComponent(current.projectName)}/_workitems/edit/${wi.id}`}><ExternalLink className="h-4 w-4" /></a>}
-            <Button size="sm" className="gap-1.5" onClick={() => setPlaying(wi)}><Play className="h-3.5 w-3.5" />Play</Button>
+            {current && <a className="text-muted-foreground hover:text-foreground" target="_blank" rel="noreferrer" href={`${current.organizationUrl}/${encodeURIComponent(current.projectName)}/_workitems/edit/${wi.id}`}><ArrowSquareOutIcon className="h-4 w-4" /></a>}
+            <Button size="sm" className="gap-1.5" onClick={() => setPlaying(wi)}><PlayIcon className="h-3.5 w-3.5" />Play</Button>
           </div>
         ))}
         {items.isLoading && <p className="p-8 text-center text-sm text-muted-foreground">Buscando work items…</p>}
-        {items.data && !items.data.length && <p className="p-8 text-center text-sm text-muted-foreground"><Bot className="mx-auto mb-2 h-5 w-5" />Nenhum work item na consulta.</p>}
+        {items.data && !items.data.length && <p className="p-8 text-center text-sm text-muted-foreground"><RobotIcon className="mx-auto mb-2 h-5 w-5" />Nenhum work item na consulta.</p>}
       </div>
       {playing && current && <PlayDialog open onOpenChange={(o) => !o && setPlaying(null)} source={{ adoConnectionId: current.id, adoWorkItemId: playing.id }} title={`#${playing.id} · ${playing.title}`} />}
     </div>

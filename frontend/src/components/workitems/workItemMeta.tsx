@@ -1,17 +1,18 @@
-import { Bug, CircleCheckBig, Crown, FileText, GitPullRequest, Layers3, MessageSquareWarning, ShieldAlert, Trophy, type LucideIcon } from "lucide-react";
+import { BugIcon, ChatCenteredDotsIcon, CheckCircleIcon, CrownIcon, FileTextIcon, GitPullRequestIcon, ShieldWarningIcon, StackIcon, TrophyIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { Ticket, WorkItemKind } from "@/lib/api";
 
 /** Work item types: one color per type (left border of cards, form header), Azure Boards style. */
-export const KIND_META: Record<WorkItemKind, { label: string; color: string; icon: LucideIcon }> = {
-  INITIATIVE: { label: "Iniciativa", color: "#E06C00", icon: Layers3 },
-  EPIC: { label: "Épico", color: "#FF7B00", icon: Crown },
-  FEATURE: { label: "Feature", color: "#773B93", icon: Trophy },
-  STORY: { label: "História", color: "#009CCC", icon: FileText },
-  TASK: { label: "Tarefa", color: "#F2CB1D", icon: CircleCheckBig },
-  BUG: { label: "Bug", color: "#CC293D", icon: Bug },
-  INCIDENT: { label: "Incidente", color: "#B4009E", icon: ShieldAlert },
-  REQUEST: { label: "Solicitação", color: "#339947", icon: MessageSquareWarning },
-  CHANGE: { label: "Mudança", color: "#5C2D91", icon: GitPullRequest },
+export const KIND_META: Record<WorkItemKind, { label: string; color: string; icon: PhosphorIcon }> = {
+  INITIATIVE: { label: "Iniciativa", color: "#E06C00", icon: StackIcon },
+  EPIC: { label: "Épico", color: "#FF7B00", icon: CrownIcon },
+  FEATURE: { label: "Feature", color: "#773B93", icon: TrophyIcon },
+  STORY: { label: "História", color: "#009CCC", icon: FileTextIcon },
+  TASK: { label: "Tarefa", color: "#F2CB1D", icon: CheckCircleIcon },
+  BUG: { label: "Bug", color: "#CC293D", icon: BugIcon },
+  INCIDENT: { label: "Incidente", color: "#B4009E", icon: ShieldWarningIcon },
+  REQUEST: { label: "Solicitação", color: "#339947", icon: ChatCenteredDotsIcon },
+  CHANGE: { label: "Mudança", color: "#5C2D91", icon: GitPullRequestIcon },
 };
 export const KINDS = Object.keys(KIND_META) as WorkItemKind[];
 

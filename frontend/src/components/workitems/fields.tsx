@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
+import { CaretRightIcon } from "@phosphor-icons/react";
 
 /** A field that reads as plain text and only shows its box on hover or focus, as in Azure Boards. */
 export const QUIET = "h-7 w-full min-w-0 rounded-sm border border-transparent bg-transparent px-1.5 text-[13px] shadow-none outline-none transition-colors hover:border-border focus:border-primary focus-visible:ring-0 disabled:opacity-60";
@@ -15,7 +15,7 @@ export function Group({ id, title, count, defaultOpen = true, children }: { id: 
   return (
     <section>
       <button type="button" onClick={toggle} aria-expanded={open} className="flex w-full items-center gap-1 rounded-sm py-1 text-left text-[13px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-        <ChevronRight className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`} />
+        <CaretRightIcon className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`} />
         {title}
         {count != null && <span className="font-normal text-muted-foreground">{count}</span>}
       </button>

@@ -1,9 +1,9 @@
-import { Monitor, Moon, Sun } from "lucide-react";
+import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
 
 const ORDER = ["system", "light", "dark"] as const;
 const LABEL = { system: "Tema do sistema", light: "Tema claro", dark: "Tema escuro" };
-const ICON = { system: Monitor, light: Sun, dark: Moon };
+const ICON = { system: MonitorIcon, light: SunIcon, dark: MoonIcon };
 
 /** Cycles system → light → dark; the choice is kept in this browser. */
 export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {

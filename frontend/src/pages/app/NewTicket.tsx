@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { api, CreateTicketRequest, Priority, TicketType } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ export default function NewTicket() {
   const submit = (event: React.FormEvent) => { event.preventDefault(); if (form.title.trim().length >= 2) mutation.mutate(form); };
 
   return <div className="mx-auto max-w-3xl space-y-6">
-    <header><button onClick={() => navigate(-1)} className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3 w-3" />Back</button><p className="text-sm text-muted-foreground">Capture the outcome first; refine it with the team later.</p><h1 className="text-3xl font-semibold">New work item</h1></header>
+    <header><button onClick={() => navigate(-1)} className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeftIcon className="h-3 w-3" />Back</button><p className="text-sm text-muted-foreground">Capture the outcome first; refine it with the team later.</p><h1 className="text-3xl font-semibold">New work item</h1></header>
     <Card><CardContent className="p-6"><form onSubmit={submit} className="space-y-5">
       <div className="space-y-1.5"><Label>Title</Label><Input autoFocus value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="What needs to happen?" /></div>
       <div className="space-y-1.5"><Label>Description</Label><Textarea rows={5} value={form.description || ""} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Context, acceptance criteria, links…" /></div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Edit, Trash2, Shield, Users, Settings } from "lucide-react";
+import { GearIcon, PencilSimpleIcon, PlusIcon, ShieldIcon, TrashIcon, UsersIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -322,15 +322,15 @@ export default function PermissionsManagement() {
       <Tabs defaultValue="permissions" className="space-y-4">
         <TabsList>
           <TabsTrigger value="permissions" className="flex items-center gap-2">
-            <Shield className="h-4 w-4" />
+            <ShieldIcon className="h-4 w-4" />
             Permissões
           </TabsTrigger>
           <TabsTrigger value="roles" className="flex items-center gap-2">
-            <Users className="h-4 w-4" />
+            <UsersIcon className="h-4 w-4" />
             Roles
           </TabsTrigger>
           <TabsTrigger value="assignments" className="flex items-center gap-2">
-            <Settings className="h-4 w-4" />
+            <GearIcon className="h-4 w-4" />
             Atribuições
           </TabsTrigger>
         </TabsList>
@@ -341,7 +341,7 @@ export default function PermissionsManagement() {
             <Dialog open={permissionDialog} onOpenChange={setPermissionDialog}>
               <DialogTrigger asChild>
                 <Button onClick={resetPermissionForm}>
-                  <Plus className="h-4 w-4 mr-2" />
+                  <PlusIcon className="h-4 w-4 mr-2" />
                   Nova Permissão
                 </Button>
               </DialogTrigger>
@@ -447,14 +447,14 @@ export default function PermissionsManagement() {
                             size="sm"
                             onClick={() => openEditPermission(permission)}
                           >
-                            <Edit className="h-4 w-4" />
+                            <PencilSimpleIcon className="h-4 w-4" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDeletePermission(permission)}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <TrashIcon className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
@@ -472,7 +472,7 @@ export default function PermissionsManagement() {
             <Dialog open={roleDialog} onOpenChange={setRoleDialog}>
               <DialogTrigger asChild>
                 <Button onClick={resetRoleForm}>
-                  <Plus className="h-4 w-4 mr-2" />
+                  <PlusIcon className="h-4 w-4 mr-2" />
                   Nova Role
                 </Button>
               </DialogTrigger>
@@ -568,14 +568,14 @@ export default function PermissionsManagement() {
                         size="sm"
                         onClick={() => openEditRole(role)}
                       >
-                        <Edit className="h-4 w-4" />
+                        <PencilSimpleIcon className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteRole(role)}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <TrashIcon className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>

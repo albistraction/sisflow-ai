@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Ticket as TicketIcon, Loader2, Pencil } from "lucide-react";
+import { CircleNotchIcon, PencilSimpleIcon, PlusIcon, TicketIcon } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { OnboardingTutorial, TutorialReopenButton } from "@/components/OnboardingTutorial";
 
@@ -48,7 +48,7 @@ export default function Tickets() {
         <div className="flex items-center gap-2">
           <TutorialReopenButton />
           <Button onClick={() => navigate("/app/tickets/new")} className="gap-2">
-            <Plus className="h-4 w-4" /> Novo Ticket
+            <PlusIcon className="h-4 w-4" /> Novo Ticket
           </Button>
         </div>
       </div>
@@ -72,7 +72,7 @@ export default function Tickets() {
           <TableBody>
             {isLoading && (
               <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-12">
-                <Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
+                <CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
               </TableCell></TableRow>
             )}
             {error && (
@@ -108,7 +108,7 @@ export default function Tickets() {
                       navigate(`/app/tickets/${t.id}?edit=true`);
                     }}
                   >
-                    <Pencil className="h-4 w-4" />
+                    <PencilSimpleIcon className="h-4 w-4" />
                   </Button>
                 </TableCell>
               </TableRow>
@@ -121,7 +121,7 @@ export default function Tickets() {
                   </div>
                   <p className="text-sm">Nenhum ticket ainda.</p>
                   <Button size="sm" variant="outline" onClick={() => navigate("/app/tickets/new")} className="gap-2">
-                    <Plus className="h-3 w-3" /> Criar o primeiro
+                    <PlusIcon className="h-3 w-3" /> Criar o primeiro
                   </Button>
                 </div>
               </TableCell></TableRow>

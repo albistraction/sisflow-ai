@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { AlertCircle, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CaretLeftIcon, CaretRightIcon, CircleNotchIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface AuditEvent {
@@ -80,7 +80,7 @@ export function AuditLog() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
-          <Loader2 className="h-8 w-8 animate-spin" />
+          <CircleNotchIcon className="h-8 w-8 animate-spin" />
         </CardContent>
       </Card>
     );
@@ -95,7 +95,7 @@ export function AuditLog() {
       <CardContent>
         {error && (
           <Alert variant="destructive" className="mb-4">
-            <AlertCircle className="h-4 w-4" />
+            <WarningCircleIcon className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -170,7 +170,7 @@ export function AuditLog() {
               onClick={handlePreviousPage}
               disabled={page === 0}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <CaretLeftIcon className="h-4 w-4" />
             </Button>
             <Button
               variant="outline"
@@ -178,7 +178,7 @@ export function AuditLog() {
               onClick={handleNextPage}
               disabled={page >= totalPages - 1}
             >
-              <ChevronRight className="h-4 w-4" />
+              <CaretRightIcon className="h-4 w-4" />
             </Button>
           </div>
         </div>

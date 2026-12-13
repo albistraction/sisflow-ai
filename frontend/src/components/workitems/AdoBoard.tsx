@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Info, Loader2, RefreshCw, Search, X } from "lucide-react";
+import { ArrowsClockwiseIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon, CircleNotchIcon, InfoIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { api, type Ticket } from "@/lib/api";
 import { aiApi, type AdoBoardColumn, type AdoBoardDefinition, type AdoCardRule, type AdoConnectionView } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
@@ -125,7 +125,7 @@ export function AdoBoard({ connection }: { connection: AdoConnectionView }) {
     return { columns, lanes: lanes.length ? lanes : [""], laneColors, cards, fill: (def.cardRules?.rules?.fill ?? []).filter(enabled), tagStyle: (def.cardRules?.rules?.tagStyle ?? []).filter(enabled) };
   }, [def, items, search, connection.projectName]);
 
-  if (defLoading || itemsLoading) return <div className="grid flex-1 place-items-center text-sm text-muted-foreground"><span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Lendo o board do Azure DevOps…</span></div>;
+  if (defLoading || itemsLoading) return <div className="grid flex-1 place-items-center text-sm text-muted-foreground"><span className="flex items-center gap-2"><CircleNotchIcon className="h-4 w-4 animate-spin" />Lendo o board do Azure DevOps…</span></div>;
   if (!model) return <div className="grid flex-1 place-items-center rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground"><div><p className="font-medium text-foreground">Não foi possível ler o board do Azure DevOps</p><p className="mt-1">{defError instanceof Error ? defError.message : "Confira o time e o board na conexão."}</p><Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Tentar de novo</Button></div></div>;
 
   // Laid out as the Azure board is: 220–350px columns, and the incoming and outgoing columns beside the lanes, not inside them.
@@ -180,16 +180,16 @@ export function AdoBoard({ connection }: { connection: AdoConnectionView }) {
     <>
       <div className="flex items-center gap-2">
         <div className="relative w-64">
-          <Search className="absolute left-2.5 top-[7px] h-3.5 w-3.5 text-muted-foreground" />
+          <MagnifyingGlassIcon className="absolute left-2.5 top-[7px] h-3.5 w-3.5 text-muted-foreground" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filtrar por palavra-chave" aria-label="Filtrar o board"
             className="h-7 w-full rounded-sm border bg-card pl-8 pr-7 text-xs outline-none focus:border-primary" />
-          {search && <button onClick={() => setSearch("")} className="absolute right-2 top-2 text-muted-foreground hover:text-foreground" aria-label="Limpar"><X className="h-3.5 w-3.5" /></button>}
+          {search && <button onClick={() => setSearch("")} className="absolute right-2 top-2 text-muted-foreground hover:text-foreground" aria-label="Limpar"><XIcon className="h-3.5 w-3.5" /></button>}
         </div>
         <span className="text-xs text-muted-foreground">{model.cards.length} itens</span>
         <Button variant="ghost" size="sm" className="ml-auto h-7 gap-1.5 text-xs" onClick={() => aiApi.adoBoard(connection.id, true).then(() => { qc.invalidateQueries({ queryKey: ["ado-board", connection.id] }); })} title="Ler de novo a definição do board no Azure DevOps">
-          <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />Atualizar definição
+          <ArrowsClockwiseIcon className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />Atualizar definição
         </Button>
-        {move.isPending && <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />Movendo no Azure…</span>}
+        {move.isPending && <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><CircleNotchIcon className="h-3.5 w-3.5 animate-spin" />Movendo no Azure…</span>}
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto bg-background" role="region" aria-label={`Board ${def?.boardName} do time ${def?.team}`}>
@@ -199,7 +199,7 @@ export function AdoBoard({ connection }: { connection: AdoConnectionView }) {
             const c = p.c;
             if (p.folded) return (
               <div key={c.id} className="sticky top-0 z-20 mr-1 grid place-items-center bg-background pb-1 pt-4" style={{ gridColumn: p.start, gridRow: 1 }}>
-                <button type="button" onClick={() => fold(c.id)} aria-expanded={false} aria-label={`Expandir a coluna ${c.name}`} title={c.name}><ChevronRight className="h-4 w-4" /></button>
+                <button type="button" onClick={() => fold(c.id)} aria-expanded={false} aria-label={`Expandir a coluna ${c.name}`} title={c.name}><CaretRightIcon className="h-4 w-4" /></button>
               </div>
             );
             const count = model.cards.filter((k) => k.column === c.name).length;
@@ -208,10 +208,10 @@ export function AdoBoard({ connection }: { connection: AdoConnectionView }) {
               <div key={c.id} className="sticky top-0 z-20 mr-1 flex min-w-0 items-start justify-between gap-2 bg-background px-4 pb-1 pt-4 text-base" style={{ gridColumn: `${p.start} / ${p.end}`, gridRow: 1 }}>
                 <span className="flex min-w-0 items-center gap-1">
                   <h2 className="font-normal [overflow-wrap:anywhere]">{c.name}</h2>
-                  {c.description && <span title={c.description} className="shrink-0"><Info className="h-3.5 w-3.5" aria-label="Definição da coluna" /></span>}
+                  {c.description && <span title={c.description} className="shrink-0"><InfoIcon className="h-3.5 w-3.5" aria-label="Definição da coluna" /></span>}
                 </span>
                 {outside(c) ? (
-                  <button type="button" onClick={() => fold(c.id)} aria-expanded aria-label={`Recolher a coluna ${c.name}`} className="shrink-0 self-center"><ChevronLeft className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => fold(c.id)} aria-expanded aria-label={`Recolher a coluna ${c.name}`} className="shrink-0 self-center"><CaretLeftIcon className="h-4 w-4" /></button>
                 ) : (
                   <span className="shrink-0 whitespace-nowrap">
                     <span className={`text-lg leading-none ${overLimit ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}`}>{count}</span>
@@ -227,14 +227,14 @@ export function AdoBoard({ connection }: { connection: AdoConnectionView }) {
           {laned && model.lanes.map((lane, i) => {
             const closed = closedLanes[lane];
             const color = model.laneColors[lane];
-            const Chevron = closed ? ChevronUp : ChevronDown;
+            const Chevron = closed ? CaretUpIcon : CaretDownIcon;
             return (
               <div key={lane || "__default"} className="contents">
                 <button type="button" onClick={() => setClosedLanes((s) => ({ ...s, [lane]: !s[lane] }))} aria-expanded={!closed}
                   className={`mr-1 mt-1 flex items-center px-2 py-1 text-left text-xs ${color ? "" : lane ? "bg-primary/15" : "bg-secondary"}`}
                   style={{ gridColumn: laneSpan, gridRow: 2 + 2 * i, backgroundColor: color, color: color ? (isDark(color) ? "#fff" : "#000") : undefined }}>
                   <span className="sticky left-2 inline-flex max-w-[250px] items-center gap-1.5">
-                    <Chevron className="h-3 w-3 shrink-0" strokeWidth={3} /><span className="truncate">{lane || "Padrão"}</span>
+                    <Chevron className="h-3 w-3 shrink-0" weight="bold" /><span className="truncate">{lane || "Padrão"}</span>
                   </span>
                 </button>
                 {!closed && inner.flatMap((p) => cells(p, String(3 + 2 * i), lane, true).map((el) => <div key={el.key} className="contents [&>*]:mt-1">{el}</div>))}
@@ -360,7 +360,7 @@ export function AdoBoardSwitcher({ connection }: { connection: AdoConnectionView
         <SelectTrigger className={trigger} aria-label="Board"><SelectValue placeholder="Escolha o board" /></SelectTrigger>
         <SelectContent>{withCurrent(data?.boards, current).map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
       </Select>
-      {(isFetching || select.isPending) && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+      {(isFetching || select.isPending) && <CircleNotchIcon className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
       {select.isPending && <span className="text-xs text-muted-foreground">Lendo o board e sincronizando…</span>}
       {error && <span className="text-xs text-destructive" title={error instanceof Error ? error.message : undefined}>Não foi possível listar do Azure</span>}
     </div>

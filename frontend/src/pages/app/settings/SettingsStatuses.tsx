@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, CircleDot, Loader2, Pencil, Trash2 } from "lucide-react";
+import { CircleNotchIcon, PencilSimpleIcon, PlusIcon, RadioButtonIcon, TrashIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { ColorPicker } from "@/components/ColorPicker";
 
@@ -115,7 +115,7 @@ export default function SettingsStatuses() {
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2"><Plus className="h-4 w-4" /> Novo Status</Button>
+            <Button className="gap-2"><PlusIcon className="h-4 w-4" /> Novo Status</Button>
           </DialogTrigger>
           <DialogContent className="border-border/60">
             <DialogHeader><DialogTitle className="font-serif-display text-2xl">Novo Status</DialogTitle></DialogHeader>
@@ -145,7 +145,7 @@ export default function SettingsStatuses() {
           <TableBody>
             {isLoading && (
               <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-12">
-                <Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
+                <CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
               </TableCell></TableRow>
             )}
             {data?.map((s) => (
@@ -161,10 +161,10 @@ export default function SettingsStatuses() {
                 <TableCell>
                   <div className="flex gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(s)}>
-                      <Pencil className="h-4 w-4" />
+                      <PencilSimpleIcon className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => deleteMutation.mutate(s.id)}>
-                      <Trash2 className="h-4 w-4" />
+                      <TrashIcon className="h-4 w-4" />
                     </Button>
                   </div>
                 </TableCell>
@@ -174,7 +174,7 @@ export default function SettingsStatuses() {
               <TableRow><TableCell colSpan={7} className="py-16">
                 <div className="flex flex-col items-center gap-3 text-muted-foreground">
                   <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center">
-                    <CircleDot className="h-5 w-5" />
+                    <RadioButtonIcon className="h-5 w-5" />
                   </div>
                   <p className="text-sm">Nenhum status ainda.</p>
                 </div>
@@ -191,7 +191,7 @@ export default function SettingsStatuses() {
           <FormFields f={form} set={setForm} />
           <DialogFooter>
             <Button onClick={() => editing && updateMutation.mutate({ id: editing.id, data: form })} disabled={!form.name || updateMutation.isPending}>
-              {updateMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+              {updateMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>

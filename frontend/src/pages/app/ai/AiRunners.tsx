@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Bot, KeyRound, Loader2, MonitorSmartphone } from "lucide-react";
+import { CircleNotchIcon, DevicesIcon, KeyIcon, RobotIcon } from "@phosphor-icons/react";
 import { aiApi, errorMessage, type GitAccountView, type RunnerView } from "@/lib/ai";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RemoteAccessButton } from "@/components/ai/RemoteAccessButton";
@@ -25,7 +25,7 @@ export default function AiRunners() {
           O servidor RustDesk privado ainda não foi configurado. <Link className="underline" to="/app/ai/settings?tab=remote">Configurar acesso remoto</Link>
         </p>
       )}
-      {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : !runners.length ? (
+      {isLoading ? <CircleNotchIcon className="h-5 w-5 animate-spin" /> : !runners.length ? (
         <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
           Nenhuma máquina conectada ainda. Rode <code className="rounded bg-muted px-1.5 py-0.5">sisflow-agent monitor</code> numa máquina (runner atualizado) e ela aparece aqui.
         </div>
@@ -34,7 +34,7 @@ export default function AiRunners() {
           {runners.map((r) => (
             <div key={r.id} className="sf-panel flex flex-col gap-3 p-4">
               <div className="flex items-start gap-3">
-                <MonitorSmartphone className={`mt-0.5 h-5 w-5 ${r.online ? "text-emerald-600" : "text-muted-foreground"}`} />
+                <DevicesIcon className={`mt-0.5 h-5 w-5 ${r.online ? "text-emerald-600" : "text-muted-foreground"}`} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-medium">{r.name}<span className={`text-xs font-normal ${r.online ? "text-emerald-700" : "text-muted-foreground"}`}>● {r.online ? "online" : "offline"}</span></p>
                   <p className="text-xs text-muted-foreground">
@@ -50,7 +50,7 @@ export default function AiRunners() {
               {r.mine && <RunnerGitAccounts runner={r} accounts={accounts} />}
               {r.activeRunId && (
                 <Link to={`/app/ai/runs/${r.activeRunId}`} className="flex items-center gap-2 rounded-md bg-primary/5 px-3 py-2 text-sm hover:bg-primary/10">
-                  <Bot className="h-4 w-4 animate-pulse text-primary" /><span className="font-mono text-xs">{r.activeRunKey}</span><span className="truncate">{r.activeRunTitle}</span>
+                  <RobotIcon className="h-4 w-4 animate-pulse text-primary" /><span className="font-mono text-xs">{r.activeRunKey}</span><span className="truncate">{r.activeRunTitle}</span>
                 </Link>
               )}
             </div>
@@ -79,7 +79,7 @@ function RunnerGitAccounts({ runner, accounts }: { runner: RunnerView; accounts:
   };
   return (
     <div className="space-y-1.5 border-t pt-3">
-      <p className="flex items-center gap-1.5 text-xs font-medium"><KeyRound className="h-3.5 w-3.5" />Conta Git usada nesta máquina</p>
+      <p className="flex items-center gap-1.5 text-xs font-medium"><KeyIcon className="h-3.5 w-3.5" />Conta Git usada nesta máquina</p>
       {hosts.map((host) => {
         const options = accounts.filter((a) => a.host === host);
         return (

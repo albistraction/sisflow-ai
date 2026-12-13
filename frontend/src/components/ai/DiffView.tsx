@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, FileMinus, FilePlus, FileText } from "lucide-react";
+import { CaretDownIcon, CaretRightIcon, FileMinusIcon, FilePlusIcon, FileTextIcon } from "@phosphor-icons/react";
 import type { DiffFile } from "@/lib/ai";
 
 interface Line { kind: "ctx" | "add" | "del" | "hunk" | "meta"; text: string; oldNo?: number; newNo?: number }
@@ -61,7 +61,7 @@ export function DiffView({ patch, files, truncated, onOpenFile, only }: {
           <ul className="grid gap-1 sm:grid-cols-2">
             {parsed.map((f) => {
               const m = meta.get(f.path);
-              const Icon = m?.status === "A" ? FilePlus : m?.status === "D" ? FileMinus : FileText;
+              const Icon = m?.status === "A" ? FilePlusIcon : m?.status === "D" ? FileMinusIcon : FileTextIcon;
               return (
                 <li key={f.path} className="flex min-w-0 items-center gap-1.5">
                   <Icon className={`h-3.5 w-3.5 shrink-0 ${m?.status === "A" ? "text-emerald-600" : m?.status === "D" ? "text-red-600" : "text-amber-600"}`} />
@@ -89,7 +89,7 @@ function FileDiff({ file, meta, onOpenFile }: { file: FilePatch; meta?: DiffFile
     <div id={`diff-${encodeURIComponent(file.path)}`} className="overflow-hidden rounded-md border">
       <div className="flex items-center gap-2 border-b bg-muted/40 px-3 py-1.5 text-xs">
         <button type="button" onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-1.5 text-left">
-          {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+          {open ? <CaretDownIcon className="h-3.5 w-3.5 shrink-0" /> : <CaretRightIcon className="h-3.5 w-3.5 shrink-0" />}
           <span className="truncate font-mono font-medium">{file.path}</span>
           {meta && <span className="shrink-0 rounded bg-background px-1.5 py-0.5 text-[10px] uppercase text-muted-foreground">{STATUS_LABEL[meta.status] ?? meta.status}</span>}
           {meta && <span className="shrink-0"><span className="text-emerald-700">+{meta.additions ?? 0}</span> <span className="text-red-700">−{meta.deletions ?? 0}</span></span>}

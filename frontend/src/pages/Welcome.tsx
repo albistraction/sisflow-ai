@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle } from "lucide-react";
+import { CheckCircleIcon } from "@phosphor-icons/react";
 
 const Welcome = () => {
   const navigate = useNavigate();
@@ -17,7 +17,7 @@ const Welcome = () => {
         <div className="rounded-xl border border-border bg-card p-8 text-center space-y-6">
           <div className="flex justify-center">
             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-              <CheckCircle className="w-8 h-8 text-primary" />
+              <CheckCircleIcon className="w-8 h-8 text-primary" />
             </div>
           </div>
           <div>

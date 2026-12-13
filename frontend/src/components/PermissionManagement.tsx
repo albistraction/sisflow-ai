@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { AlertCircle, Loader2, Plus, Trash2, Edit2 } from 'lucide-react';
+import { CircleNotchIcon, PencilSimpleIcon, PlusIcon, TrashIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface Permission {
@@ -139,7 +139,7 @@ export function PermissionManagement() {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
-          <Loader2 className="h-8 w-8 animate-spin" />
+          <CircleNotchIcon className="h-8 w-8 animate-spin" />
         </CardContent>
       </Card>
     );
@@ -156,7 +156,7 @@ export function PermissionManagement() {
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button onClick={handleOpenCreateDialog}>
-                <Plus className="mr-2 h-4 w-4" />
+                <PlusIcon className="mr-2 h-4 w-4" />
                 Create Permission
               </Button>
             </DialogTrigger>
@@ -220,7 +220,7 @@ export function PermissionManagement() {
       <CardContent>
         {error && (
           <Alert variant="destructive" className="mb-4">
-            <AlertCircle className="h-4 w-4" />
+            <WarningCircleIcon className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -264,7 +264,7 @@ export function PermissionManagement() {
                     onClick={() => handleEditPermission(permission)}
                     disabled={permission.isSystem}
                   >
-                    <Edit2 className="h-4 w-4" />
+                    <PencilSimpleIcon className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="destructive"
@@ -272,7 +272,7 @@ export function PermissionManagement() {
                     onClick={() => handleDeletePermission(permission.id)}
                     disabled={permission.isSystem}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <TrashIcon className="h-4 w-4" />
                   </Button>
                 </TableCell>
               </TableRow>

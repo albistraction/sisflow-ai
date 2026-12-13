@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Github, Loader2, Copy, Check, Eye, EyeOff } from "lucide-react";
+import { CheckIcon, CircleNotchIcon, CopyIcon, EyeIcon, EyeSlashIcon, GithubLogoIcon, PlusIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { Switch } from "@/components/ui/switch";
 
@@ -153,14 +153,14 @@ export default function GithubConfig() {
           <h1 className="text-4xl font-bold font-serif-display">Configurações GitHub</h1>
         </div>
         <Button className="gap-2" onClick={openNew}>
-          <Plus className="h-4 w-4" /> Nova Configuração
+          <PlusIcon className="h-4 w-4" /> Nova Configuração
         </Button>
       </div>
 
       <Card className="border-border/60 bg-card/50 p-4">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-            <Github className="h-5 w-5 text-primary" />
+            <GithubLogoIcon className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-medium mb-1">Webhook URL</h3>
@@ -168,7 +168,7 @@ export default function GithubConfig() {
             <div className="flex items-center gap-2">
               <code className="flex-1 px-3 py-2 bg-secondary/50 rounded border border-border/40 text-sm font-mono overflow-x-auto">{webhookUrl}</code>
               <Button variant="outline" size="sm" onClick={copyWebhookUrl} className="gap-2 shrink-0">
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
                 {copied ? "Copiado" : "Copiar"}
               </Button>
             </div>
@@ -190,7 +190,7 @@ export default function GithubConfig() {
             {isLoading && (
               <TableRow>
                 <TableCell colSpan={4} className="text-center text-muted-foreground py-12">
-                  <Loader2 className="h-5 w-5 animate-spin inline mr-2" />
+                  <CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" />
                   Carregando...
                 </TableCell>
               </TableRow>
@@ -220,7 +220,7 @@ export default function GithubConfig() {
                 <TableCell colSpan={4} className="py-16">
                   <div className="flex flex-col items-center gap-3 text-muted-foreground">
                     <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center">
-                      <Github className="h-5 w-5" />
+                      <GithubLogoIcon className="h-5 w-5" />
                     </div>
                     <p className="text-sm">Nenhuma configuração cadastrada.</p>
                   </div>
@@ -277,7 +277,7 @@ export default function GithubConfig() {
                   disabled={!form.webhookSecret}
                   title={showSecret ? "Ocultar" : "Mostrar"}
                 >
-                  {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showSecret ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                 </Button>
                 <Button
                   type="button"
@@ -287,7 +287,7 @@ export default function GithubConfig() {
                   disabled={!form.webhookSecret}
                   title="Copiar"
                 >
-                  {secretCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {secretCopied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
                 </Button>
                 {mode !== "view" && (
                   <Button type="button" variant="outline" onClick={generateSecret}>
@@ -314,7 +314,7 @@ export default function GithubConfig() {
                   Editar
                 </Button>
                 <Button variant="destructive" onClick={() => selected && deleteMutation.mutate(selected.id)} disabled={deleteMutation.isPending}>
-                  {deleteMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                  {deleteMutation.isPending ? <CircleNotchIcon className="h-4 w-4 animate-spin mr-2" /> : null}
                   Excluir
                 </Button>
               </>
@@ -327,7 +327,7 @@ export default function GithubConfig() {
                 <Button onClick={handleSave} disabled={!canSubmit(form) || isPending}>
                   {isPending ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      <CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />
                       Salvando...
                     </>
                   ) : (

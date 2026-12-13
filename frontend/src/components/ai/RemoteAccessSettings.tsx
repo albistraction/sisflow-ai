@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Save } from "lucide-react";
+import { CircleNotchIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { aiApi, errorMessage, type RemoteAccess } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ export function RemoteAccessSettings() {
     onSuccess: (r) => { qc.setQueryData(["ai-remote-access"], r); toast.success("Acesso remoto salvo"); },
     onError: (e) => toast.error(errorMessage(e)),
   });
-  if (isLoading) return <Loader2 className="h-5 w-5 animate-spin" />;
+  if (isLoading) return <CircleNotchIcon className="h-5 w-5 animate-spin" />;
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div className="sf-panel space-y-4 p-5">
@@ -47,7 +47,7 @@ export function RemoteAccessSettings() {
         ))}
         <AdminOnly fallback={<p className="text-xs text-muted-foreground">Só administradores alteram estes dados.</p>}>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
-            {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Salvar
+            {save.isPending ? <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" /> : <FloppyDiskIcon className="mr-2 h-4 w-4" />}Salvar
           </Button>
         </AdminOnly>
       </div>

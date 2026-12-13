@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Bot, GitBranch, GitPullRequest, Github, Play } from "lucide-react";
+import { GitBranchIcon, GitPullRequestIcon, GithubLogoIcon, PlayIcon, RobotIcon } from "@phosphor-icons/react";
 import { aiApi, ACTIVE_STATUSES } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { PlayDialog } from "./PlayDialog";
@@ -16,7 +16,7 @@ export function TicketPlayButton({ ticketId, title }: { ticketId: string; title:
   return (
     <>
       <Button size="sm" className="gap-2" disabled={!!active} onClick={() => setOpen(true)} title={active ? "Já existe um run ativo" : "Desenvolver com IA"}>
-        {active ? <Bot className="h-4 w-4 animate-pulse" /> : <Play className="h-4 w-4" />}{active ? "IA trabalhando…" : "Play"}
+        {active ? <RobotIcon className="h-4 w-4 animate-pulse" /> : <PlayIcon className="h-4 w-4" />}{active ? "IA trabalhando…" : "Play"}
       </Button>
       <PlayDialog open={open} onOpenChange={setOpen} source={{ ticketId }} title={title} />
     </>
@@ -38,15 +38,15 @@ export function TicketGitLink({ ticketId, branch, pullRequestUrl }: { ticketId: 
     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
       {repo ? (
         <a href={repo.webUrl} target="_blank" rel="noreferrer" className={linkCls} title={`Repositório do projeto ${preview.projectName ?? ""}`}>
-          <Github className="h-3.5 w-3.5" />{repo.fullName}
+          <GithubLogoIcon className="h-3.5 w-3.5" />{repo.fullName}
         </a>
       ) : (
-        <Link to="/app/ai/settings?tab=repos" className={linkCls}><Github className="h-3.5 w-3.5" />Ligar repositório ao projeto</Link>
+        <Link to="/app/ai/settings?tab=repos" className={linkCls}><GithubLogoIcon className="h-3.5 w-3.5" />Ligar repositório ao projeto</Link>
       )}
       {br && (repo?.webUrl
-        ? <a href={repo.provider === "AZURE_REPOS" ? `${repo.webUrl}?version=GB${encodeURIComponent(br)}` : `${repo.webUrl}/tree/${br}`} target="_blank" rel="noreferrer" className={`${linkCls} font-mono`}><GitBranch className="h-3.5 w-3.5" />{br}</a>
-        : <span className="inline-flex items-center gap-1 font-mono"><GitBranch className="h-3.5 w-3.5" />{br}</span>)}
-      {pr && <a href={pr} target="_blank" rel="noreferrer" className={`${linkCls} text-emerald-700 dark:text-emerald-400`}><GitPullRequest className="h-3.5 w-3.5" />PR{prNumber ? ` #${prNumber}` : ""}</a>}
+        ? <a href={repo.provider === "AZURE_REPOS" ? `${repo.webUrl}?version=GB${encodeURIComponent(br)}` : `${repo.webUrl}/tree/${br}`} target="_blank" rel="noreferrer" className={`${linkCls} font-mono`}><GitBranchIcon className="h-3.5 w-3.5" />{br}</a>
+        : <span className="inline-flex items-center gap-1 font-mono"><GitBranchIcon className="h-3.5 w-3.5" />{br}</span>)}
+      {pr && <a href={pr} target="_blank" rel="noreferrer" className={`${linkCls} text-emerald-700 dark:text-emerald-400`}><GitPullRequestIcon className="h-3.5 w-3.5" />PR{prNumber ? ` #${prNumber}` : ""}</a>}
     </div>
   );
 }

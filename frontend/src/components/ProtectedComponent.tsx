@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useRole } from '@/hooks/useRole';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Clock, Shield, Gamepad2 } from 'lucide-react';
+import { ClockIcon, GameControllerIcon, ShieldIcon } from "@phosphor-icons/react";
 
 interface ProtectedComponentProps {
   children: ReactNode;
@@ -164,7 +164,7 @@ function SnakeGame() {
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="text-center">
         <CardTitle className="flex items-center justify-center gap-2">
-          <Gamepad2 className="h-5 w-5" />
+          <GameControllerIcon className="h-5 w-5" />
           Jogo da Cobrinha
         </CardTitle>
       </CardHeader>
@@ -274,7 +274,7 @@ function UnauthorizedScreen() {
           <div className="relative mx-auto w-20 h-20">
             <div className="absolute inset-0 bg-orange-100 rounded-full animate-ping opacity-75" />
             <div className="relative w-20 h-20 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center shadow-lg">
-              <Clock className="h-10 w-10 text-orange-600 animate-pulse" />
+              <ClockIcon className="h-10 w-10 text-orange-600 animate-pulse" />
             </div>
             {showSparkles && (
               <>
@@ -303,7 +303,7 @@ function UnauthorizedScreen() {
           <div className="relative animate-in slide-in-from-bottom-4 duration-1000 delay-1000">
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/10 to-transparent animate-shimmer" />
             <div className="relative flex items-center justify-center gap-3 text-sm bg-gradient-to-r from-muted/50 to-muted/30 backdrop-blur-sm rounded-xl p-4 border border-border/50 shadow-lg">
-              <Shield className="h-5 w-5 text-primary animate-pulse" />
+              <ShieldIcon className="h-5 w-5 text-primary animate-pulse" />
               <span className="font-medium">Aguardando aprovação</span>
               <div className="flex space-x-1">
                 <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />

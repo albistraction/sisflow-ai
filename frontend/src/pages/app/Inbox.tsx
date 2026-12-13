@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Bell, CheckCheck } from "lucide-react";
+import { BellIcon, ChecksIcon } from "@phosphor-icons/react";
 import { api, type AppNotification } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { NOTIFICATION_ICONS, notificationTarget, useNotificationActions } from "@/components/NotificationBell";
@@ -21,11 +21,11 @@ export default function Inbox() {
           <h1 className="text-2xl font-semibold">Notificações</h1>
           <p className="text-sm text-muted-foreground">Atribuições, comentários, mudanças de status e o andamento das tarefas da IA.</p>
         </div>
-        <Button size="sm" variant="outline" onClick={() => all.mutate()}><CheckCheck className="mr-2 h-4 w-4" />Marcar todas como lidas</Button>
+        <Button size="sm" variant="outline" onClick={() => all.mutate()}><ChecksIcon className="mr-2 h-4 w-4" />Marcar todas como lidas</Button>
       </div>
       <div className="overflow-hidden rounded-xl border bg-card">
         {data.map((n) => {
-          const Icon = NOTIFICATION_ICONS[n.type] || Bell;
+          const Icon = NOTIFICATION_ICONS[n.type] || BellIcon;
           return (
             <button key={n.id} onClick={() => open(n)} className={`flex w-full gap-3 border-b p-4 text-left last:border-0 hover:bg-secondary/35 ${n.readAt ? "" : "bg-primary/5"}`}>
               <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${n.readAt ? "bg-secondary text-muted-foreground" : "bg-primary/15 text-primary"}`}><Icon className="h-4 w-4" /></div>
@@ -37,7 +37,7 @@ export default function Inbox() {
             </button>
           );
         })}
-        {data.length === 0 && <div className="grid place-items-center gap-2 p-16 text-sm text-muted-foreground"><Bell className="h-7 w-7" /><span>Tudo em dia.</span></div>}
+        {data.length === 0 && <div className="grid place-items-center gap-2 p-16 text-sm text-muted-foreground"><BellIcon className="h-7 w-7" /><span>Tudo em dia.</span></div>}
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Users as UsersIcon, Loader2, Upload, Building2, Trash2, KeyRound, Globe, Network, Lock, MoreHorizontal, Server, Pencil, User } from "lucide-react";
+import { BuildingsIcon, CircleNotchIcon, DotsThreeIcon, GlobeIcon, HardDrivesIcon, KeyIcon, LockIcon, PencilSimpleIcon, PlusIcon, TrashIcon, TreeStructureIcon, UploadSimpleIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { Textarea } from "@/components/ui/textarea";
@@ -91,13 +91,13 @@ function CustomerForm({ values, onChange, readOnly }: { values: CForm; onChange?
           {values.logoUrl ? (
             <img src={values.logoUrl} alt="Logo" className="h-full w-full object-cover" />
           ) : (
-            <Building2 className="h-7 w-7 text-muted-foreground/40" />
+            <BuildingsIcon className="h-7 w-7 text-muted-foreground/40" />
           )}
         </div>
         {!readOnly && (
           <div>
             <Button type="button" variant="outline" size="sm" className="gap-2" disabled={uploading} onClick={() => fileRef.current?.click()}>
-              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+              {uploading ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <UploadSimpleIcon className="h-4 w-4" />}
               {uploading ? "Enviando..." : "Logo"}
             </Button>
             <p className="text-xs text-muted-foreground mt-1">PNG, JPG até 2MB</p>
@@ -158,11 +158,11 @@ const accessTypeLabel: Record<AccessType, string> = {
 };
 
 const accessTypeIcon: Record<AccessType, React.ReactNode> = {
-  vpn: <KeyRound className="h-3.5 w-3.5" />,
-  link: <Globe className="h-3.5 w-3.5" />,
-  ip: <Network className="h-3.5 w-3.5" />,
-  credential: <Lock className="h-3.5 w-3.5" />,
-  other: <MoreHorizontal className="h-3.5 w-3.5" />,
+  vpn: <KeyIcon className="h-3.5 w-3.5" />,
+  link: <GlobeIcon className="h-3.5 w-3.5" />,
+  ip: <TreeStructureIcon className="h-3.5 w-3.5" />,
+  credential: <LockIcon className="h-3.5 w-3.5" />,
+  other: <DotsThreeIcon className="h-3.5 w-3.5" />,
 };
 
 export default function Customers() {
@@ -432,7 +432,7 @@ export default function Customers() {
           <p className="text-sm text-muted-foreground mb-1">Base de clientes</p>
           <h1 className="text-4xl font-bold font-serif-display">Clientes</h1>
         </div>
-        <Button className="gap-2" onClick={openNew}><Plus className="h-4 w-4" /> Novo Cliente</Button>
+        <Button className="gap-2" onClick={openNew}><PlusIcon className="h-4 w-4" /> Novo Cliente</Button>
       </div>
 
       <Card className="border-border/60 bg-card/50 overflow-hidden">
@@ -448,12 +448,12 @@ export default function Customers() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-12"><Loader2 className="h-5 w-5 animate-spin inline mr-2" />Carregando...</TableCell></TableRow>}
+            {isLoading && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-12"><CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" />Carregando...</TableCell></TableRow>}
             {data?.map((c) => (
               <TableRow key={c.id} className="border-border/40 hover:bg-secondary/30 cursor-pointer" onClick={() => openView(c)}>
                 <TableCell>
                   <div className="h-8 w-8 rounded border border-border/40 bg-secondary/30 flex items-center justify-center overflow-hidden">
-                    {c.logoUrl ? <img src={c.logoUrl} alt="" className="h-full w-full object-cover" /> : <Building2 className="h-4 w-4 text-muted-foreground/40" />}
+                    {c.logoUrl ? <img src={c.logoUrl} alt="" className="h-full w-full object-cover" /> : <BuildingsIcon className="h-4 w-4 text-muted-foreground/40" />}
                   </div>
                 </TableCell>
                 <TableCell className="font-medium">{c.name}</TableCell>
@@ -519,7 +519,7 @@ export default function Customers() {
                         </div>
                       </div>
                       <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-destructive/70 hover:text-destructive" onClick={() => deleteAccessMutation.mutate(a.id)}>
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <TrashIcon className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   ))}
@@ -563,7 +563,7 @@ export default function Customers() {
                     </div>
                   </div>
                   <Button size="sm" onClick={() => createAccessMutation.mutate()} disabled={!accessLabel || !accessValue || createAccessMutation.isPending} className="gap-2">
-                    {createAccessMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                    {createAccessMutation.isPending ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <PlusIcon className="h-4 w-4" />}
                     Adicionar
                   </Button>
                 </div>
@@ -578,7 +578,7 @@ export default function Customers() {
                     <div key={sys.id} className="flex items-start justify-between rounded-lg border border-border/40 bg-secondary/20 px-3 py-2.5 text-sm gap-3">
                       <div className="flex items-start gap-2.5 min-w-0 flex-1">
                         <span className="mt-0.5 text-muted-foreground shrink-0">
-                          <Server className="h-4 w-4" />
+                          <HardDrivesIcon className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -614,7 +614,7 @@ export default function Customers() {
                           className="h-7 w-7 text-muted-foreground hover:text-foreground"
                           onClick={() => startEditSystem(sys)}
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimpleIcon className="h-3.5 w-3.5" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -622,7 +622,7 @@ export default function Customers() {
                           className="h-7 w-7 text-destructive/70 hover:text-destructive"
                           onClick={() => deleteSystemMutation.mutate(sys.id)}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <TrashIcon className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>
@@ -664,11 +664,11 @@ export default function Customers() {
                       className="gap-2"
                     >
                       {(createSystemMutation.isPending || updateSystemMutation.isPending) ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <CircleNotchIcon className="h-4 w-4 animate-spin" />
                       ) : editingSystem ? (
-                        <Pencil className="h-4 w-4" />
+                        <PencilSimpleIcon className="h-4 w-4" />
                       ) : (
-                        <Plus className="h-4 w-4" />
+                        <PlusIcon className="h-4 w-4" />
                       )}
                       {editingSystem ? "Atualizar" : "Adicionar"}
                     </Button>
@@ -693,7 +693,7 @@ export default function Customers() {
                           {user.avatarUrl ? (
                             <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
                           ) : (
-                            <User className="h-4 w-4 text-muted-foreground/40" />
+                            <UserIcon className="h-4 w-4 text-muted-foreground/40" />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -722,7 +722,7 @@ export default function Customers() {
                           className="h-7 w-7 text-muted-foreground hover:text-foreground"
                           onClick={() => startEditUser(user)}
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimpleIcon className="h-3.5 w-3.5" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -730,7 +730,7 @@ export default function Customers() {
                           className="h-7 w-7 text-destructive/70 hover:text-destructive"
                           onClick={() => deleteUserMutation.mutate(user.id)}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <TrashIcon className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>
@@ -778,11 +778,11 @@ export default function Customers() {
                       className="gap-2"
                     >
                       {(createUserMutation.isPending || updateUserMutation.isPending) ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <CircleNotchIcon className="h-4 w-4 animate-spin" />
                       ) : editingUser ? (
-                        <Pencil className="h-4 w-4" />
+                        <PencilSimpleIcon className="h-4 w-4" />
                       ) : (
-                        <Plus className="h-4 w-4" />
+                        <PlusIcon className="h-4 w-4" />
                       )}
                       {editingUser ? "Atualizar" : "Adicionar"}
                     </Button>
@@ -804,7 +804,7 @@ export default function Customers() {
                 <Button variant="outline" onClick={() => mode === "edit" ? setMode("view") : setOpen(false)}>Cancelar</Button>
                 {mode === "edit" && <Button variant="outline" onClick={handleSaveAsNew} disabled={isPending}>Novo</Button>}
                 <Button onClick={handleSave} disabled={!canSubmit(form) || isPending}>
-                  {isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+                  {isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
                 </Button>
               </>
             )}

@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Upload, Camera } from "lucide-react";
+import { CameraIcon, CircleNotchIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Profile() {
@@ -74,7 +74,7 @@ export default function Profile() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24 text-muted-foreground gap-2">
-        <Loader2 className="h-4 w-4 animate-spin" /> Carregando...
+        <CircleNotchIcon className="h-4 w-4 animate-spin" /> Carregando...
       </div>
     );
   }
@@ -101,7 +101,7 @@ export default function Profile() {
                 disabled={isUploading}
                 className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full bg-primary flex items-center justify-center hover:bg-primary/80 transition-colors"
               >
-                {isUploading ? <Loader2 className="h-3.5 w-3.5 text-primary-foreground animate-spin" /> : <Camera className="h-3.5 w-3.5 text-primary-foreground" />}
+                {isUploading ? <CircleNotchIcon className="h-3.5 w-3.5 text-primary-foreground animate-spin" /> : <CameraIcon className="h-3.5 w-3.5 text-primary-foreground" />}
               </button>
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
             </div>
@@ -134,7 +134,7 @@ export default function Profile() {
             disabled={saveMutation.isPending || isUploading || uploadError || !name.trim()}
             className="w-full"
           >
-            {saveMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar alterações"}
+            {saveMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar alterações"}
           </Button>
         </CardContent>
       </Card>

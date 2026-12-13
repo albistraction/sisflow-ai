@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { GitBranch, GitCommitHorizontal, GitPullRequest, Link2, Loader2 } from "lucide-react";
+import { CircleNotchIcon, GitBranchIcon, GitCommitIcon, GitPullRequestIcon, LinkSimpleIcon } from "@phosphor-icons/react";
 import type { ExternalRelation, Ticket } from "@/lib/api";
 import { aiApi, type AdoFieldDef, type AdoFormLayout } from "@/lib/ai";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -81,7 +81,7 @@ export function AdoFieldsSection({ ticket, defs, groups, loading }: { ticket: Ti
   const update = useAdoUpdate(ticket);
   const [showEmpty, setShowEmpty] = useState<Record<string, boolean>>({});
   const values = ticket.externalFields ?? {};
-  if (loading) return <p className="flex items-center gap-2 pl-[18px] text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />Lendo o formulário do Azure DevOps…</p>;
+  if (loading) return <p className="flex items-center gap-2 pl-[18px] text-xs text-muted-foreground"><CircleNotchIcon className="h-3.5 w-3.5 animate-spin" />Lendo o formulário do Azure DevOps…</p>;
   const byRef = new Map(defs.map((d) => [d.referenceName, d]));
   const row = (d: AdoFieldDef, label?: string) => <AdoField key={d.referenceName} def={d} label={label} value={values[d.referenceName]} saving={update.isPending} onSave={(v) => update.mutate({ [d.referenceName]: v })} />;
   const list = groups.length
@@ -229,10 +229,10 @@ export function DevelopmentLinks({ ticket }: { ticket: Ticket }) {
   if (!links.length) return null;
   const icon = (r: ExternalRelation) => {
     const t = r.title ?? "";
-    if (t.startsWith("Pull request")) return <GitPullRequest className="h-3.5 w-3.5" />;
-    if (t.startsWith("Branch")) return <GitBranch className="h-3.5 w-3.5" />;
-    if (t.startsWith("Commit")) return <GitCommitHorizontal className="h-3.5 w-3.5" />;
-    return <Link2 className="h-3.5 w-3.5" />;
+    if (t.startsWith("Pull request")) return <GitPullRequestIcon className="h-3.5 w-3.5" />;
+    if (t.startsWith("Branch")) return <GitBranchIcon className="h-3.5 w-3.5" />;
+    if (t.startsWith("Commit")) return <GitCommitIcon className="h-3.5 w-3.5" />;
+    return <LinkSimpleIcon className="h-3.5 w-3.5" />;
   };
   const shown = all ? links : links.slice(0, 6);
   return (

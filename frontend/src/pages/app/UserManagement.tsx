@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Trash2, UserPlus, Shield, ShieldCheck } from 'lucide-react';
+import { ShieldCheckIcon, ShieldIcon, TrashIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { api } from '@/lib/api';
 import { AdminOnly } from '@/components/ProtectedComponent';
 
@@ -150,8 +150,8 @@ export default function UserManagement() {
   };
 
   const getRoleIcon = (hierarchyLevel: number) => {
-    if (hierarchyLevel >= 3) return <ShieldCheck className="w-4 h-4" />;
-    if (hierarchyLevel >= 1) return <Shield className="w-4 h-4" />;
+    if (hierarchyLevel >= 3) return <ShieldCheckIcon className="w-4 h-4" />;
+    if (hierarchyLevel >= 1) return <ShieldIcon className="w-4 h-4" />;
     return null;
   };
 
@@ -175,7 +175,7 @@ export default function UserManagement() {
           <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
             <DialogTrigger asChild>
               <Button>
-                <UserPlus className="w-4 h-4 mr-2" />
+                <UserPlusIcon className="w-4 h-4 mr-2" />
                 Criar Usuário
               </Button>
             </DialogTrigger>
@@ -312,7 +312,7 @@ export default function UserManagement() {
                                   className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
                                   onClick={() => handleRemoveRole(user.id, role.id)}
                                 >
-                                  <Trash2 className="w-3 h-3" />
+                                  <TrashIcon className="w-3 h-3" />
                                 </Button>
                               </div>
                             ))

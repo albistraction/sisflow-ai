@@ -2,7 +2,7 @@ import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import { Loader2 } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -53,7 +53,7 @@ const AiRunners = lazy(() => import("./pages/app/ai/AiRunners.tsx"));
 const queryClient = new QueryClient();
 
 function RouteFallback() {
-  return <div className="grid min-h-[40vh] place-items-center"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando…</div></div>;
+  return <div className="grid min-h-[40vh] place-items-center"><div className="flex items-center gap-2 text-sm text-muted-foreground"><CircleNotchIcon className="h-4 w-4 animate-spin" />Carregando…</div></div>;
 }
 
 /** Renders children only for admins (hierarchy ≥ 3); redirects others to /app. */

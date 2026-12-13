@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, BookOpen, Loader2, Pencil, Trash2, Search } from "lucide-react";
+import { BookOpenIcon, CircleNotchIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 
@@ -89,12 +89,12 @@ export default function KnowledgeBase() {
           <h1 className="text-4xl font-bold font-serif-display">Base de Conhecimento</h1>
         </div>
         <Button className="gap-2" onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4" /> Novo Artigo
+          <PlusIcon className="h-4 w-4" /> Novo Artigo
         </Button>
       </div>
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           className="pl-9"
           placeholder="Buscar artigos..."
@@ -117,7 +117,7 @@ export default function KnowledgeBase() {
             {isLoading && (
               <TableRow>
                 <TableCell colSpan={4} className="text-center text-muted-foreground py-12">
-                  <Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
+                  <CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" /> Carregando...
                 </TableCell>
               </TableRow>
             )}
@@ -137,7 +137,7 @@ export default function KnowledgeBase() {
                 <TableCell>
                   <div className="flex gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(article)}>
-                      <Pencil className="h-4 w-4" />
+                      <PencilSimpleIcon className="h-4 w-4" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -146,7 +146,7 @@ export default function KnowledgeBase() {
                       onClick={() => deleteMutation.mutate(article.id)}
                       disabled={deleteMutation.isPending}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <TrashIcon className="h-4 w-4" />
                     </Button>
                   </div>
                 </TableCell>
@@ -157,7 +157,7 @@ export default function KnowledgeBase() {
                 <TableCell colSpan={4} className="py-16">
                   <div className="flex flex-col items-center gap-3 text-muted-foreground">
                     <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center">
-                      <BookOpen className="h-5 w-5" />
+                      <BookOpenIcon className="h-5 w-5" />
                     </div>
                     <p className="text-sm">Nenhum artigo encontrado.</p>
                   </div>
@@ -202,7 +202,7 @@ export default function KnowledgeBase() {
               onClick={() => createMutation.mutate({ title: newTitle, content: newContent, isPublished: newIsPublished })}
               disabled={!newTitle || !newContent || createMutation.isPending}
             >
-              {createMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+              {createMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -239,7 +239,7 @@ export default function KnowledgeBase() {
           </div>
           <DialogFooter>
             <Button onClick={handleUpdate} disabled={!editTitle || !editContent || updateMutation.isPending}>
-              {updateMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
+              {updateMutation.isPending ? <><CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />Salvando...</> : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>

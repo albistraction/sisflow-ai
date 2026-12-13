@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ExternalLink, FolderGit2, GitBranch, Laptop, Link2, Loader2, Plus, RefreshCw, Search, Server, Star, Trash2 } from "lucide-react";
+import { ArrowSquareOutIcon, ArrowsClockwiseIcon, CheckCircleIcon, CircleNotchIcon, FolderSimpleIcon, GitBranchIcon, HardDrivesIcon, LaptopIcon, LinkSimpleIcon, MagnifyingGlassIcon, PlusIcon, StarIcon, TrashIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   aiApi, errorMessage, PROVIDER_LABEL, settle,
@@ -56,7 +56,7 @@ function RepositoriesList() {
           <h2 className="font-semibold">Repositórios</h2>
           <p className="text-sm text-muted-foreground">Cada projeto tem seus repositórios; o play usa o padrão do projeto do card. O jeito mais rápido é rodar <code>sisflow-agent repos scan</code> na sua máquina.</p>
         </div>
-        <Button size="sm" onClick={() => setAdding(true)}><Plus className="mr-2 h-4 w-4" />Adicionar</Button>
+        <Button size="sm" onClick={() => setAdding(true)}><PlusIcon className="mr-2 h-4 w-4" />Adicionar</Button>
       </div>
       {isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
       {!isLoading && !repos.length && (
@@ -70,24 +70,24 @@ function RepositoriesList() {
           <div className="divide-y rounded-xl border bg-card">
             {g.items.map((r) => (
               <div key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-                <FolderGit2 className="h-4 w-4 text-muted-foreground" />
+                <FolderSimpleIcon className="h-4 w-4 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-1.5 font-medium">
                     {r.fullName}
                     <Badge variant="outline">{PROVIDER_LABEL[r.provider]}</Badge>
                     {r.isDefault && <Badge>padrão</Badge>}
-                    {r.pullRequestVia === "SERVER" && <Badge variant="secondary" title="O servidor abre o PR com o token salvo"><Server className="mr-1 h-3 w-3" />PR pelo servidor</Badge>}
-                    {r.pullRequestVia === "RUNNER" && <Badge variant="secondary" title="O runner abre o PR com o gh local"><Laptop className="mr-1 h-3 w-3" />PR pelo runner (gh)</Badge>}
+                    {r.pullRequestVia === "SERVER" && <Badge variant="secondary" title="O servidor abre o PR com o token salvo"><HardDrivesIcon className="mr-1 h-3 w-3" />PR pelo servidor</Badge>}
+                    {r.pullRequestVia === "RUNNER" && <Badge variant="secondary" title="O runner abre o PR com o gh local"><LaptopIcon className="mr-1 h-3 w-3" />PR pelo runner (gh)</Badge>}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">{r.host} · <GitBranch className="inline h-3 w-3" /> {r.defaultBranch}</p>
+                  <p className="truncate text-xs text-muted-foreground">{r.host} · <GitBranchIcon className="inline h-3 w-3" /> {r.defaultBranch}</p>
                 </div>
                 <Select value={r.projectId ?? ""} onValueChange={(v) => update.mutate({ id: r.id, body: { projectId: v } })}>
                   <SelectTrigger className="h-8 w-48 text-xs"><SelectValue placeholder="Ligar a um projeto" /></SelectTrigger>
                   <SelectContent>{projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.projectKey ? `${p.projectKey} · ` : ""}{p.name}</SelectItem>)}</SelectContent>
                 </Select>
-                {r.projectId && !r.isDefault && <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: r.id, body: { makeDefault: true } })}><Star className="mr-1 h-3.5 w-3.5" />Padrão</Button>}
-                {r.webUrl && <a href={r.webUrl} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground"><ExternalLink className="h-4 w-4" /></a>}
-                <Button size="icon" variant="ghost" onClick={() => remove.mutate(r.id)}><Trash2 className="h-4 w-4" /></Button>
+                {r.projectId && !r.isDefault && <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: r.id, body: { makeDefault: true } })}><StarIcon className="mr-1 h-3.5 w-3.5" />Padrão</Button>}
+                {r.webUrl && <a href={r.webUrl} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground"><ArrowSquareOutIcon className="h-4 w-4" /></a>}
+                <Button size="icon" variant="ghost" onClick={() => remove.mutate(r.id)}><TrashIcon className="h-4 w-4" /></Button>
               </div>
             ))}
           </div>
@@ -187,24 +187,24 @@ function AddRepositoryDialog({ open, onOpenChange, onDone }: { open: boolean; on
                 <SelectTrigger><SelectValue placeholder={sources.length ? "Escolha a conta Git ou conexão Azure DevOps" : "Cadastre uma conta Git ao lado"} /></SelectTrigger>
                 <SelectContent>{sources.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
               </Select>
-              {src?.runner && <p className="text-xs text-muted-foreground"><Laptop className="mr-1 inline h-3 w-3" />Esta conta é acessada pelo seu runner (gh local). Deixe o <code>sisflow-agent monitor</code> rodando numa máquina com acesso ao host.</p>}
+              {src?.runner && <p className="text-xs text-muted-foreground"><LaptopIcon className="mr-1 inline h-3 w-3" />Esta conta é acessada pelo seu runner (gh local). Deixe o <code>sisflow-agent monitor</code> rodando numa máquina com acesso ao host.</p>}
             </div>
           )}
           <TabsContent value="list" className="space-y-3">
             <Button variant="outline" className="w-full" disabled={!source || list.isPending} onClick={() => list.mutate()}>
-              {list.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+              {list.isPending ? <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" /> : <ArrowsClockwiseIcon className="mr-2 h-4 w-4" />}
               {waiting ? "Aguardando o runner…" : remote ? "Atualizar lista" : "Listar repositórios"}
             </Button>
             {remote && (
               <>
-                <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-8" placeholder="Filtrar" value={filter} onChange={(e) => setFilter(e.target.value)} /></div>
+                <div className="relative"><MagnifyingGlassIcon className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-8" placeholder="Filtrar" value={filter} onChange={(e) => setFilter(e.target.value)} /></div>
                 <div className="max-h-80 divide-y overflow-auto rounded-lg border">
                   {shown.map((r) => (
                     <div key={r.slug} className="flex items-center gap-3 px-3 py-2 text-sm">
                       <div className="min-w-0 flex-1"><p className="truncate font-medium">{r.fullName} {r.isPrivate && <Badge variant="outline" className="ml-1">privado</Badge>}</p>{r.description && <p className="truncate text-xs text-muted-foreground">{r.description}</p>}</div>
                       {r.linkedRepositoryId
-                        ? <Badge variant="secondary"><CheckCircle2 className="mr-1 h-3 w-3" />ligado</Badge>
-                        : <Button size="sm" variant="outline" disabled={link.isPending} onClick={() => link.mutate({ remoteUrl: r.cloneUrl || r.webUrl || "", defaultBranch: r.defaultBranch })}><Link2 className="mr-1 h-3.5 w-3.5" />Ligar</Button>}
+                        ? <Badge variant="secondary"><CheckCircleIcon className="mr-1 h-3 w-3" />ligado</Badge>
+                        : <Button size="sm" variant="outline" disabled={link.isPending} onClick={() => link.mutate({ remoteUrl: r.cloneUrl || r.webUrl || "", defaultBranch: r.defaultBranch })}><LinkSimpleIcon className="mr-1 h-3.5 w-3.5" />Ligar</Button>}
                     </div>
                   ))}
                   {!shown.length && <p className="p-6 text-center text-sm text-muted-foreground">Nenhum repositório.</p>}
@@ -219,13 +219,13 @@ function AddRepositoryDialog({ open, onOpenChange, onDone }: { open: boolean; on
             </div>
             {!source.startsWith("ado:") && <label className="flex items-center gap-2 text-sm"><Switch checked={isPrivate} onCheckedChange={setIsPrivate} />Privado</label>}
             <Button className="w-full" disabled={!source || !/^[A-Za-z0-9_.-]{1,100}$/.test(newName.trim()) || create.isPending} onClick={() => create.mutate()}>
-              {create.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{waiting ? "Aguardando o runner…" : "Criar e ligar"}
+              {create.isPending && <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />}{waiting ? "Aguardando o runner…" : "Criar e ligar"}
             </Button>
           </TabsContent>
           <TabsContent value="url" className="space-y-3">
             <div className="space-y-1.5"><Label className="text-xs">URL de clone</Label><Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://github.com/org/repo.git · git@github.empresa.com:time/api.git · https://dev.azure.com/org/proj/_git/repo" /></div>
             <Button className="w-full" disabled={!url.trim() || link.isPending} onClick={() => link.mutate({ remoteUrl: url.trim() }, { onSuccess: () => { setUrl(""); onOpenChange(false); } })}>
-              {link.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Ligar
+              {link.isPending && <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />}Ligar
             </Button>
           </TabsContent>
         </Tabs>
@@ -257,21 +257,21 @@ function GitAccounts() {
   return (
     <aside className="space-y-3">
       <div className="sf-panel space-y-3 p-4">
-        <div className="flex items-center justify-between"><h2 className="font-semibold">Minhas contas Git</h2><Button size="sm" variant="outline" onClick={() => setEditing({ name: "", host: "github.com", token: "" })}><Plus className="mr-1 h-3.5 w-3.5" />Conta</Button></div>
+        <div className="flex items-center justify-between"><h2 className="font-semibold">Minhas contas Git</h2><Button size="sm" variant="outline" onClick={() => setEditing({ name: "", host: "github.com", token: "" })}><PlusIcon className="mr-1 h-3.5 w-3.5" />Conta</Button></div>
         <p className="text-xs text-muted-foreground">github.com: o token fica criptografado e o servidor lista repositórios e abre PRs. GitHub Enterprise na VPN: nada é salvo; o seu runner faz tudo com o <code>gh</code> local. Dá para ter mais de uma conta no mesmo host, com nomes diferentes, e escolher em <b>Máquinas</b> qual cada runner usa.</p>
         <div className="divide-y rounded-lg border">
           {accounts.map((a: GitAccountView) => (
             <div key={a.id} className="flex items-center gap-2 px-3 py-2 text-sm">
-              {a.executor === "SERVER" ? <Server className="h-4 w-4 text-muted-foreground" /> : <Laptop className="h-4 w-4 text-muted-foreground" />}
+              {a.executor === "SERVER" ? <HardDrivesIcon className="h-4 w-4 text-muted-foreground" /> : <LaptopIcon className="h-4 w-4 text-muted-foreground" />}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{a.name}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {a.executor === "RUNNER" ? `via runner · gh auth login --hostname ${a.host}` : a.verified ? `✔ ${a.login}` : a.hasToken ? errorMessage(a.lastError ?? "não verificado") : "sem token (PR pelo gh do runner)"}
                 </p>
               </div>
-              {a.executor === "SERVER" && <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => test.mutate(a.id)}><RefreshCw className="h-3.5 w-3.5" /></Button>}
+              {a.executor === "SERVER" && <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => test.mutate(a.id)}><ArrowsClockwiseIcon className="h-3.5 w-3.5" /></Button>}
               <Button size="sm" variant="ghost" className="h-7" onClick={() => setEditing({ id: a.id, name: a.name, host: a.host, token: "" })}>Editar</Button>
-              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => remove.mutate(a.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => remove.mutate(a.id)}><TrashIcon className="h-3.5 w-3.5" /></Button>
             </div>
           ))}
           {!accounts.length && <p className="p-4 text-center text-xs text-muted-foreground">Nenhuma conta. Contas de GitHub Enterprise também são criadas pelo <code>repos scan</code>.</p>}
@@ -292,7 +292,7 @@ function GitAccounts() {
             ) : (
               <p className="rounded-md bg-secondary/60 p-3 text-xs">Hosts fora do github.com são acessados pelo runner, que pode estar na VPN. Na máquina do trabalho rode <code>gh auth login --hostname {editing.host || "github.empresa.com"}</code> e mantenha o <code>sisflow-agent monitor</code> aberto.</p>
             )}
-            <Button className="w-full" disabled={!editing.host.trim() || save.isPending} onClick={() => save.mutate()}>{save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Salvar</Button>
+            <Button className="w-full" disabled={!editing.host.trim() || save.isPending} onClick={() => save.mutate()}>{save.isPending && <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />}Salvar</Button>
           </div>}
         </DialogContent>
       </Dialog>

@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, FolderGit2, Loader2, Github } from "lucide-react";
+import { CircleNotchIcon, FolderSimpleIcon, GithubLogoIcon, PlusIcon } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -181,7 +181,7 @@ export default function Projects() {
           <h1 className="text-4xl font-bold font-serif-display">Projetos</h1>
         </div>
         <Button className="gap-2" onClick={openNew}>
-          <Plus className="h-4 w-4" /> Novo Projeto
+          <PlusIcon className="h-4 w-4" /> Novo Projeto
         </Button>
       </div>
 
@@ -200,7 +200,7 @@ export default function Projects() {
             {isLoading && (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground py-12">
-                  <Loader2 className="h-5 w-5 animate-spin inline mr-2" />
+                  <CircleNotchIcon className="h-5 w-5 animate-spin inline mr-2" />
                   Carregando...
                 </TableCell>
               </TableRow>
@@ -212,7 +212,7 @@ export default function Projects() {
                 <TableCell className="text-muted-foreground text-sm">
                   {p.githubOwner && p.githubRepository ? (
                     <div className="flex items-center gap-1.5">
-                      <Github className="h-3.5 w-3.5" />
+                      <GithubLogoIcon className="h-3.5 w-3.5" />
                       <span className="font-mono">{p.githubOwner}/{p.githubRepository}</span>
                     </div>
                   ) : (
@@ -249,7 +249,7 @@ export default function Projects() {
                 <TableCell colSpan={5} className="py-16">
                   <div className="flex flex-col items-center gap-3 text-muted-foreground">
                     <div className="h-12 w-12 rounded-full bg-secondary/60 flex items-center justify-center">
-                      <FolderGit2 className="h-5 w-5" />
+                      <FolderSimpleIcon className="h-5 w-5" />
                     </div>
                     <p className="text-sm">Nenhum projeto cadastrado.</p>
                   </div>
@@ -327,7 +327,7 @@ export default function Projects() {
 
             <div className="border-t border-border/60 pt-4 space-y-4">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <Github className="h-4 w-4" />
+                <GithubLogoIcon className="h-4 w-4" />
                 <span>Integração GitHub</span>
               </div>
 
@@ -401,7 +401,7 @@ export default function Projects() {
                   Editar
                 </Button>
                 <Button variant="destructive" onClick={() => selected && deleteMutation.mutate(selected.id)} disabled={deleteMutation.isPending}>
-                  {deleteMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                  {deleteMutation.isPending ? <CircleNotchIcon className="h-4 w-4 animate-spin mr-2" /> : null}
                   Excluir
                 </Button>
               </>
@@ -414,7 +414,7 @@ export default function Projects() {
                 <Button onClick={handleSave} disabled={!canSubmit(form) || isPending}>
                   {isPending ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      <CircleNotchIcon className="h-4 w-4 animate-spin mr-2" />
                       Salvando...
                     </>
                   ) : (

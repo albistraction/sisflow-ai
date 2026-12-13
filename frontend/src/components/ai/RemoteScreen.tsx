@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ClipboardPaste, Expand, Loader2, MousePointer2, MousePointerClick, PlugZap, RotateCcw } from "lucide-react";
+import { ArrowCounterClockwiseIcon, ArrowsOutIcon, CircleNotchIcon, ClipboardTextIcon, CursorClickIcon, CursorIcon, PlugIcon } from "@phosphor-icons/react";
 import { screenAnswer, type RunnerView } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -124,18 +124,18 @@ export function RemoteScreenDialog({ runner, open, onOpenChange }: { runner: Run
           <DialogTitle className="flex items-center gap-2 text-sm">
             {runner.name}
             <span className={`rounded px-1.5 py-0.5 text-[11px] font-normal ${phase === "connected" ? "bg-emerald-100 text-emerald-800" : phase === "failed" ? "bg-red-100 text-red-800" : "bg-muted text-muted-foreground"}`}>
-              {phase !== "connected" && phase !== "failed" && phase !== "closed" && <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />}
+              {phase !== "connected" && phase !== "failed" && phase !== "closed" && <CircleNotchIcon className="mr-1 inline h-3 w-3 animate-spin" />}
               {PHASE_LABEL[phase]}
             </span>
           </DialogTitle>
           <div className="flex flex-wrap gap-1.5">
             <Button size="sm" variant={control ? "secondary" : "ghost"} onClick={() => { releaseKeys(); setControl(!control); }} title="Alternar entre controlar e só ver">
-              {control ? <MousePointerClick className="mr-1.5 h-3.5 w-3.5" /> : <MousePointer2 className="mr-1.5 h-3.5 w-3.5" />}{control ? "Controlando" : "Só vendo"}
+              {control ? <CursorClickIcon className="mr-1.5 h-3.5 w-3.5" /> : <CursorIcon className="mr-1.5 h-3.5 w-3.5" />}{control ? "Controlando" : "Só vendo"}
             </Button>
-            <Button size="sm" variant="ghost" disabled={phase !== "connected"} onClick={() => setPaste("")}><ClipboardPaste className="mr-1.5 h-3.5 w-3.5" />Colar texto</Button>
-            <Button size="sm" variant="ghost" onClick={() => boxRef.current?.requestFullscreen?.()}><Expand className="mr-1.5 h-3.5 w-3.5" />Tela cheia</Button>
-            {(phase === "failed" || phase === "closed") && <Button size="sm" variant="ghost" onClick={() => setAttempt((n) => n + 1)}><RotateCcw className="mr-1.5 h-3.5 w-3.5" />Tentar de novo</Button>}
-            <Button size="sm" variant="ghost" onClick={() => { hangUp(); onOpenChange(false); }}><PlugZap className="mr-1.5 h-3.5 w-3.5" />Desconectar</Button>
+            <Button size="sm" variant="ghost" disabled={phase !== "connected"} onClick={() => setPaste("")}><ClipboardTextIcon className="mr-1.5 h-3.5 w-3.5" />Colar texto</Button>
+            <Button size="sm" variant="ghost" onClick={() => boxRef.current?.requestFullscreen?.()}><ArrowsOutIcon className="mr-1.5 h-3.5 w-3.5" />Tela cheia</Button>
+            {(phase === "failed" || phase === "closed") && <Button size="sm" variant="ghost" onClick={() => setAttempt((n) => n + 1)}><ArrowCounterClockwiseIcon className="mr-1.5 h-3.5 w-3.5" />Tentar de novo</Button>}
+            <Button size="sm" variant="ghost" onClick={() => { hangUp(); onOpenChange(false); }}><PlugIcon className="mr-1.5 h-3.5 w-3.5" />Desconectar</Button>
           </div>
         </DialogHeader>
         <div
@@ -181,7 +181,7 @@ export function RemoteScreenDialog({ runner, open, onOpenChange }: { runner: Run
           <video ref={videoRef} autoPlay muted playsInline className="h-full w-full object-contain" />
           {phase !== "connected" && (
             <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white/80">
-              {phase === "failed" ? <p className="max-w-lg">{error}</p> : <p className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />{PHASE_LABEL[phase]}</p>}
+              {phase === "failed" ? <p className="max-w-lg">{error}</p> : <p className="flex items-center gap-2"><CircleNotchIcon className="h-4 w-4 animate-spin" />{PHASE_LABEL[phase]}</p>}
             </div>
           )}
         </div>

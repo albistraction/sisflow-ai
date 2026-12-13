@@ -2,11 +2,7 @@ import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useQuery } from "@tanstack/react-query";
-import {
-  BarChart3, BookOpen, Bot, Check, MonitorSmartphone, SlidersHorizontal, Boxes, ChevronDown, ChevronsLeft, ChevronsRight, CircleDot, Clock3, Columns3,
-  FolderGit2, GitBranch, Headphones, LayoutDashboard, LibraryBig, ListTodo, ListTree,
-  Rocket, Settings2, Shield, Tags, Timer, Users, UsersRound, Workflow,
-} from "lucide-react";
+import { BookOpenIcon, BooksIcon, CaretDoubleLeftIcon, CaretDoubleRightIcon, CaretDownIcon, ChartBarIcon, CheckIcon, ClockIcon, CubeIcon, DevicesIcon, FlowArrowIcon, FolderSimpleIcon, GearSixIcon, GitBranchIcon, HeadsetIcon, KanbanIcon, ListChecksIcon, RadioButtonIcon, RobotIcon, RocketLaunchIcon, ShieldIcon, SlidersHorizontalIcon, SquaresFourIcon, TagIcon, TimerIcon, TreeStructureIcon, UsersIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { api } from "@/lib/api";
 import { useCurrentProject } from "@/lib/currentProject";
@@ -17,71 +13,71 @@ import { AdminOnly, ModeratorOrAbove, ProtectedComponent } from "@/components/Pr
 type NavigationItem = {
   title: string;
   url: string;
-  icon: typeof LayoutDashboard;
+  icon: typeof SquaresFourIcon;
   end?: boolean;
   adminOnly?: boolean;
   moderatorOnly?: boolean;
 };
-/** A hub group as in the Azure DevOps navigation: a coloured icon, and its hubs listed under it while it is open. */
-type HubGroup = { label: string; icon: typeof LayoutDashboard; color: string; items: NavigationItem[]; gate?: "member" | "moderator" | "admin" };
+/** A hub group as in the Azure DevOps navigation: an icon, and its hubs listed under it while it is open. */
+type HubGroup = { label: string; icon: typeof SquaresFourIcon; items: NavigationItem[]; gate?: "member" | "moderator" | "admin" };
 
 const hubGroups: HubGroup[] = [
-  { label: "Início", icon: LayoutDashboard, color: "#0078d4", items: [{ title: "Início", url: "/app", icon: LayoutDashboard, end: true }] },
+  { label: "Início", icon: SquaresFourIcon, items: [{ title: "Início", url: "/app", icon: SquaresFourIcon, end: true }] },
   {
-    label: "Planejar", icon: Columns3, color: "#009f7f",
+    label: "Planejar", icon: KanbanIcon,
     items: [
-      { title: "Boards", url: "/app/board", icon: Columns3 },
-      { title: "Backlogs", url: "/app/backlog", icon: ListTree },
-      { title: "Sprints", url: "/app/sprints", icon: Timer },
-      { title: "Roadmap", url: "/app/roadmap", icon: Boxes },
+      { title: "Boards", url: "/app/board", icon: KanbanIcon },
+      { title: "Backlogs", url: "/app/backlog", icon: TreeStructureIcon },
+      { title: "Sprints", url: "/app/sprints", icon: TimerIcon },
+      { title: "Roadmap", url: "/app/roadmap", icon: CubeIcon },
     ],
   },
   {
-    label: "Executar", icon: ListTodo, color: "#d83b01",
+    label: "Executar", icon: ListChecksIcon,
     items: [
-      { title: "Work items", url: "/app/tickets", icon: CircleDot },
-      { title: "Meu trabalho", url: "/app/queue", icon: ListTodo },
-      { title: "Timesheet", url: "/app/timesheet", icon: Clock3 },
+      { title: "Work items", url: "/app/tickets", icon: RadioButtonIcon },
+      { title: "Meu trabalho", url: "/app/queue", icon: ListChecksIcon },
+      { title: "Timesheet", url: "/app/timesheet", icon: ClockIcon },
     ],
   },
   {
-    label: "Esteira de IA", icon: Bot, color: "#8764b8",
+    label: "Esteira de IA", icon: RobotIcon,
     items: [
-      { title: "Runs de IA", url: "/app/ai", icon: Bot, end: true },
-      { title: "Máquinas", url: "/app/ai/machines", icon: MonitorSmartphone },
-      { title: "Configurar IA", url: "/app/ai/settings", icon: SlidersHorizontal },
+      { title: "Runs de IA", url: "/app/ai", icon: RobotIcon, end: true },
+      { title: "Máquinas", url: "/app/ai/machines", icon: DevicesIcon },
+      { title: "Configurar IA", url: "/app/ai/settings", icon: SlidersHorizontalIcon },
     ],
   },
   {
-    label: "Operar", icon: Rocket, color: "#0078d4",
+    label: "Operar", icon: RocketLaunchIcon,
     items: [
-      { title: "Suporte", url: "/app/support", icon: Headphones },
-      { title: "Entregas", url: "/app/delivery", icon: Rocket },
-      { title: "Relatórios", url: "/app/reports", icon: BarChart3 },
+      { title: "Suporte", url: "/app/support", icon: HeadsetIcon },
+      { title: "Entregas", url: "/app/delivery", icon: RocketLaunchIcon },
+      { title: "Relatórios", url: "/app/reports", icon: ChartBarIcon },
     ],
   },
   {
-    label: "Organização", icon: UsersRound, color: "#c239b3", gate: "member",
+    label: "Organização", icon: UsersThreeIcon, gate: "member",
     items: [
-      { title: "Projetos", url: "/app/projects", icon: FolderGit2, adminOnly: true },
-      { title: "Clientes", url: "/app/customers", icon: Users, adminOnly: true },
-      { title: "Sistemas", url: "/app/systems", icon: Boxes, adminOnly: true },
-      { title: "Times", url: "/app/teams", icon: UsersRound, moderatorOnly: true },
-      { title: "SLAs", url: "/app/slas", icon: Clock3, moderatorOnly: true },
-      { title: "Grupos", url: "/app/groups", icon: Workflow, moderatorOnly: true },
+      { title: "Projetos", url: "/app/projects", icon: FolderSimpleIcon, adminOnly: true },
+      { title: "Clientes", url: "/app/customers", icon: UsersIcon, adminOnly: true },
+      { title: "Sistemas", url: "/app/systems", icon: CubeIcon, adminOnly: true },
+      { title: "Times", url: "/app/teams", icon: UsersThreeIcon, moderatorOnly: true },
+      { title: "SLAs", url: "/app/slas", icon: ClockIcon, moderatorOnly: true },
+      { title: "Grupos", url: "/app/groups", icon: FlowArrowIcon, moderatorOnly: true },
     ],
   },
   {
-    label: "Configurações", icon: Settings2, color: "#69797e", gate: "moderator",
+    label: "Configurações", icon: GearSixIcon, gate: "moderator",
     items: [
-      { title: "Fluxos e status", url: "/app/settings/statuses", icon: Workflow, moderatorOnly: true },
-      { title: "Prioridades", url: "/app/settings/priorities", icon: CircleDot, moderatorOnly: true },
-      { title: "Tipos de item", url: "/app/settings/types", icon: Settings2, moderatorOnly: true },
-      { title: "Labels", url: "/app/settings/labels", icon: Tags, moderatorOnly: true },
-      { title: "Git, Jenkins e CI/CD", url: "/app/settings/integrations", icon: GitBranch, adminOnly: true },
+      { title: "Fluxos e status", url: "/app/settings/statuses", icon: FlowArrowIcon, moderatorOnly: true },
+      { title: "Prioridades", url: "/app/settings/priorities", icon: RadioButtonIcon, moderatorOnly: true },
+      { title: "Tipos de item", url: "/app/settings/types", icon: GearSixIcon, moderatorOnly: true },
+      { title: "Labels", url: "/app/settings/labels", icon: TagIcon, moderatorOnly: true },
+      { title: "Git, Jenkins e CI/CD", url: "/app/settings/integrations", icon: GitBranchIcon, adminOnly: true },
     ],
   },
-  { label: "Acesso e permissões", icon: Shield, color: "#69797e", gate: "admin", items: [{ title: "Acesso e permissões", url: "/app/admin/permissions", icon: Shield, adminOnly: true }] },
+  { label: "Acesso e permissões", icon: ShieldIcon, gate: "admin", items: [{ title: "Acesso e permissões", url: "/app/admin/permissions", icon: ShieldIcon, adminOnly: true }] },
 ];
 
 const isActive = (item: NavigationItem, pathname: string) => pathname === item.url || (!item.end && pathname.startsWith(`${item.url}/`));
@@ -111,7 +107,7 @@ function Group({ group, collapsed, pathname }: { group: HubGroup; collapsed: boo
   const [chosen, setChosen] = useState<boolean>();
   const open = !single && (chosen ?? active);
   const inside = <>
-    <span className={ICON}><group.icon className="h-5 w-5" style={{ color: group.color }} aria-hidden="true" /></span>
+    <span className={ICON}><group.icon className={`h-5 w-5 ${active ? "text-sidebar-foreground" : "text-sidebar-foreground/70"}`} weight={active ? "fill" : "regular"} aria-hidden="true" /></span>
     {!collapsed && <span className="truncate pr-1">{group.label}</span>}
   </>;
   const content = (
@@ -137,7 +133,7 @@ export function AppSidebar() {
   const { data: projects = [] } = useQuery({ queryKey: ["projects"], queryFn: api.listProjects, staleTime: 60_000 });
   const [currentProjectId, setCurrentProject] = useCurrentProject();
   const currentProject = projects.find((project) => project.id === currentProjectId);
-  const Collapse = collapsed ? ChevronsRight : ChevronsLeft;
+  const Collapse = collapsed ? CaretDoubleRightIcon : CaretDoubleLeftIcon;
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -155,19 +151,19 @@ export function AppSidebar() {
               </span>
               {!collapsed && <>
                 <span className="min-w-0 flex-1 truncate font-bold">{currentProject?.name ?? "Todos os projetos"}</span>
-                <ChevronDown className="mx-3 h-3.5 w-3.5 shrink-0 text-sidebar-foreground/60" />
+                <CaretDownIcon className="mx-3 h-3.5 w-3.5 shrink-0 text-sidebar-foreground/60" />
               </>}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="max-h-[70vh] w-64 overflow-y-auto">
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Filtra board, itens, backlog e sprints</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => setCurrentProject("all")} className="gap-2">
-              <Check className={`h-3.5 w-3.5 ${!currentProject ? "opacity-100" : "opacity-0"}`} />Todos os projetos
+              <CheckIcon className={`h-3.5 w-3.5 ${!currentProject ? "opacity-100" : "opacity-0"}`} />Todos os projetos
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {projects.filter((p) => p.status !== "archived").map((p) => (
               <DropdownMenuItem key={p.id} onClick={() => setCurrentProject(p.id)} className="gap-2">
-                <Check className={`h-3.5 w-3.5 shrink-0 ${currentProject?.id === p.id ? "opacity-100" : "opacity-0"}`} />
+                <CheckIcon className={`h-3.5 w-3.5 shrink-0 ${currentProject?.id === p.id ? "opacity-100" : "opacity-0"}`} />
                 <span className="w-20 shrink-0 truncate font-mono text-[11px] text-muted-foreground">{p.projectKey}</span>
                 <span className="truncate">{p.name}</span>
               </DropdownMenuItem>
@@ -185,8 +181,8 @@ export function AppSidebar() {
 
       <SidebarFooter className="gap-0 p-0">
         <Separator />
-        <Hub item={{ title: "Documentação", url: "/app/docs", icon: BookOpen }} collapsed={collapsed} pathname={pathname} />
-        <Hub item={{ title: "Base de conhecimento", url: "/app/knowledge-base", icon: LibraryBig }} collapsed={collapsed} pathname={pathname} />
+        <Hub item={{ title: "Documentação", url: "/app/docs", icon: BookOpenIcon }} collapsed={collapsed} pathname={pathname} />
+        <Hub item={{ title: "Base de conhecimento", url: "/app/knowledge-base", icon: BooksIcon }} collapsed={collapsed} pathname={pathname} />
         <div className={`flex items-center py-1 ${collapsed ? "flex-col gap-1" : "pl-2 pr-1"}`}>
           <div className="min-w-0 flex-1"><ThemeToggle collapsed={collapsed} /></div>
           <button type="button" onClick={toggleSidebar} aria-label={collapsed ? "Expandir o menu" : "Recolher o menu"} title={collapsed ? "Expandir o menu" : "Recolher o menu"}
