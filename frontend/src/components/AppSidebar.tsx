@@ -192,9 +192,9 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="gap-0 p-0">
-        {/* Centred in the bar; collapsed, the mark alone fits the 48px column. */}
-        <Link to="/app" className={cn("flex items-center justify-center overflow-hidden", collapsed ? "h-14" : "h-[68px]")}>
-          <Logo markOnly={collapsed} height={collapsed ? 28 : 40} wordScale={1} className="text-sidebar-accent-foreground" />
+        {/* Centred, at the proportions of a top-bar logo (about 24px tall); collapsed, the mark alone fits the 48px column. */}
+        <Link to="/app" className="flex h-14 items-center justify-center overflow-hidden">
+          <Logo markOnly={collapsed} height={collapsed ? 28 : 24} wordScale={1.1} className="text-sidebar-accent-foreground" />
         </Link>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

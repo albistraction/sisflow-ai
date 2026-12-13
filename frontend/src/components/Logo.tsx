@@ -43,7 +43,7 @@ function LogoMark({ size }: { size: number }) {
 export function Logo({ markOnly = false, height = 24, wordScale = 0.66, className = "" }: { markOnly?: boolean; height?: number; wordScale?: number; className?: string }) {
   const bigWord = wordScale > 0.8;
   return (
-    <span role="img" aria-label="Sisflow" className={`inline-flex shrink-0 ${bigWord ? "items-center" : "items-end"} ${className}`} style={{ height, gap: Math.round(height * 0.24) }}>
+    <span role="img" aria-label="Sisflow" className={`inline-flex shrink-0 ${bigWord ? "items-center" : "items-end"} ${className}`} style={{ height, gap: Math.round(height * (bigWord ? 0.15 : 0.24)) }}>
       <LogoMark size={height} />
       {!markOnly && (
         <span aria-hidden="true" className="font-semibold" style={{ fontSize: Math.round(height * wordScale), lineHeight: bigWord ? 1 : 0.8, letterSpacing: "-0.02em", paddingBottom: bigWord ? Math.round(height * 0.06) : Math.round(height * 0.27) }}>
