@@ -5,6 +5,9 @@ import path from "node:path";
 import { createClient, sleep } from "./api.js";
 import { assertInside } from "./kb/files.js";
 
+/** Where documentation work may look: this repository and SisFlow, never other projects on the machine. */
+const KB_SCOPE = "Escopo: trabalhe só com ESTE repositório e com as ferramentas sisflow_kb_*. Não leia outros projetos, pastas ou repositórios da máquina (podem ser de outros clientes); o formato de qualquer arquivo da KB vem deste modelo.";
+
 const text = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const PERMISSION_MODES = ["acceptEdits", "auto", "plan", "manual", "dontAsk", "bypassPermissions"];
 const DEFAULT_ALLOWED_TOOLS = "Read,Edit,Write,Glob,Grep,Bash,TodoWrite,WebFetch"; // same as the built-in templates
@@ -167,15 +170,17 @@ export async function startMcp(config) {
   const kb = async () => (await import("./kb/project.js")).kbContext(process.cwd(), api);
 
   tool("sisflow_kb_template", "Modelo de documentação do projeto (tipos de documento, onde ficam, frontmatter, seções e regras) com os exemplos, e a pasta da KB no repositório. Leia antes de escrever documentação. part=schema-spec ou recipe-spec devolve a especificação do schema canônico do banco ou da receita de fonte.",
-    { part: z.enum(["template", "schema-spec", "recipe-spec"]).optional() },
+    { part: z.enum(["template", "schema-spec", "recipe-spec", "config"]).optional() },
     async ({ part }) => {
       const { loadTemplate, specText } = await import("./kb/template.js");
+      const { kbConfigText } = await import("./kb/init.js");
+      if (part === "config") return text(`Formato de .sisflow/kb.yml (preencha modules e databases com o que achar NESTE repositório):\n\n${kbConfigText()}\n${KB_SCOPE}`);
       if (part === "schema-spec" || part === "recipe-spec") return text(specText(part.split("-")[0]));
       const { kbContext } = await import("./kb/project.js");
       const ctx = await kbContext(process.cwd()).catch(() => null);
       const tpl = loadTemplate(ctx?.config.template, ctx?.repoDir);
       const examples = Object.entries(tpl.examples).map(([f, c]) => `\n## Exemplo: ${f}\n\n${c}`).join("\n");
-      return text(`Pasta da KB: ${ctx?.root || "docs/kb"} (no repositório)\nModelo: ${tpl.id} (${tpl.source})\n\n${tpl.text}\n${examples}`);
+      return text(`Pasta da KB: ${ctx?.root || "docs/kb"} (no repositório)\nModelo: ${tpl.id} (${tpl.source})\n${KB_SCOPE}\n\n${tpl.text}\n${examples}\n\n## Formato de .sisflow/kb.yml\n\n\`\`\`yaml\n${kbConfigText(ctx?.config.template, ctx?.root)}\`\`\``);
     });
 
   tool("sisflow_kb_search", "Busca na base de conhecimento do projeto (título, caminho e conteúdo). all=true busca em todos os projetos que o token alcança. Use para achar documentação existente antes de escrever ou para entender uma parte do sistema.",

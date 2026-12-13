@@ -71,6 +71,7 @@ public class KbWorkflows {
 
     static final String RULES = """
             Regras da base de conhecimento (valem para todos os passos):
+            - Trabalhe só com este repositório e com as ferramentas sisflow_kb_*. Não leia outros projetos, pastas ou repositórios da máquina (podem ser de outros clientes).
             - O padrão de escrita vem do modelo do projeto: chame sisflow_kb_template e siga as seções, o frontmatter e as regras dele. Os exemplos do modelo mostram o tom.
             - A documentação fica no repositório, na pasta informada por sisflow_kb_template (padrão docs/kb). Escreva os arquivos .md ali; o SisFlow espelha a main.
             - Antes de escrever, procure o que já existe: sisflow_kb_search e a pasta da KB. Atualize em vez de duplicar.
@@ -89,7 +90,7 @@ public class KbWorkflows {
                - README.md (visão geral) com o que já se sabe do produto, linkando a doc existente;
                - glossary.md com termos de negócio e abreviações de nomes que aparecem no código e no banco;
                - modules/<modulo>.md, um por área do sistema, com "covers" (globs do código de cada módulo).
-            4. Crie .sisflow/kb.yml (se não existir) com: template, root da KB, os módulos e seus covers, e as fontes do banco que encontrar (migrations, ORM, DDL, dicionário próprio).
+            4. Crie .sisflow/kb.yml (se não existir), no formato que sisflow_kb_template mostra (ou part=config), com: template, root da KB, os módulos e seus covers, e as fontes do banco que encontrar (migrations, ORM, DDL, dicionário próprio).
             5. Resuma em até 15 linhas: o que existia, o que foi criado e as lacunas.
             """;
 

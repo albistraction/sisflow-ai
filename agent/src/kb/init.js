@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { stringify } from "yaml";
-import { KB_CONFIG, readKbConfig } from "./project.js";
+import { DEFAULT_TEMPLATE, KB_CONFIG, readKbConfig } from "./project.js";
 import { loadTemplate } from "./template.js";
 
 /** A new document of a template type: frontmatter, title and every section with its guidance as a placeholder. */
@@ -32,24 +32,7 @@ export function initKb(repoDir, { name, template = "sisflow/padrao@1", root, act
   };
   const cfgExists = fs.existsSync(path.join(repoDir, KB_CONFIG));
   if (!cfgExists) {
-    write(KB_CONFIG, `# Base de conhecimento do projeto (SisFlow). Lido pelo sisflow-agent, pelas esteiras e pela Action.
-template: ${template}
-root: ${root || "docs/kb"}
-# projectId: <uuid>   # opcional: o projeto no SisFlow (padrão: o projeto ligado ao repositório)
-
-# Módulos: área do sistema → globs do código. Liga um PR aos documentos que ele afeta.
-modules: {}
-#  faturamento:
-#    covers: ["src/**/faturamento/**", "src/**/billing/**"]
-
-# Fontes do schema do banco (uma ou várias por banco). Veja docs/kb/SPEC.md no SisFlow.
-databases: {}
-#  principal:
-#    engine: postgres
-#    sources:
-#      - { type: migrations, tool: flyway, path: src/main/resources/db/migration }
-#      - { type: custom, adapter: .sisflow/kb/adapters/meu-formato, input: "estrutura/**/*.xml" }
-`);
+    write(KB_CONFIG, kbConfigText(template, root));
   }
   const cfg = readKbConfig(repoDir);
   const tpl = loadTemplate(cfg.template, repoDir);
@@ -179,3 +162,25 @@ console.log(\`SisFlow KB: \${r.created} novo(s), \${r.updated} atualizado(s), \$
 if (r.conflicts.length) console.log(\`::warning::Editados no SisFlow e ainda não exportados (mantidos lá): \${r.conflicts.join(", ")}\`);
 if (r.invalid.length) console.log(\`::warning::Caminhos inválidos ignorados: \${r.invalid.join(", ")}\`);
 `;
+
+/** The .sisflow/kb.yml written by kb init: also the format shown to the agent (sisflow_kb_template part=config). */
+export function kbConfigText(template = DEFAULT_TEMPLATE, root = "docs/kb") {
+  return `# Base de conhecimento do projeto (SisFlow). Lido pelo sisflow-agent, pelas esteiras e pela Action.
+template: ${template}
+root: ${root || "docs/kb"}
+# projectId: <uuid>   # opcional: o projeto no SisFlow (padrão: o projeto ligado ao repositório)
+
+# Módulos: área do sistema → globs do código. Liga um PR aos documentos que ele afeta.
+modules: {}
+#  faturamento:
+#    covers: ["src/**/faturamento/**", "src/**/billing/**"]
+
+# Fontes do schema do banco (uma ou várias por banco). Veja docs/kb/SPEC.md no SisFlow.
+databases: {}
+#  principal:
+#    engine: postgres
+#    sources:
+#      - { type: migrations, tool: flyway, path: src/main/resources/db/migration }
+#      - { type: custom, adapter: .sisflow/kb/adapters/meu-formato, input: "estrutura/**/*.xml" }
+`;
+}
