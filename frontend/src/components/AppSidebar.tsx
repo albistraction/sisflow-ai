@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useQuery } from "@tanstack/react-query";
@@ -108,9 +108,39 @@ function Hub({ item, collapsed, pathname, nested = false }: { item: NavigationIt
       {!collapsed && <span className="truncate pr-1">{item.title}</span>}
     </NavLink>
   );
-  if (item.adminOnly) return <AdminOnly>{link}</AdminOnly>;
-  if (item.moderatorOnly) return <ModeratorOrAbove>{link}</ModeratorOrAbove>;
-  return link;
+  return gated(item, link);
+}
+
+function gated(item: NavigationItem, node: ReactNode) {
+  if (item.adminOnly) return <AdminOnly>{node}</AdminOnly>;
+  if (item.moderatorOnly) return <ModeratorOrAbove>{node}</ModeratorOrAbove>;
+  return node;
+}
+
+/**
+ * The collapsed bar shows only the group icons. As in Azure DevOps, clicking one opens its hubs in a panel to the
+ * right of the bar, with their names, instead of stacking more bare icons under it.
+ */
+function Flyout({ group, pathname, trigger }: { group: HubGroup; pathname: string; trigger: ReactNode }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent side="right" align="start" sideOffset={6} className="w-56">
+        <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {group.items.map((item) => {
+          const active = isActive(item, pathname);
+          return <Fragment key={item.url}>{gated(item,
+            <DropdownMenuItem asChild>
+              <NavLink to={item.url} end={item.end} className={cn("flex cursor-pointer items-center gap-2.5", active && "font-medium text-primary")}>
+                <item.icon className="h-4 w-4 shrink-0" weight={active ? "fill" : "regular"} aria-hidden="true" />
+                {item.title}
+              </NavLink>
+            </DropdownMenuItem>)}</Fragment>;
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
 function Group({ group, collapsed, pathname }: { group: HubGroup; collapsed: boolean; pathname: string }) {
@@ -118,7 +148,7 @@ function Group({ group, collapsed, pathname }: { group: HubGroup; collapsed: boo
   const single = group.items.length === 1;
   // Open while one of its hubs is the current page, unless the user opened or closed it by hand.
   const [chosen, setChosen] = useState<boolean>();
-  const open = !single && (chosen ?? active);
+  const open = !single && !collapsed && (chosen ?? active);
   // An open group, or the one holding the current page, reads as selected: accent icon and bar, strong label.
   const marked = active || open;
   const inside = <>
@@ -130,7 +160,9 @@ function Group({ group, collapsed, pathname }: { group: HubGroup; collapsed: boo
     <div className={cn("relative", open && "bg-sidebar-accent/50 pb-1", marked && `${BAR} before:bg-sidebar-primary`)}>
       {single
         ? <NavLink to={group.items[0].url} end={group.items[0].end} title={collapsed ? group.label : undefined} className={cn(ROW, active && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")}>{inside}</NavLink>
-        : <button type="button" onClick={() => setChosen(!open)} aria-expanded={open} title={collapsed ? group.label : undefined} className={cn(ROW, marked && "font-semibold text-sidebar-accent-foreground")}>{inside}</button>}
+        : collapsed
+          ? <Flyout group={group} pathname={pathname} trigger={<button type="button" title={group.label} className={cn(ROW, marked && "font-semibold text-sidebar-accent-foreground")}>{inside}</button>} />
+          : <button type="button" onClick={() => setChosen(!open)} aria-expanded={open} className={cn(ROW, marked && "font-semibold text-sidebar-accent-foreground")}>{inside}</button>}
       {open && (
         <div className="relative">
           {/* Guide line from the parent's icon down through its hubs. */}
