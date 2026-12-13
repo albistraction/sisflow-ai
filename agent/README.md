@@ -50,6 +50,8 @@ Config em `~/.sisflow/agent.json` (`SISFLOW_URL`, `SISFLOW_TOKEN` e `SISFLOW_HOM
 
 Workflows: `sisflow_get_workflow` lê um workflow por inteiro; `sisflow_create_workflow` e `sisflow_update_workflow` criam e alteram (perfil de moderador ou acima — ex.: “cria um workflow que planeja, espera aprovação e abre PR”). As duas últimas não existem dentro de um run: o agente da esteira não reescreve a própria esteira.
 
+Cards: `sisflow_create_ticket` cria um work item num projeto (por id, nome ou chave), com as regras do app; um token restrito a um cliente só cria nos projetos dele.
+
 Base de conhecimento (projeto descoberto pelo remote do repositório da pasta de trabalho, ou `projectId` em `.sisflow/kb.yml`): `sisflow_kb_template`, `sisflow_kb_profile`, `sisflow_kb_search`, `sisflow_kb_read`, `sisflow_kb_write`, `sisflow_kb_upload_schema`, `sisflow_kb_pull`, `sisflow_kb_check`, `sisflow_kb_index` e, fora de um run, `sisflow_kb_sync`. Dentro de um run, os arquivos lidos ficam restritos à pasta de trabalho.
 
 Acesso a pastas: além das pastas especiais do sistema, `REPO` com subpasta `<repositório>` (ex.: `acme/gerador-estrutura`) libera um repositório mapeado neste runner, para o agente ler o contexto de outro projeto.

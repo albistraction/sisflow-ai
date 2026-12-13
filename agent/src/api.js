@@ -78,6 +78,7 @@ export function createClient(config) {
     hello: (body) => request("POST", "/runner/hello", body),
     diff: (id, body) => request("POST", `/runs/${id}/diff`, body),
     remoteAccess: () => request("GET", "/remote-access"),
+    createTicket: (body) => request("POST", "/tickets", body),
     // Knowledge base
     kbResolve: (repo) => request("GET", `/kb/resolve?repo=${encodeURIComponent(repo)}`),
     kbSpaces: () => request("GET", "/kb/spaces"),

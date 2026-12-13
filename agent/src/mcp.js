@@ -252,6 +252,30 @@ export async function startMcp(config) {
       });
   }
 
+  tool("sisflow_create_ticket", "Cria um work item (card) num projeto do SisFlow, com as mesmas regras do app. project aceita o id, o nome ou a chave do projeto. Use para abrir o card de onde uma esteira vai rodar (ex.: documentar o projeto) ou para registrar trabalho encontrado.",
+    {
+      project: z.string().min(1).max(200),
+      title: z.string().min(1).max(240),
+      description: z.string().max(100_000).optional(),
+      acceptanceCriteria: z.string().max(100_000).optional(),
+      type: z.enum(["improvement", "bug", "support"]).optional(),
+      priority: z.enum(["low", "medium", "high", "critical"]).optional(),
+      workItemKind: z.enum(["INITIATIVE", "EPIC", "FEATURE", "STORY", "TASK", "BUG", "INCIDENT", "REQUEST", "CHANGE"]).optional(),
+      parentId: z.string().uuid().optional(),
+    },
+    async ({ project, ...rest }) => {
+      const spaces = await api.kbSpaces();
+      const wanted = project.trim().toLowerCase();
+      const matches = spaces.filter((s) => s.projectId === project.trim() || s.projectName.toLowerCase() === wanted || (s.projectKey || "").toLowerCase() === wanted);
+      const found = matches.length ? matches : spaces.filter((s) => s.projectName.toLowerCase().includes(wanted));
+      if (found.length !== 1) {
+        throw new Error(found.length ? `Mais de um projeto casa com "${project}": ${found.map((s) => s.projectName).join(", ")}`
+          : `Projeto "${project}" não encontrado. Projetos: ${spaces.map((s) => s.projectName).join(", ")}`);
+      }
+      const t = await api.createTicket({ projectId: found[0].projectId, ...rest });
+      return text(`Criado SF-${t.code} "${t.title}" no projeto ${t.projectName} (id ${t.id}).`);
+    });
+
   tool("sisflow_list_ado_work_items", "Lista work items do Azure DevOps (consulta padrão da conexão: abertos e atribuídos a você).",
     { connectionId: z.string().uuid().optional(), top: z.number().int().min(1).max(100).optional() },
     async ({ connectionId, top }) => {
