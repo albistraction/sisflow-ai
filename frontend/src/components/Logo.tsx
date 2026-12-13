@@ -1,23 +1,35 @@
+import { useId } from "react";
+
 /**
- * SisFlow logo. The mark is an "S" drawn as a lane that snakes through three stages, with the
- * card that went through it leaving at the bottom. It sits in a rounded tile (the same shape as the
- * favicon) so it reads as an app icon and not as a letter glued to the wordmark. The tile is painted in
- * currentColor and the mark in the page background, so it follows the light and the dark theme.
+ * Sisflow logo. The mark is three stages climbing from blue to cyan, cut by one line that flows
+ * through all of them; the wordmark is "sis" in the text colour and "flow" in cyan.
  * The same geometry is copied into public/favicon.svg and assets/sisflow-logo.svg (a test checks
  * both); favicon.png and favicon.ico are rasterised from it.
  */
-/** The mark is cut out of the tile in the page background colour. */
-const INK = "hsl(var(--background))";
+export const FLOW_PATH = "M-10 141 H50 C64 141 64 103 78 103 H122 C136 103 136 67 150 67 H216";
 
-export const MARK_PATH = "M18.3 5.5H9.8a3.25 3.25 0 0 0 0 6.5h6a3.25 3.25 0 0 1 0 6.5h-5";
+const BARS = [
+  { x: 2, y: 58, height: 154, fill: "#2c3fbf" },
+  { x: 74, y: 30, height: 155, fill: "#1e88e5" },
+  { x: 146, y: 2, height: 153, fill: "#1fb6d6" },
+];
 
-function LogoMark({ size = 24, className = "" }: { size?: number; className?: string }) {
+/** Width / height of the mark's box (viewBox 214 x 222 with a 4-unit margin). */
+const MARK_RATIO = 214 / 222;
+
+function LogoMark({ size }: { size: number }) {
+  // One mask per instance: the logo can be on the page more than once.
+  const mask = `sf-cut-${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} fill="none" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <rect width={32} height={32} rx={7} fill="currentColor" />
-      <g transform="translate(4 4)" stroke={INK} fill={INK}>
-        <path d={MARK_PATH} fill="none" strokeWidth={2.75} strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx={5.55} cy={18.5} r={2} stroke="none" />
+    <svg viewBox="-4 -4 214 222" width={Math.round(size * MARK_RATIO)} height={size} fill="none" aria-hidden="true" className="shrink-0">
+      <defs>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="-10" y="-10" width="226" height="234">
+          <rect x="-10" y="-10" width="226" height="234" fill="#fff" />
+          <path d={FLOW_PATH} stroke="#000" strokeWidth={7} fill="none" />
+        </mask>
+      </defs>
+      <g mask={`url(#${mask})`}>
+        {BARS.map((bar) => <rect key={bar.x} x={bar.x} y={bar.y} width={58} height={bar.height} rx={7} fill={bar.fill} />)}
       </g>
     </svg>
   );
@@ -25,11 +37,11 @@ function LogoMark({ size = 24, className = "" }: { size?: number; className?: st
 
 export function Logo({ markOnly = false, height = 24, className = "" }: { markOnly?: boolean; height?: number; className?: string }) {
   return (
-    <span role="img" aria-label="SisFlow" className={`inline-flex shrink-0 items-center ${className}`} style={{ height, gap: Math.round(height * 0.3) }}>
+    <span role="img" aria-label="Sisflow" className={`inline-flex shrink-0 items-end ${className}`} style={{ height, gap: Math.round(height * 0.24) }}>
       <LogoMark size={height} />
       {!markOnly && (
-        <span aria-hidden="true" className="font-bold leading-none" style={{ fontSize: Math.round(height * 0.6), letterSpacing: "-0.02em" }}>
-          SisFlow
+        <span aria-hidden="true" className="font-semibold" style={{ fontSize: Math.round(height * 0.66), lineHeight: 0.8, letterSpacing: "-0.02em", paddingBottom: Math.round(height * 0.27) }}>
+          sis<span className="text-[#0596c9] dark:text-[#22c3f0]">flow</span>
         </span>
       )}
     </span>

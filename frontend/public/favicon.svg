@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <!-- SisFlow mark on a dark tile; same geometry as src/components/Logo.tsx (24-unit box, inset 4). -->
-  <rect width="32" height="32" rx="7" fill="#1c1b19"/>
-  <g transform="translate(4 4)">
-    <path d="M18.3 5.5H9.8a3.25 3.25 0 0 0 0 6.5h6a3.25 3.25 0 0 1 0 6.5h-5" stroke="#f5f4f1" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="5.55" cy="18.5" r="2" fill="#f5f4f1"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 214 222" fill="none">
+  <!-- Sisflow mark: three stages climbing, cut by the flow. Same geometry as src/components/Logo.tsx. -->
+  <defs><mask id="sf-cut" maskUnits="userSpaceOnUse" x="-10" y="-10" width="226" height="234"><rect x="-10" y="-10" width="226" height="234" fill="#fff"/><path d="M-10 141 H50 C64 141 64 103 78 103 H122 C136 103 136 67 150 67 H216" stroke="#000" stroke-width="7" fill="none"/></mask></defs>
+  <g mask="url(#sf-cut)"><rect x="2" y="58" width="58" height="154" rx="7" fill="#2c3fbf"/><rect x="74" y="30" width="58" height="155" rx="7" fill="#1e88e5"/><rect x="146" y="2" width="58" height="153" rx="7" fill="#1fb6d6"/></g>
 </svg>

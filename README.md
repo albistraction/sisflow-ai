@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/sisflow-logo.svg" alt="SisFlow" width="248">
+  <img src="assets/sisflow-logo.svg" alt="Sisflow" width="300">
 </p>
 
 # SisFlow
