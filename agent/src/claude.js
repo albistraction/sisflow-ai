@@ -91,11 +91,19 @@ export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, mod
   let cost = null;
   let turns = null;
 
+  // The step is over once Claude prints its result. If the process still does not end (something it started in the
+  // background keeps it alive), stop it after a grace period instead of holding the run until the timeout.
+  const stop = new AbortController();
+  const forward = () => stop.abort();
+  signal?.addEventListener("abort", forward, { once: true });
+  if (signal?.aborted) stop.abort();
+  let afterResult = null;
+
   const res = await run(cmd, args, {
     cwd,
     shell,
     input: prompt,
-    signal,
+    signal: stop.signal,
     timeoutMs: (timeoutMinutes || 60) * 60_000,
     // sisflow_ask blocks until a person answers in the app: give MCP tool calls room for that wait.
     env: { CLAUDE_CODE_ENTRYPOINT: "sisflow-agent", MCP_TOOL_TIMEOUT: process.env.MCP_TOOL_TIMEOUT || String(65 * 60_000) },
@@ -117,9 +125,14 @@ export async function runClaude(config, { cwd, prompt, sessionId, mcpConfig, mod
         cost = msg.total_cost_usd ?? null;
         turns = msg.num_turns ?? null;
         newSession = msg.session_id || newSession;
+        clearTimeout(afterResult);
+        afterResult = setTimeout(() => {
+          onEvent("WARN", "AGENT", "Claude já entregou o resultado mas o processo não terminou; encerrando-o para seguir.");
+          stop.abort();
+        }, config.claudeExitGraceMs ?? 120_000);
       }
     },
-  });
+  }).finally(() => { clearTimeout(afterResult); signal?.removeEventListener("abort", forward); });
   if (res.code !== 0 && !result) {
     throw new Error(`Claude Code saiu com código ${res.code}: ${(res.stderr || "").trim().slice(-1500)}`);
   }

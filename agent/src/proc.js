@@ -3,13 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** Runs a command without a shell. Resolves { code, stdout, stderr }. */
-export function run(cmd, args, { cwd, input, timeoutMs = 10 * 60_000, env, onStdoutLine, signal, shell = false } = {}) {
+export function run(cmd, args, { cwd, input, timeoutMs = 10 * 60_000, env, onStdoutLine, signal, shell = false, exitGraceMs = 5000 } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, shell, windowsHide: true });
     let stdout = "";
     let stderr = "";
     let buffer = "";
-    const timer = setTimeout(() => { child.kill(); reject(new Error(`Timeout após ${Math.round(timeoutMs / 60000)} min: ${cmd}`)); }, timeoutMs);
+    let done = false;
+    let exitTimer = null;
+    const timer = setTimeout(() => { if (done) return; done = true; clearTimeout(exitTimer); child.kill(); reject(new Error(`Timeout após ${Math.round(timeoutMs / 60000)} min: ${cmd}`)); }, timeoutMs);
     const abort = () => child.kill();
     signal?.addEventListener("abort", abort, { once: true });
     child.stdout.on("data", (d) => {
@@ -22,13 +24,23 @@ export function run(cmd, args, { cwd, input, timeoutMs = 10 * 60_000, env, onStd
       }
     });
     child.stderr.on("data", (d) => { if (stderr.length < 1_000_000) stderr += d.toString(); });
-    child.on("error", (e) => { clearTimeout(timer); reject(e); });
-    child.on("close", (code) => {
+    const finish = (code) => {
+      if (done) return;
+      done = true;
       clearTimeout(timer);
+      clearTimeout(exitTimer);
       signal?.removeEventListener("abort", abort);
       if (buffer && onStdoutLine) onStdoutLine(buffer);
       resolve({ code, stdout, stderr });
+    };
+    child.on("error", (e) => { if (done) return; done = true; clearTimeout(timer); clearTimeout(exitTimer); reject(e); });
+    // "close" waits for every holder of stdout/stderr. A program the command left running (a server the agent
+    // restarted in the background) inherits them and keeps them open: then "close" never comes although the
+    // command is over. After the exit, give the pipes a moment to drain and stop waiting for them.
+    child.on("exit", (code) => {
+      exitTimer = setTimeout(() => { child.stdout.destroy(); child.stderr.destroy(); finish(code); }, exitGraceMs);
     });
+    child.on("close", (code) => finish(code));
     if (input !== undefined) child.stdin.end(input); else child.stdin.end();
   });
 }
