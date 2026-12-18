@@ -28,25 +28,21 @@ export default function EmailConfirmed() {
   }, [params]);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="text-center space-y-6 max-w-sm">
-        <div className="flex justify-center">
-          <div className={`h-20 w-20 rounded-full flex items-center justify-center ${state === "error" ? "bg-destructive/10" : "bg-success/10"}`}>
-            {state === "loading" && <CircleNotchIcon className="h-10 w-10 animate-spin text-primary" />}
-            {state === "success" && <CheckCircleIcon className="h-10 w-10 text-success" />}
-            {state === "error" && <WarningCircleIcon className="h-10 w-10 text-destructive" />}
-          </div>
-        </div>
+    <div className="flex min-h-svh items-center justify-center bg-background px-4">
+      <div className="w-full max-w-[400px] space-y-5" aria-live="polite">
+        {state === "loading" && <CircleNotchIcon className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />}
+        {state === "success" && <CheckCircleIcon className="h-8 w-8 text-success" weight="fill" aria-hidden="true" />}
+        {state === "error" && <WarningCircleIcon className="h-8 w-8 text-destructive" aria-hidden="true" />}
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold font-serif-display">
-            {state === "loading" ? "Confirmando seu e-mail..." : state === "success" ? "Cadastro concluído!" : "Não foi possível confirmar"}
+          <h1 className="text-2xl font-semibold">
+            {state === "loading" ? "Confirmando seu e-mail…" : state === "success" ? "E-mail confirmado" : "Não foi possível confirmar"}
           </h1>
-          <p className="text-muted-foreground text-sm">
-            {state === "loading" ? "Só um instante." : state === "success" ? "Seu workspace está pronto para usar." : message}
+          <p className="text-sm text-muted-foreground">
+            {state === "loading" ? "Isso leva um instante." : state === "success" ? "Seu workspace está pronto. Comece criando um projeto ou conectando o Azure DevOps." : `${message} Use o link do e-mail mais recente que você recebeu.`}
           </p>
         </div>
         {state === "success" && <Button onClick={() => navigate("/app", { replace: true })}>Abrir o SisFlow</Button>}
-        {state === "error" && <Button variant="outline" onClick={() => navigate("/auth/login")}>Voltar para entrar</Button>}
+        {state === "error" && <Button variant="outline" onClick={() => navigate("/auth/login")}>Ir para o login</Button>}
       </div>
     </div>
   );

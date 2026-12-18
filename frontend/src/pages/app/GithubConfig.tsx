@@ -150,7 +150,7 @@ export default function GithubConfig() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-1">Integração com GitHub</p>
-          <h1 className="text-4xl font-bold font-serif-display">Configurações GitHub</h1>
+          <h1 className="text-4xl font-bold">Configurações GitHub</h1>
         </div>
         <Button className="gap-2" onClick={openNew}>
           <PlusIcon className="h-4 w-4" /> Nova Configuração
@@ -180,10 +180,10 @@ export default function GithubConfig() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider">Projeto</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Repositório</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Webhook Secret</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Status</TableHead>
+              <TableHead className="text-xs font-medium">Projeto</TableHead>
+              <TableHead className="text-xs font-medium">Repositório</TableHead>
+              <TableHead className="text-xs font-medium">Webhook Secret</TableHead>
+              <TableHead className="text-xs font-medium">Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -234,7 +234,7 @@ export default function GithubConfig() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="border-border/60 max-w-2xl" aria-describedby="github-dialog-description">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">{dialogTitle}</DialogTitle>
+            <DialogTitle className=" text-2xl">{dialogTitle}</DialogTitle>
             <p id="github-dialog-description" className="sr-only">
               Formulário para {mode === "new" ? "criar nova" : mode === "edit" ? "editar" : "visualizar"} configuração GitHub
             </p>

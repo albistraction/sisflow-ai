@@ -28,7 +28,7 @@ export default function Roadmap() {
         </p>
       </header>
 
-      <section className="overflow-hidden rounded-xl border bg-card">
+      <section className="overflow-hidden rounded-lg border bg-card">
         <div className="grid grid-cols-[minmax(220px,1fr)_minmax(680px,3fr)] border-b bg-muted/30 px-4 py-3 text-xs font-medium text-muted-foreground">
           <span>Work item</span>
           <div className="grid" style={{ gridTemplateColumns: `repeat(${WINDOW_DAYS}, minmax(0, 1fr))` }}>

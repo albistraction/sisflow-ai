@@ -22,7 +22,7 @@ import { RemoteAccessSettings } from "@/components/ai/RemoteAccessSettings";
 export default function AiSettings() {
   return (
     <div className="sf-page max-w-6xl">
-      <div className="sf-page-header"><div><p className="sf-eyebrow">Esteira de IA</p><h1 className="text-2xl font-semibold">Configurar</h1><p className="text-sm text-muted-foreground">Tokens do runner, repositórios, Azure DevOps, workflows e acesso remoto às máquinas.</p></div></div>
+      <div className="sf-page-header"><div><h1 className="text-2xl font-semibold">Configurar</h1><p className="text-sm text-muted-foreground">Tokens do runner, repositórios, Azure DevOps, workflows e acesso remoto às máquinas.</p></div></div>
       <Tabs defaultValue={new URLSearchParams(window.location.search).get("tab") ?? "tokens"}>
         <TabsList><TabsTrigger value="tokens">Tokens e runner</TabsTrigger><TabsTrigger value="repos">Repositórios</TabsTrigger><TabsTrigger value="ado">Azure DevOps</TabsTrigger><TabsTrigger value="workflows">Workflows</TabsTrigger><TabsTrigger value="remote">Acesso remoto</TabsTrigger></TabsList>
         <TabsContent value="tokens" className="mt-4"><TokensTab /></TabsContent>
@@ -75,7 +75,7 @@ function TokensTab() {
             <div className="flex items-start gap-3"><WarningIcon className="mt-0.5 h-5 w-5 shrink-0" /><div className="min-w-0 flex-1 space-y-2"><p className="font-semibold">Copie agora — o token não será exibido de novo.</p><Code>{issued}</Code><p className="text-xs">Configure o runner:</p><Code>{`npx sisflow-agent login --url ${origin} --token ${issued}`}</Code></div></div>
           </div>
         )}
-        <div className="divide-y rounded-xl border bg-card">
+        <div className="divide-y rounded-lg border bg-card">
           {tokens.map((t) => (
             <div key={t.id} className="flex items-center gap-3 px-4 py-3 text-sm">
               <KeyIcon className="h-4 w-4 text-muted-foreground" />
@@ -187,7 +187,7 @@ function AdoTab() {
             <AdminOnly><Button variant="outline" size="sm" onClick={() => test.mutate(c.id)}><ArrowsClockwiseIcon className={`mr-1 h-3.5 w-3.5 ${test.isPending ? "animate-spin" : ""}`} />Testar</Button>{c.syncEnabled && <Button variant="outline" size="sm" disabled={sync.isPending} onClick={() => sync.mutate(c.id)}><ArrowsClockwiseIcon className={`mr-1 h-3.5 w-3.5 ${sync.isPending && sync.variables === c.id ? "animate-spin" : ""}`} />Sincronizar</Button>}<Button variant="outline" size="sm" onClick={() => edit(c)}>Editar</Button><Button variant="ghost" size="icon" onClick={() => remove.mutate(c.id)}><TrashIcon className="h-4 w-4" /></Button></AdminOnly>
           </div>
         ))}
-        {!connections.length && <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">Nenhuma organização conectada.</div>}
+        {!connections.length && <div className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">Nenhuma organização conectada.</div>}
       </div>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>

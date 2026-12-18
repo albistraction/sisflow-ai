@@ -63,7 +63,7 @@ export default function AppLayout() {
     <ProtectedComponent>
       <SidebarProvider>
         {/* As in Azure DevOps: one top bar across the whole page (logo, then where you are), the sidebar under it. */}
-        <div className="flex min-h-screen w-full flex-col bg-background">
+        <div className="flex min-h-svh w-full flex-col bg-background">
           <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center border-b bg-card px-3 md:px-4">
             <SidebarTrigger className="mr-1 h-9 w-9 md:hidden" aria-label="Abrir navegação" />
             <Link to="/app" className="shrink-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">

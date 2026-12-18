@@ -89,7 +89,7 @@ function CustomerNotesPopover({ notes }: { notes: string }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80 max-h-64 overflow-y-auto" align="end">
-        <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Observações do cliente</p>
+        <p className="text-xs font-medium text-muted-foreground mb-2">Observações do cliente</p>
         <div className="prose prose-invert prose-sm max-w-none text-sm text-muted-foreground whitespace-pre-wrap">
           {notes}
         </div>
@@ -155,7 +155,7 @@ function TicketAttachments({ ticketId, qc, toast }: {
   return (
     <Card className="border-border/60 bg-card/50">
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="font-serif-display text-lg">Anexos</CardTitle>
+        <CardTitle className=" text-lg">Anexos</CardTitle>
         <Button variant="outline" size="sm" className="gap-2" disabled={uploading} onClick={() => fileRef.current?.click()}>
           {uploading ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <PaperclipIcon className="h-4 w-4" />}
           {uploading ? "Enviando..." : "Anexar arquivo"}
@@ -231,7 +231,7 @@ function TicketHomologationTab({ ticketId, qc, toast }: {
     <div className="space-y-4">
       <Card className="border-border/60 bg-card/50">
         <CardHeader>
-          <CardTitle className="font-serif-display text-lg">Homologadores</CardTitle>
+          <CardTitle className=" text-lg">Homologadores</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {isLoading && <div className="flex items-center gap-2 text-muted-foreground"><CircleNotchIcon className="h-4 w-4 animate-spin" /> Carregando...</div>}
@@ -275,7 +275,7 @@ function TicketHomologationTab({ ticketId, qc, toast }: {
 
       <Card className="border-border/60 bg-card/50">
         <CardHeader>
-          <CardTitle className="font-serif-display text-base">Atribuir Homologador</CardTitle>
+          <CardTitle className=" text-base">Atribuir Homologador</CardTitle>
         </CardHeader>
         <CardContent className="flex gap-2">
           <Input value={newUserId} onChange={(e) => setNewUserId(e.target.value)} placeholder="ID do usuário (UUID)" className="flex-1" />
@@ -322,7 +322,7 @@ function TicketNotes({ ticket, ticketId, qc, toast }: {
   return (
     <Card className="border-border/60 bg-card/50">
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="font-serif-display text-lg">Notas Internas</CardTitle>
+        <CardTitle className=" text-lg">Notas Internas</CardTitle>
         {!editing && (
           <Button variant="outline" size="sm" className="gap-2" onClick={() => setEditing(true)}>
             <PencilSimpleIcon className="h-4 w-4" /> Editar
@@ -391,7 +391,7 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
   return (
     <Card className="border-border/60 bg-card/50">
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="font-serif-display">Detalhes do Ticket</CardTitle>
+        <CardTitle className="">Detalhes do Ticket</CardTitle>
         <div className="flex gap-2">
           {!editing && (
             <Button variant="outline" size="sm" className="gap-2" onClick={() => setEditing(true)}>
@@ -519,7 +519,7 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
                   : <BuildingsIcon className="h-5 w-5 text-muted-foreground/40" />}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Cliente</p>
+                <p className="text-xs font-medium text-muted-foreground">Cliente</p>
                 <p className="font-medium">{selectedCustomer?.name ?? "—"}</p>
                 {selectedCustomer?.tradeName && <p className="text-xs text-muted-foreground">{selectedCustomer.tradeName}</p>}
               </div>
@@ -528,40 +528,40 @@ function TicketOverview({ ticket, ticketId, qc, toast, onTransfer, autoEdit = fa
               )}
             </div>
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Código</p>
+              <p className="text-muted-foreground text-xs font-medium">Código</p>
               <p className="font-mono font-medium">#{ticket.code ?? "—"}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Status</p>
+              <p className="text-muted-foreground text-xs font-medium">Status</p>
               <Badge variant="outline" style={{ backgroundColor: `${ticket.status.color}20`, color: ticket.status.color, borderColor: `${ticket.status.color}50` }}>{ticket.status.name}</Badge>
             </div>
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Prioridade</p>
+              <p className="text-muted-foreground text-xs font-medium">Prioridade</p>
               <Badge variant="outline" className={priorityClass[ticket.priority]}>{ticket.priority}</Badge>
             </div>
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Tipo</p>
+              <p className="text-muted-foreground text-xs font-medium">Tipo</p>
               <p className="capitalize">{ticket.type}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">SLA</p>
+              <p className="text-muted-foreground text-xs font-medium">SLA</p>
               <p>{ticket.sla?.name ?? "—"}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Atribuído a</p>
+              <p className="text-muted-foreground text-xs font-medium">Atribuído a</p>
               <p>{ticket.assignedTo?.name ?? "—"}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Grupo</p>
+              <p className="text-muted-foreground text-xs font-medium">Grupo</p>
               <p>{ticket.group?.name ?? "—"}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Criado em</p>
+              <p className="text-muted-foreground text-xs font-medium">Criado em</p>
               <p>{ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString("pt-BR") : "—"}</p>
             </div>
             {ticket.description && (
               <div className="col-span-2 space-y-1">
-                <p className="text-muted-foreground text-xs uppercase tracking-wider">Descrição</p>
+                <p className="text-muted-foreground text-xs font-medium">Descrição</p>
                 <MarkdownEditor value={ticket.description} readOnly />
               </div>
             )}
@@ -765,7 +765,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
           <div className="space-y-4">
             <Card className="border-border/60 bg-card/50">
               <CardHeader>
-                <CardTitle className="font-serif-display text-lg flex items-center gap-2">
+                <CardTitle className=" text-lg flex items-center gap-2">
                   <ClockIcon className="h-5 w-5" />
                   Total: {totalHours.toFixed(1)}h
                 </CardTitle>
@@ -814,7 +814,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
             {/* Log time form */}
             <Card className="border-border/60 bg-card/50">
               <CardHeader>
-                <CardTitle className="font-serif-display text-base">Registrar Tempo</CardTitle>
+                <CardTitle className=" text-base">Registrar Tempo</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
@@ -871,7 +871,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
         <TabsContent value="docs">          <div className="space-y-4">
             <Card className="border-border/60 bg-card/50">
               <CardHeader>
-                <CardTitle className="font-serif-display text-lg">Artigos Vinculados</CardTitle>
+                <CardTitle className=" text-lg">Artigos Vinculados</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {articlesLoading && (
@@ -917,7 +917,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
             {/* Link article */}
             <Card className="border-border/60 bg-card/50">
               <CardHeader>
-                <CardTitle className="font-serif-display text-base">Vincular Artigo</CardTitle>
+                <CardTitle className=" text-base">Vincular Artigo</CardTitle>
               </CardHeader>
               <CardContent className="flex gap-2">
                 <Input
@@ -948,7 +948,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
         <TabsContent value="audit">
           <Card className="border-border/60 bg-card/50">
             <CardHeader>
-              <CardTitle className="font-serif-display text-lg">Histórico de Auditoria</CardTitle>
+              <CardTitle className=" text-lg">Histórico de Auditoria</CardTitle>
             </CardHeader>
             <CardContent>
               {auditLoading && (
@@ -1002,7 +1002,7 @@ export default function TicketDetail({ ticketId, onClose }: { ticketId?: string;
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
         <DialogContent className="border-border/60">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-xl">Transferir Ticket</DialogTitle>
+            <DialogTitle className=" text-xl">Transferir Ticket</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">

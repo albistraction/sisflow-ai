@@ -80,22 +80,22 @@ export function OnboardingTutorial({ role = "client" }: { role?: string }) {
         {/* Progress bar */}
         <div className="h-1 bg-border/40">
           <div
-            className="h-full bg-primary transition-all duration-300"
-            style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+            className="h-full w-full origin-left bg-primary transition-transform duration-slow ease-in-out"
+            style={{ transform: `scaleX(${(step + 1) / steps.length})` }}
           />
         </div>
 
         <div className="p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+              <div className="h-14 w-14 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 {current.icon}
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                <p className="text-xs font-medium text-muted-foreground">
                   Passo {step + 1} de {steps.length}
                 </p>
-                <h3 className="font-semibold font-serif-display text-lg leading-tight">
+                <h3 className="font-semibold text-lg leading-tight">
                   {current.title}
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">

@@ -140,7 +140,7 @@ export default function Systems() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-1">Gestão de sistemas</p>
-          <h1 className="text-4xl font-bold font-serif-display">Sistemas</h1>
+          <h1 className="text-4xl font-bold">Sistemas</h1>
         </div>
         <Button className="gap-2" onClick={openNew}>
           <PlusIcon className="h-4 w-4" /> Novo Sistema
@@ -151,11 +151,11 @@ export default function Systems() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider">Nome</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Cliente</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Versão</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">URL</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Status</TableHead>
+              <TableHead className="text-xs font-medium">Nome</TableHead>
+              <TableHead className="text-xs font-medium">Cliente</TableHead>
+              <TableHead className="text-xs font-medium">Versão</TableHead>
+              <TableHead className="text-xs font-medium">URL</TableHead>
+              <TableHead className="text-xs font-medium">Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -216,7 +216,7 @@ export default function Systems() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="border-border/60 max-w-2xl" aria-describedby="system-dialog-description">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">{dialogTitle}</DialogTitle>
+            <DialogTitle className=" text-2xl">{dialogTitle}</DialogTitle>
             <p id="system-dialog-description" className="sr-only">
               Formulário para {mode === "new" ? "criar novo" : mode === "edit" ? "editar" : "visualizar"} sistema
             </p>

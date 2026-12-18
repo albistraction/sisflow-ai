@@ -43,7 +43,7 @@ export default function Tickets() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-1">Gestão de chamados</p>
-          <h1 className="text-4xl font-bold font-serif-display">Tickets</h1>
+          <h1 className="text-4xl font-bold">Tickets</h1>
         </div>
         <div className="flex items-center gap-2">
           <TutorialReopenButton />
@@ -59,14 +59,14 @@ export default function Tickets() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider w-[80px]">#</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Título</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Status</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Prioridade</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Tipo</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Cliente</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Criado</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider w-[60px]"></TableHead>
+              <TableHead className="text-xs font-medium w-[80px]">#</TableHead>
+              <TableHead className="text-xs font-medium">Título</TableHead>
+              <TableHead className="text-xs font-medium">Status</TableHead>
+              <TableHead className="text-xs font-medium">Prioridade</TableHead>
+              <TableHead className="text-xs font-medium">Tipo</TableHead>
+              <TableHead className="text-xs font-medium">Cliente</TableHead>
+              <TableHead className="text-xs font-medium">Criado</TableHead>
+              <TableHead className="text-xs font-medium w-[60px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

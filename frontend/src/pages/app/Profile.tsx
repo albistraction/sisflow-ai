@@ -83,7 +83,7 @@ export default function Profile() {
     <div className="max-w-lg mx-auto space-y-6">
       <div>
         <p className="text-sm text-muted-foreground mb-1">Conta</p>
-        <h1 className="text-4xl font-bold font-serif-display">Perfil</h1>
+        <h1 className="text-4xl font-bold">Perfil</h1>
       </div>
 
       <Card className="border-border/60 bg-card/50">
@@ -93,7 +93,7 @@ export default function Profile() {
             <div className="relative shrink-0">
               <Avatar className="h-20 w-20">
                 <AvatarImage src={displayAvatar} />
-                <AvatarFallback className="text-2xl font-serif-display bg-secondary">{initials}</AvatarFallback>
+                <AvatarFallback className="text-2xl bg-secondary">{initials}</AvatarFallback>
               </Avatar>
               <button
                 type="button"
@@ -106,7 +106,7 @@ export default function Profile() {
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
             </div>
             <div>
-              <p className="font-semibold font-serif-display text-lg">{data?.name ?? "—"}</p>
+              <p className="font-semibold text-lg">{data?.name ?? "—"}</p>
               {data?.role && <Badge variant="outline" className="mt-1 capitalize">{data.role}</Badge>}
               {data?.createdAt && (
                 <p className="text-xs text-muted-foreground mt-1">

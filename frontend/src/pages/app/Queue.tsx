@@ -35,19 +35,19 @@ export default function Queue() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div>
         <p className="text-sm text-muted-foreground mb-1">Tickets atribuídos a você</p>
-        <h1 className="text-4xl font-bold font-serif-display">Minha Fila</h1>
+        <h1 className="text-4xl font-bold">Minha Fila</h1>
       </div>
 
       <Card className="border-border/60 bg-card/50 overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider">Título</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Status</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Prioridade</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Tipo</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Cliente</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Criado</TableHead>
+              <TableHead className="text-xs font-medium">Título</TableHead>
+              <TableHead className="text-xs font-medium">Status</TableHead>
+              <TableHead className="text-xs font-medium">Prioridade</TableHead>
+              <TableHead className="text-xs font-medium">Tipo</TableHead>
+              <TableHead className="text-xs font-medium">Cliente</TableHead>
+              <TableHead className="text-xs font-medium">Criado</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

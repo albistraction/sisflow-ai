@@ -81,14 +81,14 @@ export default function SettingsTypes() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-1">Configuração de tipos de tickets</p>
-          <h1 className="text-4xl font-bold font-serif-display">Tipos</h1>
+          <h1 className="text-4xl font-bold">Tipos</h1>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2"><PlusIcon className="h-4 w-4" /> Novo Tipo</Button>
           </DialogTrigger>
           <DialogContent className="border-border/60">
-            <DialogHeader><DialogTitle className="font-serif-display text-2xl">Novo Tipo</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle className=" text-2xl">Novo Tipo</DialogTitle></DialogHeader>
             <FormFields f={form} set={setForm} />
             <DialogFooter>
               <Button onClick={() => createMutation.mutate(form)} disabled={!form.name || createMutation.isPending}>
@@ -103,10 +103,10 @@ export default function SettingsTypes() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider">Nome</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Ícone</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Descrição</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider w-[100px]">Ações</TableHead>
+              <TableHead className="text-xs font-medium">Nome</TableHead>
+              <TableHead className="text-xs font-medium">Ícone</TableHead>
+              <TableHead className="text-xs font-medium">Descrição</TableHead>
+              <TableHead className="text-xs font-medium w-[100px]">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -149,7 +149,7 @@ export default function SettingsTypes() {
       {/* Edit Dialog */}
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent className="border-border/60">
-          <DialogHeader><DialogTitle className="font-serif-display text-2xl">Editar Tipo</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className=" text-2xl">Editar Tipo</DialogTitle></DialogHeader>
           <FormFields f={form} set={setForm} />
           <DialogFooter>
             <Button onClick={() => editing && updateMutation.mutate({ id: editing.id, data: form })} disabled={!form.name || updateMutation.isPending}>

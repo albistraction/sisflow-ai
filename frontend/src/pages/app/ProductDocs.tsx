@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BookOpenIcon, BooksIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, CodeIcon, GearSixIcon, GitBranchIcon, HeadsetIcon, KanbanIcon, KeyboardIcon, LockKeyIcon, MagnifyingGlassIcon, RocketLaunchIcon, SparkleIcon, StackIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { BookOpenIcon, FlagIcon, BooksIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, CodeIcon, GearSixIcon, GitBranchIcon, HeadsetIcon, KanbanIcon, KeyboardIcon, LockKeyIcon, MagnifyingGlassIcon, RocketLaunchIcon, StackIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
@@ -28,7 +28,7 @@ const sections: DocSection[] = [
     ],
   },
   {
-    id: "getting-started", title: "Primeiros passos", description: "Do workspace ao primeiro work item", icon: SparkleIcon,
+    id: "getting-started", title: "Primeiros passos", description: "Do workspace ao primeiro work item", icon: FlagIcon,
     content: [
       { heading: "Como o SisFlow se organiza", body: "Uma empresa possui um workspace isolado. Dentro dele existem clientes, sistemas, projetos e times. O trabalho é registrado como work items e planejado em boards, backlogs e sprints." },
       { heading: "Configuração inicial recomendada", body: "O primeiro usuário confirmado recebe a administração do workspace.", steps: ["Crie ou revise o projeto em Organização → Projetos.", "Cadastre os times responsáveis e associe-os ao projeto.", "Revise o fluxo em Configurações → Fluxos e status.", "Configure prioridades, tipos, labels e SLAs.", "Convide usuários e atribua somente as permissões necessárias.", "Crie o primeiro work item ou importe o backlog."], link: { label: "Abrir projetos", to: "/app/projects" } },
@@ -135,7 +135,7 @@ export default function ProductDocs() {
   const selected = visible.find((section) => section.id === active) ?? visible[0];
 
   return <div className="sf-page animate-fade-in">
-    <div className="sf-page-header"><div><p className="sf-eyebrow">Ajuda e aprendizado</p><h1 className="mt-1 text-2xl font-semibold md:text-3xl">Documentação do SisFlow</h1><p className="mt-1 text-sm text-muted-foreground">Da primeira configuração ao deploy, em um único lugar.</p></div><Badge variant="secondary" className="w-fit"><CheckCircleIcon className="mr-1.5 h-3.5 w-3.5 text-success" />Documentação integrada</Badge></div>
+    <div className="sf-page-header"><div><h1 className="mt-1 text-2xl font-semibold md:text-3xl">Documentação do SisFlow</h1><p className="mt-1 text-sm text-muted-foreground">Da primeira configuração ao deploy, em um único lugar.</p></div><Badge variant="secondary" className="w-fit"><CheckCircleIcon className="mr-1.5 h-3.5 w-3.5 text-success" />Documentação integrada</Badge></div>
     <div className="relative"><MagnifyingGlassIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar configuração, board, SLA, deploy…" className="h-10 bg-card pl-9" /></div>
     {visible.length === 0 ? <div className="sf-panel grid min-h-72 place-items-center p-8 text-center"><div><MagnifyingGlassIcon className="mx-auto h-8 w-8 text-muted-foreground/50" /><h2 className="mt-3 font-semibold">Nenhum tópico encontrado</h2><p className="mt-1 text-sm text-muted-foreground">Tente uma palavra mais geral.</p></div></div> :
     <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">

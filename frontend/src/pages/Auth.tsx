@@ -1,13 +1,12 @@
 import { useState, useEffect } from "react";
 import { Logo } from "@/components/Logo";
-import { motion } from "framer-motion";
 import { api, translateError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { BuildingsIcon, EnvelopeIcon, LockIcon, UserIcon } from "@phosphor-icons/react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 type AuthMode = "login" | "register" | "reset";
 
@@ -76,9 +75,14 @@ const Auth = () => {
   };
 
   const titles: Record<AuthMode, string> = {
-    login: "Entrar",
-    register: "Criar Conta",
-    reset: "Redefinir Senha",
+    login: "Entrar no SisFlow",
+    register: "Criar workspace",
+    reset: "Redefinir senha",
+  };
+  const submitLabel: Record<AuthMode, [string, string]> = {
+    login: ["Entrar", "Entrando…"],
+    register: ["Criar workspace", "Criando workspace…"],
+    reset: ["Enviar link", "Enviando link…"],
   };
 
   const onSubmit = mode === "login" ? handleLogin : mode === "register" ? handleRegister : handleReset;
@@ -86,22 +90,18 @@ const Auth = () => {
   // Check email screen after registration
   if (registered) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
-        <div className="text-center space-y-6 max-w-sm">
-          <div className="flex justify-center">
-            <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center">
-              <EnvelopeIcon className="h-10 w-10 text-primary" />
-            </div>
-          </div>
+      <div className="min-h-svh bg-background flex items-center justify-center px-4">
+        <div className="w-full max-w-[400px] space-y-6 animate-fade-up">
+          <EnvelopeIcon className="h-8 w-8 text-primary" aria-hidden="true" />
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold font-serif-display">Confirme seu e-mail</h1>
+            <h1 className="text-2xl font-semibold">Confirme seu e-mail</h1>
             <p className="text-muted-foreground text-sm">
               Enviamos um link de confirmação para{" "}
               <span className="font-medium text-foreground">{email}</span>.
-              Clique no link para ativar sua conta.
+              Abra o link para ativar o workspace. Se não chegar em alguns minutos, veja a caixa de spam.
             </p>
           </div>
-          <button onClick={() => navigate("/auth/login")} className="text-sm text-primary hover:underline">
+          <button onClick={() => navigate("/auth/login")} className="rounded-sm text-sm font-medium text-primary hover:underline">
             Voltar para o login
           </button>
         </div>
@@ -112,22 +112,17 @@ const Auth = () => {
   // Reset sent screen
   if (resetSent) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
-        <div className="text-center space-y-6 max-w-sm">
-          <div className="flex justify-center">
-            <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center">
-              <EnvelopeIcon className="h-10 w-10 text-primary" />
-            </div>
-          </div>
+      <div className="min-h-svh bg-background flex items-center justify-center px-4">
+        <div className="w-full max-w-[400px] space-y-6 animate-fade-up">
+          <EnvelopeIcon className="h-8 w-8 text-primary" aria-hidden="true" />
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold font-serif-display">E-mail enviado!</h1>
+            <h1 className="text-2xl font-semibold">Link enviado</h1>
             <p className="text-muted-foreground text-sm">
-              Verifique sua caixa de entrada em{" "}
-              <span className="font-medium text-foreground">{email}</span>{" "}
-              para redefinir sua senha.
+              Se existir uma conta com{" "}
+              <span className="font-medium text-foreground">{email}</span>, o link para criar uma senha nova chega em instantes.
             </p>
           </div>
-          <button onClick={() => navigate("/auth/login")} className="text-sm text-primary hover:underline">
+          <button onClick={() => navigate("/auth/login")} className="rounded-sm text-sm font-medium text-primary hover:underline">
             Voltar para o login
           </button>
         </div>
@@ -136,29 +131,24 @@ const Auth = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
-        <div className="rounded-xl border border-border bg-card p-8">
-          <Logo height={34} className="mb-6 text-foreground" />
-          <h1 className="text-2xl font-bold text-foreground mb-2 font-serif-display">
+    <div className="min-h-svh bg-background flex items-center justify-center px-4">
+      <div className="w-full max-w-[400px] animate-fade-up">
+        <Link to="/" className="mb-8 inline-flex rounded-sm" aria-label="SisFlow, página inicial"><Logo height={28} className="text-foreground" /></Link>
+        <div className="rounded-lg border bg-card p-6 shadow-[var(--shadow-sm)] sm:p-8">
+          <h1 className="mb-1 text-2xl font-semibold">
             {titles[mode]}
           </h1>
           <p className="text-muted-foreground text-sm mb-6">
-            {mode === "login" && "Entre na sua conta para continuar."}
-            {mode === "register" && "Crie sua conta para começar."}
-            {mode === "reset" && "Informe seu e-mail para redefinir a senha."}
+            {mode === "login" && "Use o e-mail e a senha do seu workspace."}
+            {mode === "register" && "Você vira o administrador. Depois convida o time e conecta uma máquina."}
+            {mode === "reset" && "Enviamos um link para criar uma senha nova."}
           </p>
 
           <form onSubmit={onSubmit} className="space-y-4">
             {mode === "register" && (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="organizationName">Nome da startup</Label>
+                  <Label htmlFor="organizationName">Nome da organização</Label>
                   <div className="relative">
                     <BuildingsIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input id="organizationName" type="text" placeholder="Acme Labs" value={organizationName}
@@ -198,33 +188,33 @@ const Auth = () => {
 
             {mode === "login" && (
               <button type="button" onClick={() => navigate("/auth/reset")}
-                className="text-xs text-primary hover:underline">
+                className="-my-1 rounded-sm py-1 text-[13px] text-primary hover:underline">
                 Esqueceu a senha?
               </button>
             )}
 
             <Button type="submit" className="w-full" disabled={loading || registered}>
-              {loading ? "Carregando..." : titles[mode]}
+              {submitLabel[mode][loading ? 1 : 0]}
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-muted-foreground">
+          <div className="mt-6 text-sm text-muted-foreground">
             {mode === "login" ? (
               <>Não tem conta?{" "}
-                <button onClick={() => navigate("/auth/register")} className="text-primary hover:underline">
-                  Criar conta
+                <button onClick={() => navigate("/auth/register")} className="rounded-sm font-medium text-primary hover:underline">
+                  Criar workspace
                 </button>
               </>
             ) : (
               <>Já tem conta?{" "}
-                <button onClick={() => navigate("/auth/login")} className="text-primary hover:underline">
+                <button onClick={() => navigate("/auth/login")} className="rounded-sm font-medium text-primary hover:underline">
                   Entrar
                 </button>
               </>
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

@@ -23,7 +23,7 @@ export default function Inbox() {
         </div>
         <Button size="sm" variant="outline" onClick={() => all.mutate()}><ChecksIcon className="mr-2 h-4 w-4" />Marcar todas como lidas</Button>
       </div>
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="overflow-hidden rounded-lg border bg-card">
         {data.map((n) => {
           const Icon = NOTIFICATION_ICONS[n.type] || BellIcon;
           return (

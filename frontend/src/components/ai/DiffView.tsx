@@ -91,7 +91,7 @@ function FileDiff({ file, meta, onOpenFile }: { file: FilePatch; meta?: DiffFile
         <button type="button" onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-1.5 text-left">
           {open ? <CaretDownIcon className="h-3.5 w-3.5 shrink-0" /> : <CaretRightIcon className="h-3.5 w-3.5 shrink-0" />}
           <span className="truncate font-mono font-medium">{file.path}</span>
-          {meta && <span className="shrink-0 rounded bg-background px-1.5 py-0.5 text-[10px] uppercase text-muted-foreground">{STATUS_LABEL[meta.status] ?? meta.status}</span>}
+          {meta && <span className="shrink-0 rounded bg-background px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{STATUS_LABEL[meta.status] ?? meta.status}</span>}
           {meta && <span className="shrink-0"><span className="text-emerald-700">+{meta.additions ?? 0}</span> <span className="text-red-700">−{meta.deletions ?? 0}</span></span>}
         </button>
         {onOpenFile && meta?.status !== "D" && <button type="button" className="shrink-0 text-primary hover:underline" onClick={() => onOpenFile(file.path)}>Abrir arquivo</button>}

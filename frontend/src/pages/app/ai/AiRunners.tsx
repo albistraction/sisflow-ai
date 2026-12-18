@@ -19,7 +19,6 @@ export default function AiRunners() {
     <div className="sf-page max-w-6xl">
       <div className="sf-page-header">
         <div>
-          <p className="sf-eyebrow">Esteira de IA</p>
           <h1 className="text-2xl font-semibold">Máquinas</h1>
           <p className="text-sm text-muted-foreground">Os runners que executam os cards. Cada run vai para a máquina escolhida no play (por padrão, a primeira da sua ordem); se ela estiver cheia ou desligada, a próxima da sua ordem pega.</p>
         </div>
@@ -30,7 +29,7 @@ export default function AiRunners() {
         </p>
       )}
       {isLoading ? <CircleNotchIcon className="h-5 w-5 animate-spin" /> : !runners.length ? (
-        <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
+        <div className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">
           Nenhuma máquina conectada ainda. Rode <code className="rounded bg-muted px-1.5 py-0.5">sisflow-agent monitor</code> numa máquina (runner atualizado) e ela aparece aqui.
         </div>
       ) : (<>

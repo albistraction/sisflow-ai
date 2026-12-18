@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,22 +37,22 @@ const ResetPassword = () => {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Link inválido ou expirado.</p>
+      <div className="flex min-h-svh items-center justify-center bg-background px-4">
+        <div className="w-full max-w-[400px] space-y-3">
+          <h1 className="text-2xl font-semibold">Este link não vale mais</h1>
+          <p className="text-sm text-muted-foreground">Links de redefinição expiram e só funcionam uma vez. Peça um novo e use o mais recente.</p>
+          <a href="/auth/reset" className="inline-block rounded-sm text-sm font-medium text-primary hover:underline">Pedir um link novo</a>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
-      >
-        <div className="rounded-xl border border-border bg-card p-8">
-          <h1 className="text-2xl font-bold text-foreground mb-2 font-serif-display">Nova Senha</h1>
-          <p className="text-muted-foreground text-sm mb-6">Defina sua nova senha abaixo.</p>
+    <div className="min-h-svh bg-background flex items-center justify-center px-4">
+<div className="w-full max-w-[400px] animate-fade-up">
+        <div className="rounded-lg border bg-card p-6 shadow-[var(--shadow-sm)] sm:p-8">
+          <h1 className="mb-1 text-2xl font-semibold">Criar senha nova</h1>
+          <p className="text-muted-foreground text-sm mb-6">Use pelo menos 6 caracteres. Depois você entra com ela.</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -73,11 +72,11 @@ const ResetPassword = () => {
               </div>
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Salvando..." : "Salvar nova senha"}
+              {loading ? "Salvando senha…" : "Salvar nova senha"}
             </Button>
           </form>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

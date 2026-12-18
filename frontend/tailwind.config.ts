@@ -4,6 +4,8 @@ export default {
   darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
+  // Hover styles only where a real pointer can hover (ui-ux rules); touch screens never get stuck hovers.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     container: {
       center: true,
@@ -22,7 +24,6 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
-          glow: "hsl(var(--primary-glow))",
         },
         success: "hsl(var(--success))",
         warning: "hsl(var(--warning))",
@@ -62,6 +63,21 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
       },
+      fontFamily: {
+        sans: ['"IBM Plex Sans Variable"', '"IBM Plex Sans"', '"Segoe UI"', "system-ui", "sans-serif"],
+        mono: ['"IBM Plex Mono"', '"Cascadia Code"', "Consolas", "monospace"],
+      },
+      transitionTimingFunction: {
+        out: "var(--ease-out)",
+        "in-out": "var(--ease-in-out)",
+        drawer: "var(--ease-drawer)",
+      },
+      transitionDuration: {
+        instant: "100ms",
+        fast: "160ms",
+        base: "220ms",
+        slow: "300ms",
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
@@ -69,8 +85,8 @@ export default {
       },
       keyframes: {
         "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(30px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
+          "0%": { opacity: "0", transform: "translateY(8px) scale(0.98)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
         },
         "fade-in": {
           "0%": { opacity: "0" },
@@ -78,8 +94,8 @@ export default {
         },
       },
       animation: {
-        "fade-up": "fade-up 0.6s ease-out forwards",
-        "fade-in": "fade-in 0.5s ease-out forwards",
+        "fade-up": "fade-up 260ms var(--ease-out) both",
+        "fade-in": "fade-in 220ms var(--ease-out) both",
       },
     },
   },

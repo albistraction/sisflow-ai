@@ -2,7 +2,9 @@ import { ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useRole } from '@/hooks/useRole';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ClockIcon, GameControllerIcon, ShieldIcon } from "@phosphor-icons/react";
+import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/Logo';
+import { ClockIcon, GameControllerIcon } from "@phosphor-icons/react";
 
 interface ProtectedComponentProps {
   children: ReactNode;
@@ -169,12 +171,12 @@ function SnakeGame() {
         </CardTitle>
       </CardHeader>
       <CardContent className="text-center space-y-4">
-        <div className="bg-gray-900 rounded-lg p-4 flex flex-col items-center justify-center">
+        <div className="flex flex-col items-center justify-center rounded-md bg-[#15202B] p-4">
           <canvas
             ref={canvasRef}
             width={CANVAS_SIZE}
             height={CANVAS_SIZE}
-            className="border border-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-primary"
+            className="max-w-full rounded border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             tabIndex={0}
             onClick={() => {
               if (!gameStarted) {
@@ -182,7 +184,7 @@ function SnakeGame() {
               }
             }}
           />
-          <div className="mt-2 text-white text-sm">
+          <div className="mt-2 text-sm tabular-nums text-white/80">
             Pontuação: {score}
           </div>
         </div>
@@ -202,7 +204,7 @@ function SnakeGame() {
         
         {gameOver && (
           <div className="space-y-2">
-            <p className="text-sm text-red-500 font-medium">Game Over!</p>
+            <p className="text-sm font-medium text-destructive">Fim de jogo</p>
             <p className="text-xs">Pressione <kbd className="px-2 py-1 bg-muted rounded text-xs">ESPAÇO</kbd> para jogar novamente</p>
             <button
               onClick={startGame}
@@ -213,131 +215,47 @@ function SnakeGame() {
           </div>
         )}
         
-        <p className="text-sm text-muted-foreground">
-          Enquanto aguarda a autorização, divirta-se com o jogo!
-        </p>
       </CardContent>
     </Card>
   );
 }
 
 /**
- * Animated floating particles background
- */
-function FloatingParticles() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {[...Array(20)].map((_, i) => (
-        <div
-          key={i}
-          className="absolute w-2 h-2 bg-primary/20 rounded-full animate-float"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 5}s`,
-            animationDuration: `${3 + Math.random() * 4}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/**
- * Unauthorized Access Screen with Super Cool Animations
+ * Shown to people whose account exists but has no role yet. It says what is happening, who unblocks it,
+ * and offers the snake game only if they choose to play.
  */
 function UnauthorizedScreen() {
-  const [showSparkles, setShowSparkles] = useState(false);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setShowSparkles(prev => !prev);
-    }, 2000);
-    return () => clearInterval(interval);
-  }, []);
+  const [playing, setPlaying] = useState(false);
 
   const handleLogout = () => {
     void api.logout().finally(() => { window.location.href = "/"; });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4 relative overflow-hidden">
-      <FloatingParticles />
-      
-      {/* Animated background glow */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5 animate-pulse" />
-      
-      <div className="max-w-2xl mx-auto text-center space-y-8 relative z-10">
-        {/* Main content with entrance animation */}
-        <div className="space-y-6 animate-in slide-in-from-bottom-8 duration-1000">
-          {/* Icon with pulsing animation */}
-          <div className="relative mx-auto w-20 h-20">
-            <div className="absolute inset-0 bg-orange-100 rounded-full animate-ping opacity-75" />
-            <div className="relative w-20 h-20 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center shadow-lg">
-              <ClockIcon className="h-10 w-10 text-orange-600 animate-pulse" />
-            </div>
-            {showSparkles && (
-              <>
-                <div className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full animate-bounce opacity-60" />
-                <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-secondary rounded-full animate-bounce opacity-60" style={{ animationDelay: '0.5s' }} />
-              </>
-            )}
-          </div>
-
-          {/* Title with gradient text and typing animation */}
-          <div className="space-y-4">
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent animate-in slide-in-from-left-8 duration-1000 delay-300">
-              Aguardando Autorização
-            </h1>
-            <div className="relative">
-              <p className="text-lg md:text-xl text-muted-foreground max-w-md mx-auto animate-in slide-in-from-right-8 duration-1000 delay-500">
-                Sua conta foi criada com sucesso!
-              </p>
-              <p className="text-base text-muted-foreground/80 mt-2 animate-in fade-in duration-1000 delay-700">
-                Aguarde um administrador autorizar seu acesso ao sistema.
-              </p>
-            </div>
-          </div>
-
-          {/* Status card with shimmer effect */}
-          <div className="relative animate-in slide-in-from-bottom-4 duration-1000 delay-1000">
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/10 to-transparent animate-shimmer" />
-            <div className="relative flex items-center justify-center gap-3 text-sm bg-gradient-to-r from-muted/50 to-muted/30 backdrop-blur-sm rounded-xl p-4 border border-border/50 shadow-lg">
-              <ShieldIcon className="h-5 w-5 text-primary animate-pulse" />
-              <span className="font-medium">Aguardando aprovação</span>
-              <div className="flex space-x-1">
-                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
-                <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Game section with slide-up animation */}
-        <div className="animate-in slide-in-from-bottom-8 duration-1000 delay-1200">
-          <SnakeGame />
-        </div>
-
-        {/* Footer with fade-in animation */}
-        <div className="text-xs text-muted-foreground/60 animate-in fade-in duration-1000 delay-1500 space-y-2">
-          <p className="flex items-center justify-center gap-2">
-            <div className="w-1 h-1 bg-primary rounded-full animate-pulse" />
-            Você será notificado quando o acesso for liberado
-            <div className="w-1 h-1 bg-primary rounded-full animate-pulse" />
+    <div className="flex min-h-svh items-center justify-center bg-background px-4 py-12">
+      <div className="w-full max-w-md animate-fade-in space-y-8">
+        <Logo height={28} className="text-foreground" />
+        <div className="space-y-3">
+          <h1 className="text-2xl font-semibold">Seu acesso aguarda aprovação</h1>
+          <p className="text-[15px] leading-relaxed text-muted-foreground">
+            Sua conta foi criada. Um administrador do workspace precisa dar a você um papel antes que boards, itens e
+            runs apareçam. Assim que isso acontecer, você recebe um aviso e esta tela abre o SisFlow.
           </p>
-          <p>Precisa de ajuda? Entre em contato com o administrador do sistema.</p>
         </div>
-
-        {/* Logout button */}
-        <div className="animate-in fade-in duration-1000 delay-1700">
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors border border-border/50 rounded-lg hover:bg-muted/50"
-          >
-            Sair da conta
-          </button>
+        <div className="flex items-start gap-3 rounded-lg border bg-card p-4 text-sm">
+          <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+          <p><span className="font-medium">Aguardando um administrador.</span>{" "}
+            <span className="text-muted-foreground">Se demorar, fale com quem convidou você para o workspace.</span></p>
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="outline" onClick={handleLogout}>Sair da conta</Button>
+          {!playing && (
+            <Button variant="ghost" onClick={() => setPlaying(true)} className="gap-2">
+              <GameControllerIcon className="h-4 w-4" aria-hidden="true" />Jogar enquanto espera
+            </Button>
+          )}
+        </div>
+        {playing && <SnakeGame />}
       </div>
     </div>
   );

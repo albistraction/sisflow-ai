@@ -1,36 +1,11 @@
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircleIcon } from "@phosphor-icons/react";
 
+/** Right after login: go straight to the app. A screen that only says "welcome" costs a click and says nothing. */
 const Welcome = () => {
   const navigate = useNavigate();
-
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-sm"
-      >
-        <div className="rounded-xl border border-border bg-card p-8 text-center space-y-6">
-          <div className="flex justify-center">
-            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-              <CheckCircleIcon className="w-8 h-8 text-primary" />
-            </div>
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold text-foreground font-serif-display">Bem-vindo!</h1>
-            <p className="text-muted-foreground text-sm mt-2">Login realizado com sucesso.</p>
-          </div>
-          <Button onClick={() => navigate("/app")} className="w-full">
-            Entrar no sistema
-          </Button>
-        </div>
-      </motion.div>
-    </div>
-  );
+  useEffect(() => { navigate("/app", { replace: true }); }, [navigate]);
+  return <div className="min-h-svh bg-background" aria-busy="true" />;
 };
 
 export default Welcome;

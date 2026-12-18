@@ -430,7 +430,7 @@ export default function Customers() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-1">Base de clientes</p>
-          <h1 className="text-4xl font-bold font-serif-display">Clientes</h1>
+          <h1 className="text-4xl font-bold">Clientes</h1>
         </div>
         <Button className="gap-2" onClick={openNew}><PlusIcon className="h-4 w-4" /> Novo Cliente</Button>
       </div>
@@ -439,12 +439,12 @@ export default function Customers() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider w-10"></TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Razão Social</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Nome Fantasia</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">CNPJ</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Contato</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Status</TableHead>
+              <TableHead className="text-xs font-medium w-10"></TableHead>
+              <TableHead className="text-xs font-medium">Razão Social</TableHead>
+              <TableHead className="text-xs font-medium">Nome Fantasia</TableHead>
+              <TableHead className="text-xs font-medium">CNPJ</TableHead>
+              <TableHead className="text-xs font-medium">Contato</TableHead>
+              <TableHead className="text-xs font-medium">Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -486,7 +486,7 @@ export default function Customers() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="border-border/60 max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">{dialogTitle}</DialogTitle>
+            <DialogTitle className=" text-2xl">{dialogTitle}</DialogTitle>
           </DialogHeader>
           <Tabs defaultValue="dados">
             <TabsList>

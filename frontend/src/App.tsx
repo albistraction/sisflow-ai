@@ -2,7 +2,6 @@ import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import { CircleNotchIcon } from "@phosphor-icons/react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -53,8 +52,15 @@ const AiRunners = lazy(() => import("./pages/app/ai/AiRunners.tsx"));
 
 const queryClient = new QueryClient();
 
+/** While a page's code loads: the shape of a page (title, then content), not a spinner. */
 function RouteFallback() {
-  return <div className="grid min-h-[40vh] place-items-center"><div className="flex items-center gap-2 text-sm text-muted-foreground"><CircleNotchIcon className="h-4 w-4 animate-spin" />Carregando…</div></div>;
+  return (
+    <div className="mx-auto w-full max-w-[1600px] space-y-6 p-3 md:p-5 lg:p-6" aria-busy="true" aria-label="Carregando a página">
+      <div className="space-y-2"><div className="h-7 w-64 max-w-full animate-pulse rounded-md bg-muted" /><div className="h-4 w-96 max-w-full animate-pulse rounded-md bg-muted" /></div>
+      <div className="h-24 animate-pulse rounded-lg bg-muted" />
+      <div className="h-64 animate-pulse rounded-lg bg-muted" />
+    </div>
+  );
 }
 
 /** Renders children only for admins (hierarchy ≥ 3); redirects others to /app. */

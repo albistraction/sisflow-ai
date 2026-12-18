@@ -30,7 +30,10 @@ The visible context follows `workspace → project → team → sprint`. Board f
 - The main accent is Azure blue (`#0078d4`), used for selected navigation and primary actions.
 - Dense operational screens use compact 36 px controls; navigation and critical actions retain comfortable targets.
 - Cards use borders and small shadows instead of glass effects or gradients.
-- System fonts avoid a blocking request to a third-party font CDN and improve first render time in Docker and private networks.
+- One hue runs through the palette: neutrals are greys tinted with Azure (hue 206-210), so lines, surfaces and text belong to the accent's family. Tokens live in `frontend/src/index.css`.
+- Type is IBM Plex Sans (interface) and IBM Plex Mono (codes such as `SF-142`, branches and tokens), bundled with the app through `@fontsource` packages: no request to a public font CDN, so first render works the same in Docker and private networks.
+- Radius follows hierarchy: panels 6 px, controls 4 px, tags 2 px. Labels are sentence case; no uppercase tracked labels or eyebrows that repeat the breadcrumb.
+- Motion tokens (`--ease-out`, `--ease-in-out`, `--dur-*`) follow `.claude/skills/ui-craft/references/motion.md`; buttons dip to 97% while pressed and hover styles apply only on devices that can hover.
 - Content pages cap their width at 1600 px. Boards intentionally use the full available width.
 
 ## Accessibility baseline
@@ -45,7 +48,7 @@ The visible context follows `workspace → project → team → sprint`. Board f
 
 - React Query keeps server state cached and avoids duplicate requests between sidebar, dashboard, and board.
 - Board results are capped at 200 cards; large workspaces should use context filters or saved queries.
-- Font files are not fetched from public CDNs.
+- Font files are bundled with the app (`@fontsource`), never fetched from public CDNs.
 - Visual effects are limited to opacity, color, and small transforms.
 
 ## UX references

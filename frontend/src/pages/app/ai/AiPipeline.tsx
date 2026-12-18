@@ -22,12 +22,11 @@ export default function AiPipeline() {
     <div className="sf-page max-w-6xl">
       <div className="sf-page-header">
         <div>
-          <p className="sf-eyebrow">Esteira de IA</p>
           <h1 className="text-2xl font-semibold">Runs de desenvolvimento</h1>
           <p className="text-sm text-muted-foreground">Dê play em um card e acompanhe o agente implementar, testar e abrir o PR.</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${runnerOnline ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "text-muted-foreground"}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs ${runnerOnline ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "text-muted-foreground"}`}>
             <span className={`h-2 w-2 rounded-full ${runnerOnline ? "bg-emerald-500" : "bg-slate-300"}`} />
             {runnerOnline ? `Runner online · ${lastSeen?.lastUsedHost ?? lastSeen?.name}` : "Nenhum runner ativo"}
           </span>
@@ -45,11 +44,11 @@ export default function AiPipeline() {
           )}
           <section>
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Em andamento</h2>
-            <div className="divide-y rounded-xl border bg-card">{active.map((r) => <RunRow key={r.id} run={r} />)}{!active.length && <p className="p-8 text-center text-sm text-muted-foreground">{isLoading ? "Carregando…" : "Nada rodando agora."}</p>}</div>
+            <div className="divide-y rounded-lg border bg-card">{active.map((r) => <RunRow key={r.id} run={r} />)}{!active.length && <p className="p-8 text-center text-sm text-muted-foreground">{isLoading ? "Carregando…" : "Nada rodando agora."}</p>}</div>
           </section>
           <section>
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Histórico</h2>
-            <div className="divide-y rounded-xl border bg-card">{history.map((r) => <RunRow key={r.id} run={r} />)}{!history.length && <p className="p-8 text-center text-sm text-muted-foreground">Sem runs concluídos ainda.</p>}</div>
+            <div className="divide-y rounded-lg border bg-card">{history.map((r) => <RunRow key={r.id} run={r} />)}{!history.length && <p className="p-8 text-center text-sm text-muted-foreground">Sem runs concluídos ainda.</p>}</div>
           </section>
         </TabsContent>
         <TabsContent value="ado" className="mt-4"><AdoBoard /></TabsContent>
@@ -65,7 +64,7 @@ function AdoBoard() {
   const items = useQuery({ queryKey: ["ai-ado-items", current?.id], queryFn: () => aiApi.adoWorkItems(current!.id), enabled: !!current });
   const [playing, setPlaying] = useState<AdoWorkItem | null>(null);
 
-  if (!connections.length) return <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">Conecte uma organização do Azure DevOps em <Link className="underline" to="/app/ai/settings">Configurar → Azure DevOps</Link>.</div>;
+  if (!connections.length) return <div className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">Conecte uma organização do Azure DevOps em <Link className="underline" to="/app/ai/settings">Configurar → Azure DevOps</Link>.</div>;
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
@@ -77,7 +76,7 @@ function AdoBoard() {
         <span className="text-xs text-muted-foreground">Consulta: {current?.defaultQuery ? "personalizada" : "abertos atribuídos a mim"}</span>
       </div>
       {items.error && <p className="text-sm text-destructive">{errorMessage(items.error)}</p>}
-      <div className="divide-y rounded-xl border bg-card">
+      <div className="divide-y rounded-lg border bg-card">
         {(items.data ?? []).map((wi) => (
           <div key={wi.id} className="flex items-center gap-3 px-4 py-3 text-sm">
             <span className="w-16 font-mono text-xs text-muted-foreground">#{wi.id}</span>

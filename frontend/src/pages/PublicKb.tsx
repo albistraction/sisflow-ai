@@ -33,14 +33,14 @@ export default function PublicKb() {
     return [...map.entries()].sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : a.localeCompare(b)));
   }, [docs]);
 
-  if (space.isLoading) return <div className="grid min-h-screen place-items-center"><CircleNotchIcon className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
-  if (space.isError || !space.data) return <div className="grid min-h-screen place-items-center p-6 text-center">
+  if (space.isLoading) return <div className="grid min-h-svh place-items-center"><CircleNotchIcon className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+  if (space.isError || !space.data) return <div className="grid min-h-svh place-items-center p-6 text-center">
     <div><BookOpenIcon className="mx-auto h-10 w-10 text-muted-foreground/50" /><h1 className="mt-3 text-lg font-semibold">Documentação não encontrada</h1>
       <p className="mt-1 text-sm text-muted-foreground">O endereço não existe ou a documentação não é pública.</p></div>
   </div>;
 
   const go = (p: string) => navigate(`/p/${slug}/${p}`);
-  return <div className="min-h-screen bg-background">
+  return <div className="min-h-svh bg-background">
     <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
         <span className="font-semibold">{space.data.title}</span>
@@ -50,7 +50,7 @@ export default function PublicKb() {
     <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 md:grid-cols-[260px_minmax(0,1fr)]">
       <nav className="h-fit space-y-4 md:sticky md:top-20">
         {groups.map(([folder, items]) => <div key={folder}>
-          <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{FOLDER_NAMES[folder] ?? folder}</p>
+          <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">{FOLDER_NAMES[folder] ?? folder}</p>
           {items.map((d) => <button key={d.path} onClick={() => go(d.path)}
             className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm ${d.path === path ? "bg-accent text-accent-foreground" : "hover:bg-secondary"}`}>
             <FileTextIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /><span className="truncate">{d.title}</span>

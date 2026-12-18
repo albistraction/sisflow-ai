@@ -99,7 +99,7 @@ export default function Board() {
 
   if (connection && view === "azure") {
     return (
-      <div className="flex h-[calc(100vh-6.5rem)] min-h-[620px] flex-col gap-2 animate-fade-in">
+      <div className="flex h-[calc(100svh-6.5rem)] min-h-[620px] flex-col gap-2 animate-fade-in">
         <div className="flex flex-wrap items-center gap-2">
           <div className="mr-auto min-w-0">
             <p className="px-2 text-xs text-muted-foreground">Boards</p>
@@ -120,7 +120,7 @@ export default function Board() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-6.5rem)] min-h-[620px] flex-col gap-2 animate-fade-in">
+    <div className="flex h-[calc(100svh-6.5rem)] min-h-[620px] flex-col gap-2 animate-fade-in">
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-0 mr-auto">
           <p className="truncate text-xs text-muted-foreground">{selectedProject?.name ?? "Todos os projetos"}<span className="mx-1.5 text-muted-foreground/50">/</span>Boards</p>

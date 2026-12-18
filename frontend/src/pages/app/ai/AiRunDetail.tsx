@@ -109,7 +109,7 @@ export default function AiRunDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="sf-panel h-fit p-4">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Passos</h2>
+          <h2 className="mb-3 text-xs font-medium text-muted-foreground">Passos</h2>
           <ol className="space-y-2.5">
             {run.stepNames.map((name, i) => {
               const s = stepState(i);

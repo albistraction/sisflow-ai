@@ -213,7 +213,7 @@ export function ProjectKnowledgeBase() {
     {space && <SpaceStatus space={space} />}
 
     <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="sf-panel h-fit max-h-[calc(100vh-14rem)] overflow-y-auto p-2 lg:sticky lg:top-20">
+      <aside className="sf-panel h-fit max-h-[calc(100svh-14rem)] overflow-y-auto p-2 lg:sticky lg:top-20">
         {query.trim().length >= 2 ? (
           search.isLoading ? <p className="p-3 text-xs text-muted-foreground">Buscando…</p>
             : search.data?.length ? search.data.map((h) => <button key={h.documentId} onClick={() => { setSelectedId(h.documentId); setEditing(null); }}
@@ -227,7 +227,7 @@ export function ProjectKnowledgeBase() {
             open={open} toggle={(p) => setOpen((prev) => { const n = new Set(prev); if (n.has(p)) n.delete(p); else n.add(p); return n; })} />
           : <p className="p-3 text-xs text-muted-foreground">Sem documentos ainda.</p>}
         {!!schemas.data?.length && <div className="mt-3 border-t pt-3">
-          <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Bancos</p>
+          <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">Bancos</p>
           {schemas.data.map((s) => <button key={s.databaseName} onClick={() => goTo(`database/${s.databaseName.toLowerCase()}/README.md`)}
             className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-[13px] hover:bg-secondary">
             <DatabaseIcon className="h-3.5 w-3.5 text-muted-foreground" /><span className="truncate">{s.databaseName}</span>

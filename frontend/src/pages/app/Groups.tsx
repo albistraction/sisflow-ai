@@ -121,7 +121,7 @@ export default function Groups() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-1">Gerenciamento de equipes</p>
-          <h1 className="text-4xl font-bold font-serif-display">Grupos</h1>
+          <h1 className="text-4xl font-bold">Grupos</h1>
         </div>
         <Button className="gap-2" onClick={() => setCreateOpen(true)}>
           <PlusIcon className="h-4 w-4" /> Novo Grupo
@@ -132,11 +132,11 @@ export default function Groups() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider">Nome</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Descrição</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Membros</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Criado em</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider w-[160px]">Ações</TableHead>
+              <TableHead className="text-xs font-medium">Nome</TableHead>
+              <TableHead className="text-xs font-medium">Descrição</TableHead>
+              <TableHead className="text-xs font-medium">Membros</TableHead>
+              <TableHead className="text-xs font-medium">Criado em</TableHead>
+              <TableHead className="text-xs font-medium w-[160px]">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -194,7 +194,7 @@ export default function Groups() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="border-border/60 max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">Novo Grupo</DialogTitle>
+            <DialogTitle className=" text-2xl">Novo Grupo</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">
@@ -221,7 +221,7 @@ export default function Groups() {
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="border-border/60 max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">Editar Grupo</DialogTitle>
+            <DialogTitle className=" text-2xl">Editar Grupo</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">
@@ -248,7 +248,7 @@ export default function Groups() {
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent className="border-border/60 max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">Excluir Grupo</DialogTitle>
+            <DialogTitle className=" text-2xl">Excluir Grupo</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
             Tem certeza que deseja excluir o grupo <span className="font-medium text-foreground">"{deletingGroup?.name}"</span>? Esta ação não pode ser desfeita.
@@ -270,7 +270,7 @@ export default function Groups() {
       <Dialog open={membersOpen} onOpenChange={setMembersOpen}>
         <DialogContent className="border-border/60 max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">
+            <DialogTitle className=" text-2xl">
               Gerenciar Membros — {currentMembersGroup?.name}
             </DialogTitle>
           </DialogHeader>

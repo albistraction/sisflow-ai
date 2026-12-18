@@ -60,14 +60,14 @@ function RepositoriesList() {
       </div>
       {isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
       {!isLoading && !repos.length && (
-        <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
+        <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
           Nenhum repositório ligado. Rode <code>sisflow-agent repos scan C:\pasta-dos-projetos</code> ou clique em Adicionar.
         </div>
       )}
       {groups.map((g) => (
         <div key={g.title} className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</p>
-          <div className="divide-y rounded-xl border bg-card">
+          <p className="text-xs font-medium text-muted-foreground">{g.title}</p>
+          <div className="divide-y rounded-lg border bg-card">
             {g.items.map((r) => (
               <div key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <FolderSimpleIcon className="h-4 w-4 text-muted-foreground" />

@@ -3,79 +3,89 @@
 @tailwind utilities;
 
 @layer base {
-  /* Azure DevOps neutrals: warm greys, one blue. Light theme. */
+  /*
+   * SisFlow tokens. One hue runs through everything: the neutrals are greys tinted with Azure (h 206-210),
+   * so the canvas, lines and text belong to the same family as the one accent. Colour beyond that is for
+   * state (success, warning, destructive) and always comes with words.
+   */
   :root {
-    --background: 0 0% 97%;
-    --foreground: 30 3% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 30 3% 12%;
+    --background: 210 20% 96.5%;      /* canvas  #F4F6F8 */
+    --foreground: 210 34% 12.5%;      /* ink     #15202B */
+    --card: 0 0% 100%;                /* surface #FFFFFF */
+    --card-foreground: 210 34% 12.5%;
     --popover: 0 0% 100%;
-    --popover-foreground: 30 3% 12%;
-    --primary: 206 100% 42%;
+    --popover-foreground: 210 34% 12.5%;
+    --primary: 206 100% 42%;          /* Azure   #0078D4 */
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 207 91% 56%;
-    --secondary: 30 6% 93%;
-    --secondary-foreground: 30 2% 19%;
-    --muted: 30 8% 95%;
-    --muted-foreground: 30 2% 37%;
-    --accent: 207 69% 92%;
-    --accent-foreground: 206 100% 31%;
-    --destructive: 356 65% 46%;
+    --secondary: 210 18% 93%;
+    --secondary-foreground: 210 25% 20%;
+    --muted: 210 20% 94.5%;
+    --muted-foreground: 208 13% 38%;  /* #57646F, 5.6:1 on the canvas */
+    --accent: 206 80% 94%;
+    --accent-foreground: 206 100% 30%;
+    --destructive: 351 60% 48%;
     --destructive-foreground: 0 0% 100%;
     --success: 120 77% 27%;
-    --warning: 33 100% 40%;
+    --warning: 30 100% 36%;
     --info: 206 100% 42%;
-    --border: 30 6% 87%;
-    --input: 30 3% 70%;
+    --border: 210 18% 87.5%;          /* line    #D9E0E6 */
+    --input: 210 12% 70%;
     --ring: 206 100% 42%;
-    --radius: 0.25rem;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
-    --shadow-md: 0 6px 18px rgb(0 0 0 / 0.14);
-    --sidebar-background: 30 6% 93%;
-    --sidebar-foreground: 30 2% 19%;
+    --radius: 0.375rem;   /* panels 6px (lg), controls 4px (md), tags 2px (sm) */
+    --shadow-sm: 0 1px 2px hsl(210 40% 20% / 0.08);
+    --shadow-md: 0 8px 24px hsl(210 40% 15% / 0.12);
+    --sidebar-background: 210 20% 93.5%;
+    --sidebar-foreground: 210 25% 20%;
     --sidebar-primary: 206 100% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 30 5% 86%;
-    --sidebar-accent-foreground: 30 3% 12%;
-    --sidebar-border: 30 5% 84%;
+    --sidebar-accent: 210 18% 87.5%;
+    --sidebar-accent-foreground: 210 34% 12.5%;
+    --sidebar-border: 210 16% 85%;
     --sidebar-ring: 206 100% 42%;
+
+    /* Motion (ui-craft/motion.md). Enter/exit eases out, moving eases in-out, nothing eases in. */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --dur-instant: 100ms;
+    --dur-fast: 160ms;
+    --dur-base: 220ms;
+    --dur-slow: 300ms;
   }
 
-  /* Azure DevOps dark theme. */
   .dark {
-    --background: 30 3% 12%;
-    --foreground: 0 0% 90%;
-    --card: 30 3% 16%;
-    --card-foreground: 0 0% 90%;
-    --popover: 30 2% 19%;
-    --popover-foreground: 0 0% 92%;
-    --primary: 207 91% 56%;
-    --primary-foreground: 30 6% 6%;
-    --primary-glow: 207 91% 66%;
-    --secondary: 30 2% 21%;
-    --secondary-foreground: 0 0% 88%;
-    --muted: 30 2% 19%;
-    --muted-foreground: 30 2% 64%;
-    --accent: 207 55% 22%;
-    --accent-foreground: 207 92% 80%;
-    --destructive: 357 80% 62%;
-    --destructive-foreground: 30 6% 6%;
-    --success: 120 45% 55%;
-    --warning: 38 95% 58%;
-    --info: 207 91% 56%;
-    --border: 30 2% 25%;
-    --input: 30 2% 37%;
-    --ring: 207 91% 56%;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
-    --shadow-md: 0 8px 24px rgb(0 0 0 / 0.55);
-    --sidebar-background: 30 4% 9%;
-    --sidebar-foreground: 0 0% 82%;
-    --sidebar-primary: 207 91% 56%;
-    --sidebar-primary-foreground: 30 6% 6%;
-    --sidebar-accent: 30 2% 19%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 30 2% 19%;
-    --sidebar-ring: 207 91% 56%;
+    --background: 210 18% 9%;
+    --foreground: 210 16% 90%;
+    --card: 210 16% 12%;
+    --card-foreground: 210 16% 90%;
+    --popover: 210 15% 14%;
+    --popover-foreground: 210 16% 92%;
+    --primary: 206 72% 56%;
+    --primary-foreground: 210 40% 8%;
+    --secondary: 210 13% 17%;
+    --secondary-foreground: 210 14% 86%;
+    --muted: 210 13% 15.5%;
+    --muted-foreground: 210 10% 64%;
+    --accent: 206 50% 20%;
+    --accent-foreground: 206 90% 82%;
+    --destructive: 355 75% 64%;
+    --destructive-foreground: 210 40% 8%;
+    --success: 125 42% 55%;
+    --warning: 36 90% 58%;
+    --info: 206 72% 56%;
+    --border: 210 12% 21%;
+    --input: 210 10% 33%;
+    --ring: 206 72% 56%;
+    --shadow-sm: 0 1px 2px hsl(210 40% 2% / 0.5);
+    --shadow-md: 0 8px 24px hsl(210 40% 2% / 0.55);
+    --sidebar-background: 210 20% 7%;
+    --sidebar-foreground: 210 12% 82%;
+    --sidebar-primary: 206 72% 56%;
+    --sidebar-primary-foreground: 210 40% 8%;
+    --sidebar-accent: 210 13% 15.5%;
+    --sidebar-accent-foreground: 210 16% 96%;
+    --sidebar-border: 210 13% 15.5%;
+    --sidebar-ring: 206 72% 56%;
   }
 
   * { @apply border-border; }
@@ -85,31 +95,45 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: "IBM Plex Sans Variable", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    font-optical-sizing: auto;
   }
 
-  h1, h2, h3, h4 { letter-spacing: -0.018em; }
+  h1, h2, h3, h4 { letter-spacing: -0.012em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  code, kbd, samp, pre { font-family: "IBM Plex Mono", "Cascadia Code", Consolas, monospace; font-variant-numeric: slashed-zero; }
 
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
 
-  ::selection { background: hsl(var(--primary) / 0.18); }
+  ::selection { background: hsl(var(--primary) / 0.2); }
+
+  /* Every press answers: buttons dip slightly while held. */
+  button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active, a.sf-press:active {
+    transform: scale(0.97);
+  }
+  button, [role="button"], a.sf-press {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-instant);
+    transition-timing-function: ease;
+  }
 }
 
 @layer components {
   .sf-page {
-    @apply mx-auto w-full max-w-[1600px] space-y-5;
+    @apply mx-auto w-full max-w-[1600px] space-y-6;
   }
 
   .sf-page-header {
     @apply flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
   }
 
+  /* Small section label: sentence case, quiet. Used only where it really categorises the content below. */
   .sf-eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground;
+    @apply text-[13px] font-medium text-muted-foreground;
   }
 
   .sf-panel {
@@ -121,14 +145,22 @@
   }
 
   .sf-metric {
-    @apply relative overflow-hidden rounded-lg border bg-card p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-primary/40;
+    @apply relative rounded-lg border bg-card p-4 shadow-[var(--shadow-sm)] transition-colors;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.sf-metric:hover { border-color: hsl(var(--primary) / 0.45); }
+  }
+
+  /* Work item and run identifiers: SF-142, ai/SF-142-login, sfa_… */
+  .sf-code {
+    font-family: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
+    font-variant-numeric: slashed-zero tabular-nums;
+    font-size: 0.92em;
   }
 }
 
 @layer utilities {
-  .font-serif-display { font-family: inherit !important; }
-  .font-mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
-  .text-gradient { color: hsl(var(--foreground)); }
+  .font-mono { font-family: "IBM Plex Mono", "Cascadia Code", Consolas, monospace; font-variant-numeric: slashed-zero; }
   .shadow-elegant { box-shadow: var(--shadow-md); }
 
   .prose-invert { color: hsl(var(--foreground)); }
@@ -140,16 +172,20 @@
   .prose-invert blockquote { margin-bottom: 0.75em; border-left: 3px solid hsl(var(--border)); padding-left: 1em; color: hsl(var(--muted-foreground)); }
   .prose-invert a { color: hsl(var(--primary)); text-decoration: underline; }
 
+  /* Page entrance: a short fade with a hint of scale, never from nothing. */
   @keyframes sf-fade-in {
     from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
   }
+  .animate-fade-in { animation: sf-fade-in var(--dur-base) var(--ease-out) both; }
 
-  .animate-fade-in { animation: sf-fade-in 180ms ease-out both; }
+  /* Staggered groups: set --i on each child (capped by the caller at ~8). */
+  .sf-stagger > * { animation: sf-fade-in var(--dur-base) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
 
   @media (prefers-reduced-motion: reduce) {
     /* Kept out of SVGs: inside Mermaid diagrams this rule breaks the layout (labels measured wrong, diagram spread out). */
     *:not(svg *), *:not(svg *)::before, *:not(svg *)::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    button:active, [role="button"]:active, a.sf-press:active { transform: none !important; }
   }
 }
 
@@ -171,7 +207,7 @@
 .wi-prose a { color: hsl(var(--primary)); text-decoration: none; }
 .wi-prose a:hover { text-decoration: underline; }
 .wi-prose strong { font-weight: 600; }
-.wi-prose code { font-family: "Cascadia Code", Consolas, "SFMono-Regular", monospace; font-size: 0.88em; background: hsl(var(--muted)); padding: 0.1em 0.35em; border-radius: 3px; }
+.wi-prose code { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.88em; background: hsl(var(--muted)); padding: 0.1em 0.35em; border-radius: 3px; }
 .wi-prose pre { background: hsl(var(--muted) / 0.7); border: 1px solid hsl(var(--border) / 0.7); border-radius: 4px; padding: 0.7em 0.9em; overflow-x: auto; }
 .wi-prose pre code { background: none; padding: 0; font-size: 12.5px; }
 .wi-prose blockquote { border-left: 3px solid hsl(var(--border)); padding-left: 0.9em; color: hsl(var(--muted-foreground)); }
@@ -260,7 +296,7 @@
   .kb-doc blockquote { margin: 0 0 1rem; padding: 0.5rem 1rem; border-left: 3px solid hsl(var(--primary) / 0.5); background: hsl(var(--secondary) / 0.5); border-radius: 0 0.375rem 0.375rem 0; color: hsl(var(--muted-foreground)); }
   .kb-doc blockquote p:last-child { margin-bottom: 0; }
   .kb-doc hr { margin: 2rem 0; border: 0; border-top: 1px solid hsl(var(--border)); }
-  .kb-doc code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.3rem; background: hsl(var(--secondary)); border: 1px solid hsl(var(--border) / 0.6); overflow-wrap: break-word; }
+  .kb-doc code { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.3rem; background: hsl(var(--secondary)); border: 1px solid hsl(var(--border) / 0.6); overflow-wrap: break-word; }
   .kb-doc pre { margin: 0 0 1rem; padding: 0.9rem 1rem; overflow-x: auto; border-radius: 0.5rem; background: hsl(var(--secondary) / 0.7); border: 1px solid hsl(var(--border)); font-size: 0.8125rem; line-height: 1.55; }
   .kb-doc pre code { padding: 0; border: 0; background: transparent; font-size: inherit; overflow-wrap: normal; white-space: pre; }
   .kb-doc img { max-width: 100%; border-radius: 0.375rem; }
@@ -276,3 +312,7 @@
   .kb-doc td code { white-space: nowrap; overflow-wrap: normal; }
   .kb-doc td:first-child { font-weight: 500; }
 }
+
+/* Landing demo: run steps and log lines enter from 95% scale and transparent, ease-out. */
+@keyframes sf-step-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.sf-step-in { animation: sf-step-in var(--dur-base) var(--ease-out) both; transform-origin: left center; }

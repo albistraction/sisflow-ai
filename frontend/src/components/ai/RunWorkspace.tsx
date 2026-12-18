@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ArrowsClockwiseIcon, CaretDownIcon, CaretRightIcon, CircleNotchIcon, FileIcon, FloppyDiskIcon, FolderIcon, FolderOpenIcon, GitCommitIcon, PencilSimpleIcon, SparkleIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, ChatCircleTextIcon, CaretDownIcon, CaretRightIcon, CircleNotchIcon, FileIcon, FloppyDiskIcon, FolderIcon, FolderOpenIcon, GitCommitIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { aiApi, errorMessage, workspaceCall, type DiffSnapshot, type FileResult, type RunView, type RunnerView, type TreeEntry, type TreeResult } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
@@ -266,7 +266,7 @@ export function FollowUpButton({ run }: { run: RunView }) {
   });
   return (
     <>
-      <Button size="sm" variant="outline" onClick={() => setOpen(true)}><SparkleIcon className="mr-2 h-4 w-4" />Pedir ajuste</Button>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}><ChatCircleTextIcon className="mr-2 h-4 w-4" />Pedir ajuste</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader><DialogTitle>Pedir ajuste à IA</DialogTitle></DialogHeader>

@@ -54,14 +54,14 @@ export function TicketGitLink({ ticketId, branch, pullRequestUrl }: { ticketId: 
 /** Runs history tab for a ticket. */
 export function TicketAiRuns({ ticketId }: { ticketId: string }) {
   const { data: runs = [] } = useQuery({ queryKey: ["ai-runs", ticketId], queryFn: () => aiApi.runs(ticketId), refetchInterval: 5000 });
-  if (!runs.length) return <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">Nenhum run de IA neste card. Use o botão Play para começar.</div>;
+  if (!runs.length) return <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">Nenhum run de IA neste card. Use o botão Play para começar.</div>;
   const active = runs.find((r) => ACTIVE_STATUSES.includes(r.status));
   const withPr = runs.find((r) => r.pullRequestUrl);
   return (
     <div>
       {active && <RunQuestions runId={active.id} live />}
       {withPr && <RunPipeline runId={withPr.id} pullRequestUrl={withPr.pullRequestUrl} live={ACTIVE_STATUSES.includes(withPr.status)} />}
-      <div className="divide-y rounded-xl border">{runs.map((r) => <RunRow key={r.id} run={r} />)}</div>
+      <div className="divide-y rounded-lg border">{runs.map((r) => <RunRow key={r.id} run={r} />)}</div>
     </div>
   );
 }

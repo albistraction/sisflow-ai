@@ -77,7 +77,7 @@ export default function Slas() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-1">Acordos de nível de serviço</p>
-          <h1 className="text-4xl font-bold font-serif-display">SLAs</h1>
+          <h1 className="text-4xl font-bold">SLAs</h1>
         </div>
         <Button className="gap-2" onClick={openNew}><PlusIcon className="h-4 w-4" /> Novo SLA</Button>
       </div>
@@ -86,9 +86,9 @@ export default function Slas() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider">Nome</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Resposta</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Resolução</TableHead>
+              <TableHead className="text-xs font-medium">Nome</TableHead>
+              <TableHead className="text-xs font-medium">Resposta</TableHead>
+              <TableHead className="text-xs font-medium">Resolução</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -113,7 +113,7 @@ export default function Slas() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="border-border/60">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">
+            <DialogTitle className=" text-2xl">
               {mode === "new" ? "Novo SLA" : mode === "edit" ? "Editar SLA" : selected?.name}
             </DialogTitle>
           </DialogHeader>

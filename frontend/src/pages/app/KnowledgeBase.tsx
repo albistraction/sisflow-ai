@@ -19,7 +19,6 @@ export default function KnowledgeBase() {
   return (
     <div className="sf-page animate-fade-in">
       <div className="sf-page-header"><div>
-        <p className="sf-eyebrow">Documentação viva</p>
         <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Base de conhecimento</h1>
         <p className="mt-1 text-sm text-muted-foreground">Negócio e técnica de cada projeto, do repositório para cá e daqui para o repositório.</p>
       </div></div>
@@ -123,10 +122,10 @@ function Articles() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider">Título</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Status</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Criado em</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider w-[100px]">Ações</TableHead>
+              <TableHead className="text-xs font-medium">Título</TableHead>
+              <TableHead className="text-xs font-medium">Status</TableHead>
+              <TableHead className="text-xs font-medium">Criado em</TableHead>
+              <TableHead className="text-xs font-medium w-[100px]">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -188,7 +187,7 @@ function Articles() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="border-border/60">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">Novo Artigo</DialogTitle>
+            <DialogTitle className=" text-2xl">Novo Artigo</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">
@@ -228,7 +227,7 @@ function Articles() {
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="border-border/60">
           <DialogHeader>
-            <DialogTitle className="font-serif-display text-2xl">Editar Artigo</DialogTitle>
+            <DialogTitle className=" text-2xl">Editar Artigo</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">

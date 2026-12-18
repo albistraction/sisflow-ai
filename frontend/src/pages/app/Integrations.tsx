@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Integrations() {
   return <div className="sf-page max-w-6xl">
-    <div className="sf-page-header"><div><p className="sf-eyebrow">Configurações</p><h1 className="text-2xl font-semibold">Integrações de engenharia</h1><p className="text-sm text-muted-foreground">Código, automação e rastreabilidade em um único fluxo.</p></div></div>
+    <div className="sf-page-header"><div><h1 className="text-2xl font-semibold">Integrações de engenharia</h1><p className="text-sm text-muted-foreground">Código, automação e rastreabilidade em um único fluxo.</p></div></div>
     <Tabs defaultValue="scm"><TabsList><TabsTrigger value="scm">GitHub e GitLab</TabsTrigger><TabsTrigger value="jenkins">Jenkins</TabsTrigger></TabsList>
       <TabsContent value="scm" className="mt-4"><ScmSettings /></TabsContent>
       <TabsContent value="jenkins" className="mt-4"><JenkinsSettings /></TabsContent>
@@ -70,4 +70,4 @@ function JenkinsSettings() {
 }
 
 function Field({label,children}:{label:string;children:React.ReactNode}){return <div className="space-y-1.5"><Label>{label}</Label>{children}</div>}
-function Empty({text}:{text:string}){return <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">{text}</div>}
+function Empty({text}:{text:string}){return <div className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">{text}</div>}

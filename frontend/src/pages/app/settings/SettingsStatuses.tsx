@@ -111,14 +111,14 @@ export default function SettingsStatuses() {
       <div className="flex items-end justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-1">Configuração de status de tickets</p>
-          <h1 className="text-4xl font-bold font-serif-display">Status</h1>
+          <h1 className="text-4xl font-bold">Status</h1>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2"><PlusIcon className="h-4 w-4" /> Novo Status</Button>
           </DialogTrigger>
           <DialogContent className="border-border/60">
-            <DialogHeader><DialogTitle className="font-serif-display text-2xl">Novo Status</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle className=" text-2xl">Novo Status</DialogTitle></DialogHeader>
             <FormFields f={form} set={setForm} />
             <DialogFooter>
               <Button onClick={() => createMutation.mutate(form)} disabled={!form.name || createMutation.isPending}>
@@ -133,13 +133,13 @@ export default function SettingsStatuses() {
         <Table>
           <TableHeader>
             <TableRow className="border-border/60 hover:bg-transparent">
-              <TableHead className="text-xs uppercase tracking-wider">Nome</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Cor</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Padrão</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Fechado</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Etapa / WIP</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider">Ordem</TableHead>
-              <TableHead className="text-xs uppercase tracking-wider w-[100px]">Ações</TableHead>
+              <TableHead className="text-xs font-medium">Nome</TableHead>
+              <TableHead className="text-xs font-medium">Cor</TableHead>
+              <TableHead className="text-xs font-medium">Padrão</TableHead>
+              <TableHead className="text-xs font-medium">Fechado</TableHead>
+              <TableHead className="text-xs font-medium">Etapa / WIP</TableHead>
+              <TableHead className="text-xs font-medium">Ordem</TableHead>
+              <TableHead className="text-xs font-medium w-[100px]">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -187,7 +187,7 @@ export default function SettingsStatuses() {
       {/* Edit Dialog */}
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent className="border-border/60">
-          <DialogHeader><DialogTitle className="font-serif-display text-2xl">Editar Status</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className=" text-2xl">Editar Status</DialogTitle></DialogHeader>
           <FormFields f={form} set={setForm} />
           <DialogFooter>
             <Button onClick={() => editing && updateMutation.mutate({ id: editing.id, data: form })} disabled={!form.name || updateMutation.isPending}>
