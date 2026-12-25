@@ -1,152 +1,133 @@
 Unable to find image 'postgres:18-alpine' locally
 18-alpine: Pulling from library/postgres
+d4ce4616af0f: Pulling fs layer
+da0a1c98e295: Pulling fs layer
+825740e4b121: Pulling fs layer
+1de743a9c557: Pulling fs layer
+a7a378b9e450: Pulling fs layer
+574c1d5ba9b8: Pulling fs layer
 bc1158b21424: Pulling fs layer
 ad69d16e9605: Pulling fs layer
-a7a378b9e450: Pulling fs layer
-825740e4b121: Pulling fs layer
-da0a1c98e295: Pulling fs layer
-1de743a9c557: Pulling fs layer
-574c1d5ba9b8: Pulling fs layer
-d4ce4616af0f: Pulling fs layer
-d4ce4616af0f: Download complete
-bc1158b21424: Download complete
-825740e4b121: Download complete
 574c1d5ba9b8: Download complete
-ad69d16e9605: Download complete
+d4ce4616af0f: Download complete
 a7a378b9e450: Download complete
 da0a1c98e295: Download complete
+bc1158b21424: Download complete
+ad69d16e9605: Download complete
+825740e4b121: Download complete
+cf0f29fe9c17: Download complete
+0537327d5682: Download complete
 574c1d5ba9b8: Pull complete
 da0a1c98e295: Pull complete
-cf0f29fe9c17: Download complete
 bc1158b21424: Pull complete
 ad69d16e9605: Pull complete
-0537327d5682: Download complete
 1de743a9c557: Download complete
 d4ce4616af0f: Pull complete
-825740e4b121: Pull complete
 a7a378b9e450: Pull complete
+825740e4b121: Pull complete
 1de743a9c557: Pull complete
 Digest: sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
 Status: Downloaded newer image for postgres:18-alpine
 Unable to find image 'redis:8.2' locally
 8.2: Pulling from library/redis
 319c56735db7: Pulling fs layer
-df2b17a893da: Pulling fs layer
 4f4fb700ef54: Pulling fs layer
-84c4b9d8558b: Pulling fs layer
+df2b17a893da: Pulling fs layer
 4f533ded4139: Pulling fs layer
-d930b0259701: Pulling fs layer
+84c4b9d8558b: Pulling fs layer
 f164efa5e3b6: Pulling fs layer
+d930b0259701: Pulling fs layer
 4f4fb700ef54: Already exists
 df2b17a893da: Download complete
-f164efa5e3b6: Download complete
 84c4b9d8558b: Download complete
+f164efa5e3b6: Download complete
 319c56735db7: Download complete
 4f533ded4139: Download complete
+d930b0259701: Download complete
 fced0fa6b3da: Download complete
 ff9331a6d95e: Download complete
-d930b0259701: Download complete
 df2b17a893da: Pull complete
 84c4b9d8558b: Pull complete
 4f533ded4139: Pull complete
+f164efa5e3b6: Pull complete
 d930b0259701: Pull complete
 4f4fb700ef54: Pull complete
-f164efa5e3b6: Pull complete
 319c56735db7: Pull complete
 Digest: sha256:af882a19a8c1a631440473ac3442aa399d0c3440a8f2634e74f3e8926d8038a8
 Status: Downloaded newer image for redis:8.2
 Unable to find image 'rabbitmq:3.13-management-alpine' locally
 3.13-management-alpine: Pulling from library/rabbitmq
-9ab46c560811: Pulling fs layer
-3fdf1da6c087: Pulling fs layer
 7f4fe0a74327: Pulling fs layer
-5541f4a1e9a3: Pulling fs layer
-fe0979840307: Pulling fs layer
-5a8ebb2679b2: Pulling fs layer
-2d35ebdb57d9: Pulling fs layer
-f7900ae6286e: Pulling fs layer
-64a815d19254: Pulling fs layer
 3c428bdb4834: Pulling fs layer
-3fdf1da6c087: Download complete
-3c428bdb4834: Download complete
-5541f4a1e9a3: Download complete
+2d35ebdb57d9: Pulling fs layer
+5a8ebb2679b2: Pulling fs layer
+9ab46c560811: Pulling fs layer
+f7900ae6286e: Pulling fs layer
+fe0979840307: Pulling fs layer
+64a815d19254: Pulling fs layer
+5541f4a1e9a3: Pulling fs layer
+3fdf1da6c087: Pulling fs layer
+9ab46c560811: Download complete
 5a8ebb2679b2: Download complete
 64a815d19254: Download complete
-7f4fe0a74327: Download complete
-9ab46c560811: Download complete
-fe0979840307: Download complete
-2d35ebdb57d9: Download complete
+3fdf1da6c087: Download complete
+3c428bdb4834: Download complete
 f7900ae6286e: Download complete
+fe0979840307: Download complete
+5541f4a1e9a3: Download complete
+2d35ebdb57d9: Download complete
+7f4fe0a74327: Download complete
+63aa2505d58f: Download complete
 2d35ebdb57d9: Pull complete
 1fd50e0483ed: Download complete
-63aa2505d58f: Download complete
 7f4fe0a74327: Pull complete
 fe0979840307: Pull complete
 5541f4a1e9a3: Pull complete
 5a8ebb2679b2: Pull complete
 64a815d19254: Pull complete
-f7900ae6286e: Pull complete
 3fdf1da6c087: Pull complete
 3c428bdb4834: Pull complete
+f7900ae6286e: Pull complete
 9ab46c560811: Pull complete
 Digest: sha256:606d8c0d6b3c18d1da9afc53bc7cdb2a8d5486df91b5a9830e9e07626c9ae281
 Status: Downloaded newer image for rabbitmq:3.13-management-alpine
 Unable to find image 'node:22-alpine' locally
 22-alpine: Pulling from library/node
 b010ad9adf5f: Pulling fs layer
-34f7e5454db8: Pulling fs layer
 25ad975b7712: Pulling fs layer
-34f7e5454db8: Download complete
+34f7e5454db8: Pulling fs layer
 b010ad9adf5f: Download complete
-25ad975b7712: Download complete
+34f7e5454db8: Download complete
 73101aabb4ed: Download complete
 2ce1bdac2fb3: Download complete
-34f7e5454db8: Pull complete
+25ad975b7712: Download complete
 b010ad9adf5f: Pull complete
+34f7e5454db8: Pull complete
 25ad975b7712: Pull complete
 Digest: sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
 Status: Downloaded newer image for node:22-alpine
-ticket did not start
-	at org.springframework.beans.factory.aot.BeanInstanceSupplier.resolveAutowiredArgument(BeanInstanceSupplier.java:338)
-	... 55 more
-Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'userProfileRepository': Cannot resolve reference to bean 'jpaSharedEM_entityManagerFactory' while setting bean property 'entityManager'
-	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveReference(BeanDefinitionValueResolver.java:377)
-	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveValueIfNecessary(BeanDefinitionValueResolver.java:135)
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.applyPropertyValues(AbstractAutowireCapableBeanFactory.java:1712)
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.populateBean(AbstractAutowireCapableBeanFactory.java:1461)
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:602)
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525)
-	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
-	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
-	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
-	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201)
-	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveBean(DefaultListableBeanFactory.java:1225)
-	at org.springframework.beans.factory.support.DefaultListableBeanFactory.doResolveDependency(DefaultListableBeanFactory.java:1704)
-	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveDependency(DefaultListableBeanFactory.java:1651)
-	at org.springframework.beans.factory.support.ConstructorResolver.resolveAutowiredArgument(ConstructorResolver.java:912)
-	at org.springframework.beans.factory.support.RegisteredBean.resolveAutowiredArgument(RegisteredBean.java:251)
-	at org.springframework.beans.factory.aot.BeanInstanceSupplier.resolveAutowiredArgument(BeanInstanceSupplier.java:338)
-	... 72 more
-Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'jpaSharedEM_entityManagerFactory': Cannot resolve reference to bean 'entityManagerFactory' while setting constructor argument
-	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveReference(BeanDefinitionValueResolver.java:377)
-	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveValueIfNecessary(BeanDefinitionValueResolver.java:135)
-	at org.springframework.beans.factory.aot.BeanInstanceSupplier.resolveArgumentValue(BeanInstanceSupplier.java:322)
-	at org.springframework.beans.factory.aot.BeanInstanceSupplier.resolveConstructorArguments(BeanInstanceSupplier.java:310)
-	at org.springframework.beans.factory.aot.BeanInstanceSupplier.resolveArgumentValues(BeanInstanceSupplier.java:288)
-	at org.springframework.beans.factory.aot.BeanInstanceSupplier.resolveArguments(BeanInstanceSupplier.java:250)
-	at org.springframework.beans.factory.aot.BeanInstanceSupplier.get(BeanInstanceSupplier.java:198)
-	at org.springframework.beans.factory.support.DefaultListableBeanFactory.obtainInstanceFromSupplier(DefaultListableBeanFactory.java:1024)
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.obtainFromSupplier(AbstractAutowireCapableBeanFactory.java:1246)
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1189)
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:565)
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525)
-	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
-	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
-	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
-	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201)
-	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveReference(BeanDefinitionValueResolver.java:356)
-	... 87 more
-Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'entityManagerFactory': Cannot reflectively instantiate the array class 'java.util.UUID[]'. To allow this operation, add the following to the 'reflection' section of 'reachability-metadata.json' and rebuild the native image:
+auth did not start
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.5)
+
+2026-12-25T01:20:43.917Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : Starting AOT-processed AuthServiceApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
+2026-12-25T01:20:43.917Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : No active profile set, falling back to 1 default profile: "prod"
+2026-12-25T01:20:44.057Z  WARN 1 --- [auth-service] [           main] s.s.c.ServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'entityManagerFactory': Cannot reflectively instantiate the array class 'java.util.UUID[]'. To allow this operation, add the following to the 'reflection' section of 'reachability-metadata.json' and rebuild the native image:
+
+  {
+    "type": "java.util.UUID[]"
+  }
+
+The 'reachability-metadata.json' file should be located in 'META-INF/native-image/<group-id>/<artifact-id>/' of your project. For further help, see https://www.graalvm.org/latest/reference-manual/native-image/metadata/#reflection
+Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'entityManagerFactory': Cannot reflectively instantiate the array class 'java.util.UUID[]'. To allow this operation, add the following to the 'reflection' section of 'reachability-metadata.json' and rebuild the native image:
 
   {
     "type": "java.util.UUID[]"
@@ -159,9 +140,17 @@ The 'reachability-metadata.json' file should be located in 'META-INF/native-imag
 	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
 	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
 	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
-	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196)
-	at org.springframework.beans.factory.support.BeanDefinitionValueResolver.resolveReference(BeanDefinitionValueResolver.java:365)
-	... 103 more
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:977)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:621)
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:143)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:756)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:445)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:321)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1365)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at io.snortexware.sisflow.auth.AuthServiceApplication.main(AuthServiceApplication.java:15)
+	at java.base@25.0.2/java.lang.invoke.LambdaForm$DMH/sa346b79c.invokeStaticInit(LambdaForm$DMH)
 Caused by: org.graalvm.nativeimage.MissingReflectionRegistrationError: Cannot reflectively instantiate the array class 'java.util.UUID[]'. To allow this operation, add the following to the 'reflection' section of 'reachability-metadata.json' and rebuild the native image:
 
   {
@@ -186,4 +175,4 @@ The 'reachability-metadata.json' file should be located in 'META-INF/native-imag
 	at org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean.afterPropertiesSet(LocalContainerEntityManagerFactoryBean.java:419)
 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1864)
 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1813)
-	... 110 more
+	... 16 more

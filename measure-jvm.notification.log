@@ -9,6 +9,6 @@ Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/w/trust.p12 -Djavax.net
 
  :: Spring Boot ::                (v4.0.5)
 
-2026-12-25T01:01:39.524Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Starting NotificationServiceApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by appuser in /app)
-2026-12-25T01:01:39.535Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : No active profile set, falling back to 1 default profile: "default"
-2026-12-25T01:01:43.148Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Started NotificationServiceApplication in 4.347 seconds (process running for 5.138)
+2026-12-25T01:20:51.025Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Starting NotificationServiceApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by appuser in /app)
+2026-12-25T01:20:51.043Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T01:20:54.162Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Started NotificationServiceApplication in 3.808 seconds (process running for 4.597)
