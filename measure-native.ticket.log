@@ -8,20 +8,20 @@
 
  :: Spring Boot ::                (v4.0.5)
 
-2026-12-25T02:02:08.481Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Starting AOT-processed SisflowApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
-2026-12-25T02:02:08.481Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : No active profile set, falling back to 1 default profile: "prod"
-2026-12-25T02:02:08.604Z  WARN 1 --- [sisflow] [           main] o.f.c.i.s.classpath.ClassPathScanner     : Unable to scan location: /db/migration (unsupported protocol: resource)
-2026-12-25T02:02:08.604Z  WARN 1 --- [sisflow] [           main] o.f.c.i.s.classpath.ClassPathScanner     : Unable to scan location: /db/migration (unsupported protocol: resource)
-2026-12-25T02:02:08.604Z  WARN 1 --- [sisflow] [           main] o.f.c.i.s.classpath.ClassPathScanner     : Unable to scan location: /db/migration (unsupported protocol: resource)
-2026-12-25T02:02:08.604Z  WARN 1 --- [sisflow] [           main] o.f.c.i.s.classpath.ClassPathScanner     : Unable to scan location: /db/migration (unsupported protocol: resource)
-2026-12-25T02:02:08.664Z  WARN 1 --- [sisflow] [           main] o.f.core.internal.command.DbMigrate      : outOfOrder mode is active. Migration of schema "public" may not be reproducible.
-2026-12-25T02:02:11.987Z  WARN 1 --- [sisflow] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2026-12-25T02:02:12.050Z  WARN 1 --- [sisflow] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+2026-12-25T02:29:54.267Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Starting AOT-processed SisflowApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
+2026-12-25T02:29:54.267Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : No active profile set, falling back to 1 default profile: "prod"
+2026-12-25T02:29:54.400Z  WARN 1 --- [sisflow] [           main] o.f.c.i.s.classpath.ClassPathScanner     : Unable to scan location: /db/migration (unsupported protocol: resource)
+2026-12-25T02:29:54.400Z  WARN 1 --- [sisflow] [           main] o.f.c.i.s.classpath.ClassPathScanner     : Unable to scan location: /db/migration (unsupported protocol: resource)
+2026-12-25T02:29:54.400Z  WARN 1 --- [sisflow] [           main] o.f.c.i.s.classpath.ClassPathScanner     : Unable to scan location: /db/migration (unsupported protocol: resource)
+2026-12-25T02:29:54.400Z  WARN 1 --- [sisflow] [           main] o.f.c.i.s.classpath.ClassPathScanner     : Unable to scan location: /db/migration (unsupported protocol: resource)
+2026-12-25T02:29:54.454Z  WARN 1 --- [sisflow] [           main] o.f.core.internal.command.DbMigrate      : outOfOrder mode is active. Migration of schema "public" may not be reproducible.
+2026-12-25T02:29:57.969Z  WARN 1 --- [sisflow] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-25T02:29:58.034Z  WARN 1 --- [sisflow] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
 
-Using generated security password: e40dfe7f-03bc-44d0-a96a-ca7b695e3747
+Using generated security password: 93adec6c-1792-44c8-ae4d-7d2af865f62d
 
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 
-2026-12-25T02:02:12.234Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Started SisflowApplication in 3.774 seconds (process running for 3.781)
-2026-12-25T02:02:12.322Z  INFO 1 --- [sisflow] [           main] i.s.s.config.BootstrapAdminInitializer   : Bootstrap admin created: admin@test.local
-2026-12-25T02:02:12.328Z  INFO 1 --- [sisflow] [           main] i.s.s.config.BootstrapAdminInitializer   : Bootstrap admin admin@test.local attached to new workspace "SisFlow"
+2026-12-25T02:29:58.243Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Started SisflowApplication in 3.999 seconds (process running for 4.006)
+2026-12-25T02:29:58.334Z  INFO 1 --- [sisflow] [           main] i.s.s.config.BootstrapAdminInitializer   : Bootstrap admin created: admin@test.local
+2026-12-25T02:29:58.340Z  INFO 1 --- [sisflow] [           main] i.s.s.config.BootstrapAdminInitializer   : Bootstrap admin admin@test.local attached to new workspace "SisFlow"

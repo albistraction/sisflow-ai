@@ -8,10 +8,10 @@
 
  :: Spring Boot ::                (v4.0.5)
 
-2026-12-25T02:02:09.746Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Starting AOT-processed NotificationServiceApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
-2026-12-25T02:02:09.746Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : No active profile set, falling back to 1 default profile: "default"
-2026-12-25T02:02:09.914Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Started NotificationServiceApplication in 0.182 seconds (process running for 0.188)
-2026-12-25T02:02:14.150Z ERROR 1 --- [notification-service] [nio-9092-exec-5] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: io.jsonwebtoken.MalformedJwtException: Malformed protected header JSON: Unable to deserialize: Unrecognized token 'm': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+2026-12-25T02:29:53.955Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Starting AOT-processed NotificationServiceApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
+2026-12-25T02:29:53.955Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T02:29:54.096Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Started NotificationServiceApplication in 0.16 seconds (process running for 0.166)
+2026-12-25T02:29:58.408Z ERROR 1 --- [notification-service] [nio-9092-exec-6] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: io.jsonwebtoken.MalformedJwtException: Malformed protected header JSON: Unable to deserialize: Unrecognized token 'm': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
  at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]] with root cause
 
 com.fasterxml.jackson.core.JsonParseException: Unrecognized token 'm': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
