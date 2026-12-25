@@ -8,6 +8,6 @@
 
  :: Spring Boot ::                (v4.0.5)
 
-2026-12-25T01:20:34.799Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Starting AOT-processed NotificationServiceApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
-2026-12-25T01:20:34.799Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : No active profile set, falling back to 1 default profile: "default"
-2026-12-25T01:20:34.894Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Started NotificationServiceApplication in 0.11 seconds (process running for 0.116)
+2026-12-25T01:44:31.685Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Starting AOT-processed NotificationServiceApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
+2026-12-25T01:44:31.685Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T01:44:31.830Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Started NotificationServiceApplication in 0.173 seconds (process running for 0.184)

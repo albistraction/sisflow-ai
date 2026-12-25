@@ -1,521 +1,477 @@
-#0 building with "builder-2587b276-a9db-4b38-bd67-36c85e254224" instance using docker-container driver
+#0 building with "builder-5b8f6a70-96f8-4563-9145-a785eb28ccd2" instance using docker-container driver
 
 #1 [internal] load build definition from Dockerfile.native
 #1 transferring dockerfile: 1.18kB 0.0s done
 #1 DONE 0.0s
 
-#2 [internal] load metadata for ghcr.io/graalvm/native-image-community:25
-#2 ...
+#2 [auth] library/debian:pull token for registry-1.docker.io
+#2 DONE 0.0s
 
-#3 [auth] library/debian:pull token for registry-1.docker.io
+#3 [auth] library/maven:pull token for registry-1.docker.io
 #3 DONE 0.0s
 
-#4 [auth] library/maven:pull token for registry-1.docker.io
-#4 DONE 0.0s
+#4 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-17
+#4 ...
 
-#5 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-17
-#5 ...
+#5 [internal] load metadata for docker.io/library/debian:trixie-slim
+#5 DONE 0.3s
 
-#2 [internal] load metadata for ghcr.io/graalvm/native-image-community:25
-#2 DONE 0.7s
+#4 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-17
+#4 DONE 0.4s
 
-#6 [internal] load metadata for docker.io/library/debian:trixie-slim
-#6 DONE 0.8s
-
-#5 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-17
-#5 DONE 0.9s
+#6 [internal] load metadata for ghcr.io/graalvm/native-image-community:25
+#6 DONE 0.5s
 
 #7 [internal] load .dockerignore
 #7 transferring context: 122B done
 #7 DONE 0.0s
 
-#8 [internal] load build context
-#8 DONE 0.0s
+#8 [stage-2 1/5] FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+#8 resolve docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 done
+#8 ...
 
-#9 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
-#9 resolve ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
-#9 resolve ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0 0.2s done
-#9 ...
+#9 [internal] load build context
+#9 transferring context: 2.02MB 0.1s done
+#9 DONE 0.1s
 
-#10 [stage-2 1/5] FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
-#10 resolve docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 0.2s done
-#10 DONE 0.4s
+#8 [stage-2 1/5] FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+#8 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.2s done
+#8 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b
+#8 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 2.4s done
+#8 DONE 2.6s
 
-#9 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 0B / 457.63MB 0.2s
-#9 sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1 0B / 44.28MB 0.2s
-#9 ...
-
-#8 [internal] load build context
-#8 transferring context: 1.33MB 0.2s done
-#8 DONE 0.6s
-
-#9 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 38.80MB / 457.63MB 0.5s
-#9 sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1 20.97MB / 44.28MB 0.5s
-#9 sha256:a279e7a29bfd982b198235bd22171b446e49a074955f9944fcfbc40614747b39 93B / 93B 0.2s
-#9 sha256:a279e7a29bfd982b198235bd22171b446e49a074955f9944fcfbc40614747b39 93B / 93B 0.2s done
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 63.96MB / 457.63MB 0.6s
-#9 sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1 44.28MB / 44.28MB 0.6s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 115.34MB / 457.63MB 1.1s
-#9 sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1 44.28MB / 44.28MB 1.0s done
-#9 extracting sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 141.56MB / 457.63MB 1.5s
-#9 ...
-
-#10 [stage-2 1/5] FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
-#10 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.4s done
-#10 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 1.6s done
-#10 DONE 2.4s
-
-#9 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 169.87MB / 457.63MB 2.1s
-#9 extracting sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1 1.4s done
-#9 extracting sha256:a279e7a29bfd982b198235bd22171b446e49a074955f9944fcfbc40614747b39 done
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 199.23MB / 457.63MB 2.9s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 230.69MB / 457.63MB 3.5s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 253.76MB / 457.63MB 4.5s
-#9 ...
+#10 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
+#10 resolve ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0 done
+#10 sha256:a279e7a29bfd982b198235bd22171b446e49a074955f9944fcfbc40614747b39 93B / 93B 0.1s done
+#10 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 457.63MB / 457.63MB 2.4s
+#10 sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1 44.28MB / 44.28MB 0.3s done
+#10 extracting sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1
+#10 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 457.63MB / 457.63MB 2.6s done
+#10 extracting sha256:f991fa173a80e4b9bb8b0fcafe87df934e0b529764f6bc400a07e630fdc9f2a1 2.2s done
+#10 extracting sha256:a279e7a29bfd982b198235bd22171b446e49a074955f9944fcfbc40614747b39 0.0s done
+#10 extracting sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84
+#10 ...
 
 #11 [maven 1/1] FROM docker.io/library/maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc
-#11 resolve docker.io/library/maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc 0.2s done
-#11 sha256:955067be877db9298a5676257b42553507c2cf1129b9e626033e2d48c33577e7 155B / 155B 0.1s done
-#11 sha256:2d56ad71dc3b91726c3f2ceaa3a5917bddafd133435af8f5b444a4f3e690492b 359B / 359B 0.1s done
-#11 sha256:e778c13590fd085adef1b77b7188d40026e1c681d1b51f982519a3cc79faa4c5 9.17MB / 9.17MB 0.5s done
-#11 sha256:ddcf5fb2d06ceba3ca7015c4e844c4ff884ef85f4b22be6bde29e1c3a9b5be67 22.54MB / 22.54MB 0.4s done
-#11 sha256:3fa0bcda0f1da02f4ec2a7978b9d08b534ab12742726582ba3908e70f0329ffc 848B / 848B 0.5s done
-#11 sha256:d9815e77b54f33dbcd213d596eeaad209e5255afa9c22666ba991c8c1daf1211 2.28kB / 2.28kB 0.2s done
-#11 sha256:c70eff9bffbbfe89f4317fcbc629c8b55f368a6376f739f347d783caf8d2fe79 160B / 160B 0.1s done
-#11 sha256:b61b7669ae30b45ca88696ba9b505614969b7b22fcfbc0131aafe11a21cf6028 144.65MB / 144.65MB 1.5s done
-#11 sha256:7bbafedfaf521e89144400b08c3dbacde18a658508d1b700f2b98bf123959ebe 22.95MB / 22.95MB 0.9s done
-#11 sha256:d9d352c11bbd3880007953ed6eec1cbace76898828f3434984a0ca60672fdf5a 29.72MB / 29.72MB 1.3s done
-#11 extracting sha256:d9d352c11bbd3880007953ed6eec1cbace76898828f3434984a0ca60672fdf5a 0.6s done
-#11 extracting sha256:7bbafedfaf521e89144400b08c3dbacde18a658508d1b700f2b98bf123959ebe 0.5s done
-#11 extracting sha256:b61b7669ae30b45ca88696ba9b505614969b7b22fcfbc0131aafe11a21cf6028 1.0s done
+#11 resolve docker.io/library/maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc 0.0s done
+#11 sha256:955067be877db9298a5676257b42553507c2cf1129b9e626033e2d48c33577e7 155B / 155B 0.0s done
+#11 sha256:2d56ad71dc3b91726c3f2ceaa3a5917bddafd133435af8f5b444a4f3e690492b 359B / 359B 0.0s done
+#11 sha256:3fa0bcda0f1da02f4ec2a7978b9d08b534ab12742726582ba3908e70f0329ffc 848B / 848B 0.0s done
+#11 sha256:d9815e77b54f33dbcd213d596eeaad209e5255afa9c22666ba991c8c1daf1211 2.28kB / 2.28kB 0.0s done
+#11 sha256:c70eff9bffbbfe89f4317fcbc629c8b55f368a6376f739f347d783caf8d2fe79 160B / 160B 0.0s done
+#11 sha256:e778c13590fd085adef1b77b7188d40026e1c681d1b51f982519a3cc79faa4c5 9.17MB / 9.17MB 0.1s done
+#11 sha256:ddcf5fb2d06ceba3ca7015c4e844c4ff884ef85f4b22be6bde29e1c3a9b5be67 22.54MB / 22.54MB 0.3s done
+#11 sha256:b61b7669ae30b45ca88696ba9b505614969b7b22fcfbc0131aafe11a21cf6028 144.65MB / 144.65MB 0.6s done
+#11 sha256:7bbafedfaf521e89144400b08c3dbacde18a658508d1b700f2b98bf123959ebe 22.95MB / 22.95MB 0.1s done
+#11 sha256:d9d352c11bbd3880007953ed6eec1cbace76898828f3434984a0ca60672fdf5a 29.72MB / 29.72MB 0.2s done
+#11 extracting sha256:d9d352c11bbd3880007953ed6eec1cbace76898828f3434984a0ca60672fdf5a 2.2s done
+#11 extracting sha256:7bbafedfaf521e89144400b08c3dbacde18a658508d1b700f2b98bf123959ebe 1.1s done
+#11 extracting sha256:b61b7669ae30b45ca88696ba9b505614969b7b22fcfbc0131aafe11a21cf6028 3.0s done
+#11 DONE 6.6s
+
+#12 [stage-2 2/5] RUN apt-get update     && apt-get install -y --no-install-recommends ca-certificates zlib1g libfreetype6 fontconfig     && rm -rf /var/lib/apt/lists/*     && groupadd --system sisflow && useradd --system --gid sisflow --create-home sisflow
+#12 0.147 Hit:1 http://deb.debian.org/debian trixie InRelease
+#12 0.147 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#12 0.150 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#12 0.166 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+#12 0.251 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+#12 0.253 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [322 kB]
+#12 1.054 Fetched 10.1 MB in 1s (10.9 MB/s)
+#12 1.054 Reading package lists...
+#12 2.082 Reading package lists...
+#12 3.050 Building dependency tree...
+#12 3.255 Reading state information...
+#12 3.450 zlib1g is already the newest version (1:1.3.dfsg+really1.3.1-1+deb13u1).
+#12 3.450 zlib1g set to manually installed.
+#12 3.450 The following additional packages will be installed:
+#12 3.451   fontconfig-config fonts-dejavu-core fonts-dejavu-mono libbrotli1 libexpat1
+#12 3.454   libfontconfig1 libpng16-16t64 openssl
+#12 3.528 The following NEW packages will be installed:
+#12 3.528   ca-certificates fontconfig fontconfig-config fonts-dejavu-core
+#12 3.529   fonts-dejavu-mono libbrotli1 libexpat1 libfontconfig1 libfreetype6
+#12 3.530   libpng16-16t64 openssl
+#12 3.567 0 upgraded, 11 newly installed, 0 to remove and 0 not upgraded.
+#12 3.567 Need to get 5352 kB of archives.
+#12 3.567 After this operation, 11.3 MB of additional disk space will be used.
+#12 3.567 Get:1 http://deb.debian.org/debian trixie/main amd64 libexpat1 amd64 2.9.0-1~deb13u1 [126 kB]
+#12 3.570 Get:2 http://deb.debian.org/debian-security trixie-security/main amd64 openssl amd64 3.5.10-1~deb13u1 [1524 kB]
+#12 3.582 Get:3 http://deb.debian.org/debian trixie/main amd64 ca-certificates all 20250419+deb13u1 [161 kB]
+#12 3.584 Get:4 http://deb.debian.org/debian trixie/main amd64 libbrotli1 amd64 1.1.0-2+deb13u1 [304 kB]
+#12 3.587 Get:5 http://deb.debian.org/debian trixie/main amd64 libpng16-16t64 amd64 1.6.48-1+deb13u6 [283 kB]
+#12 3.590 Get:6 http://deb.debian.org/debian trixie/main amd64 libfreetype6 amd64 2.13.3+dfsg-1+deb13u2 [452 kB]
+#12 3.593 Get:7 http://deb.debian.org/debian trixie/main amd64 fonts-dejavu-mono all 2.37-8 [489 kB]
+#12 3.595 Get:8 http://deb.debian.org/debian trixie/main amd64 fonts-dejavu-core all 2.37-8 [840 kB]
+#12 3.600 Get:9 http://deb.debian.org/debian trixie/main amd64 fontconfig-config amd64 2.15.0-2.3 [318 kB]
+#12 3.602 Get:10 http://deb.debian.org/debian trixie/main amd64 libfontconfig1 amd64 2.15.0-2.3 [392 kB]
+#12 3.603 Get:11 http://deb.debian.org/debian trixie/main amd64 fontconfig amd64 2.15.0-2.3 [463 kB]
+#12 3.785 debconf: unable to initialize frontend: Dialog
+#12 3.785 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#12 3.785 debconf: falling back to frontend: Readline
+#12 3.785 debconf: unable to initialize frontend: Readline
+#12 3.785 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 11.)
+#12 3.785 debconf: falling back to frontend: Teletype
+#12 3.792 debconf: unable to initialize frontend: Teletype
+#12 3.792 debconf: (This frontend requires a controlling tty.)
+#12 3.792 debconf: falling back to frontend: Noninteractive
+#12 4.597 Preconfiguring packages ...
+#12 4.687 Fetched 5352 kB in 0s (86.9 MB/s)
+#12 4.708 Selecting previously unselected package libexpat1:amd64.
+#12 4.708 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4950 files and directories currently installed.)
+#12 4.722 Preparing to unpack .../00-libexpat1_2.9.0-1~deb13u1_amd64.deb ...
+#12 4.724 Unpacking libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#12 4.749 Selecting previously unselected package openssl.
+#12 4.751 Preparing to unpack .../01-openssl_3.5.10-1~deb13u1_amd64.deb ...
+#12 4.752 Unpacking openssl (3.5.10-1~deb13u1) ...
+#12 4.833 Selecting previously unselected package ca-certificates.
+#12 4.836 Preparing to unpack .../02-ca-certificates_20250419+deb13u1_all.deb ...
+#12 4.837 Unpacking ca-certificates (20250419+deb13u1) ...
+#12 4.890 Selecting previously unselected package libbrotli1:amd64.
+#12 4.892 Preparing to unpack .../03-libbrotli1_1.1.0-2+deb13u1_amd64.deb ...
+#12 4.893 Unpacking libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#12 4.928 Selecting previously unselected package libpng16-16t64:amd64.
+#12 4.931 Preparing to unpack .../04-libpng16-16t64_1.6.48-1+deb13u6_amd64.deb ...
+#12 4.933 Unpacking libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
+#12 ...
+
+#11 [maven 1/1] FROM docker.io/library/maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc
 #11 extracting sha256:c70eff9bffbbfe89f4317fcbc629c8b55f368a6376f739f347d783caf8d2fe79 0.0s done
 #11 extracting sha256:d9815e77b54f33dbcd213d596eeaad209e5255afa9c22666ba991c8c1daf1211 done
-#11 extracting sha256:ddcf5fb2d06ceba3ca7015c4e844c4ff884ef85f4b22be6bde29e1c3a9b5be67 0.5s done
-#11 DONE 5.7s
+#11 extracting sha256:ddcf5fb2d06ceba3ca7015c4e844c4ff884ef85f4b22be6bde29e1c3a9b5be67 0.9s done
+#11 extracting sha256:e778c13590fd085adef1b77b7188d40026e1c681d1b51f982519a3cc79faa4c5 0.1s done
+#11 DONE 7.7s
 
-#9 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 283.12MB / 457.63MB 5.1s
-#9 ...
+#12 [stage-2 2/5] RUN apt-get update     && apt-get install -y --no-install-recommends ca-certificates zlib1g libfreetype6 fontconfig     && rm -rf /var/lib/apt/lists/*     && groupadd --system sisflow && useradd --system --gid sisflow --create-home sisflow
+#12 4.962 Selecting previously unselected package libfreetype6:amd64.
+#12 4.964 Preparing to unpack .../05-libfreetype6_2.13.3+dfsg-1+deb13u2_amd64.deb ...
+#12 4.965 Unpacking libfreetype6:amd64 (2.13.3+dfsg-1+deb13u2) ...
+#12 5.002 Selecting previously unselected package fonts-dejavu-mono.
+#12 5.006 Preparing to unpack .../06-fonts-dejavu-mono_2.37-8_all.deb ...
+#12 5.007 Unpacking fonts-dejavu-mono (2.37-8) ...
+#12 ...
 
 #11 [maven 1/1] FROM docker.io/library/maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc
-#11 extracting sha256:e778c13590fd085adef1b77b7188d40026e1c681d1b51f982519a3cc79faa4c5 0.1s done
 #11 extracting sha256:3fa0bcda0f1da02f4ec2a7978b9d08b534ab12742726582ba3908e70f0329ffc done
 #11 extracting sha256:2d56ad71dc3b91726c3f2ceaa3a5917bddafd133435af8f5b444a4f3e690492b done
 #11 extracting sha256:955067be877db9298a5676257b42553507c2cf1129b9e626033e2d48c33577e7 done
-#11 DONE 5.7s
-
-#9 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 307.23MB / 457.63MB 5.7s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 335.54MB / 457.63MB 6.2s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 359.66MB / 457.63MB 6.8s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 387.97MB / 457.63MB 7.4s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 418.38MB / 457.63MB 8.1s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 447.74MB / 457.63MB 8.9s
-#9 sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 457.63MB / 457.63MB 11.2s done
-#9 extracting sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84
-#9 ...
+#11 DONE 7.7s
 
 #12 [stage-2 2/5] RUN apt-get update     && apt-get install -y --no-install-recommends ca-certificates zlib1g libfreetype6 fontconfig     && rm -rf /var/lib/apt/lists/*     && groupadd --system sisflow && useradd --system --gid sisflow --create-home sisflow
-#12 0.232 Hit:1 http://deb.debian.org/debian trixie InRelease
-#12 0.232 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
-#12 0.258 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
-#12 0.294 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
-#12 0.476 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
-#12 0.505 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [322 kB]
-#12 1.202 Fetched 10.1 MB in 1s (9919 kB/s)
-#12 1.202 Reading package lists...
-#12 1.838 Reading package lists...
-#12 2.492 Building dependency tree...
-#12 2.669 Reading state information...
-#12 2.836 zlib1g is already the newest version (1:1.3.dfsg+really1.3.1-1+deb13u1).
-#12 2.836 zlib1g set to manually installed.
-#12 2.836 The following additional packages will be installed:
-#12 2.836   fontconfig-config fonts-dejavu-core fonts-dejavu-mono libbrotli1 libexpat1
-#12 2.837   libfontconfig1 libpng16-16t64 openssl
-#12 2.885 The following NEW packages will be installed:
-#12 2.885   ca-certificates fontconfig fontconfig-config fonts-dejavu-core
-#12 2.885   fonts-dejavu-mono libbrotli1 libexpat1 libfontconfig1 libfreetype6
-#12 2.886   libpng16-16t64 openssl
-#12 2.960 0 upgraded, 11 newly installed, 0 to remove and 0 not upgraded.
-#12 2.960 Need to get 5352 kB of archives.
-#12 2.960 After this operation, 11.3 MB of additional disk space will be used.
-#12 2.960 Get:1 http://deb.debian.org/debian trixie/main amd64 libexpat1 amd64 2.9.0-1~deb13u1 [126 kB]
-#12 3.038 Get:2 http://deb.debian.org/debian-security trixie-security/main amd64 openssl amd64 3.5.10-1~deb13u1 [1524 kB]
-#12 3.121 Get:3 http://deb.debian.org/debian trixie/main amd64 ca-certificates all 20250419+deb13u1 [161 kB]
-#12 3.123 Get:4 http://deb.debian.org/debian trixie/main amd64 libbrotli1 amd64 1.1.0-2+deb13u1 [304 kB]
-#12 3.154 Get:5 http://deb.debian.org/debian trixie/main amd64 libpng16-16t64 amd64 1.6.48-1+deb13u6 [283 kB]
-#12 3.156 Get:6 http://deb.debian.org/debian trixie/main amd64 libfreetype6 amd64 2.13.3+dfsg-1+deb13u2 [452 kB]
-#12 3.158 Get:7 http://deb.debian.org/debian trixie/main amd64 fonts-dejavu-mono all 2.37-8 [489 kB]
-#12 3.161 Get:8 http://deb.debian.org/debian trixie/main amd64 fonts-dejavu-core all 2.37-8 [840 kB]
-#12 3.167 Get:9 http://deb.debian.org/debian trixie/main amd64 fontconfig-config amd64 2.15.0-2.3 [318 kB]
-#12 3.180 Get:10 http://deb.debian.org/debian trixie/main amd64 libfontconfig1 amd64 2.15.0-2.3 [392 kB]
-#12 3.182 Get:11 http://deb.debian.org/debian trixie/main amd64 fontconfig amd64 2.15.0-2.3 [463 kB]
-#12 3.285 debconf: unable to initialize frontend: Dialog
-#12 3.285 debconf: (TERM is not set, so the dialog frontend is not usable.)
-#12 3.285 debconf: falling back to frontend: Readline
-#12 3.285 debconf: unable to initialize frontend: Readline
-#12 3.285 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 11.)
-#12 3.285 debconf: falling back to frontend: Teletype
-#12 3.289 debconf: unable to initialize frontend: Teletype
-#12 3.289 debconf: (This frontend requires a controlling tty.)
-#12 3.289 debconf: falling back to frontend: Noninteractive
-#12 3.755 Preconfiguring packages ...
-#12 3.966 Fetched 5352 kB in 0s (18.6 MB/s)
-#12 3.977 Selecting previously unselected package libexpat1:amd64.
-#12 3.977 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4950 files and directories currently installed.)
-#12 3.982 Preparing to unpack .../00-libexpat1_2.9.0-1~deb13u1_amd64.deb ...
-#12 3.983 Unpacking libexpat1:amd64 (2.9.0-1~deb13u1) ...
-#12 4.000 Selecting previously unselected package openssl.
-#12 4.002 Preparing to unpack .../01-openssl_3.5.10-1~deb13u1_amd64.deb ...
-#12 4.004 Unpacking openssl (3.5.10-1~deb13u1) ...
-#12 4.054 Selecting previously unselected package ca-certificates.
-#12 4.056 Preparing to unpack .../02-ca-certificates_20250419+deb13u1_all.deb ...
-#12 4.057 Unpacking ca-certificates (20250419+deb13u1) ...
-#12 4.087 Selecting previously unselected package libbrotli1:amd64.
-#12 4.088 Preparing to unpack .../03-libbrotli1_1.1.0-2+deb13u1_amd64.deb ...
-#12 4.089 Unpacking libbrotli1:amd64 (1.1.0-2+deb13u1) ...
-#12 4.112 Selecting previously unselected package libpng16-16t64:amd64.
-#12 4.114 Preparing to unpack .../04-libpng16-16t64_1.6.48-1+deb13u6_amd64.deb ...
-#12 4.114 Unpacking libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
-#12 4.137 Selecting previously unselected package libfreetype6:amd64.
-#12 4.138 Preparing to unpack .../05-libfreetype6_2.13.3+dfsg-1+deb13u2_amd64.deb ...
-#12 4.163 Unpacking libfreetype6:amd64 (2.13.3+dfsg-1+deb13u2) ...
-#12 4.285 Selecting previously unselected package fonts-dejavu-mono.
-#12 4.287 Preparing to unpack .../06-fonts-dejavu-mono_2.37-8_all.deb ...
-#12 4.308 Unpacking fonts-dejavu-mono (2.37-8) ...
-#12 4.345 Selecting previously unselected package fonts-dejavu-core.
-#12 4.346 Preparing to unpack .../07-fonts-dejavu-core_2.37-8_all.deb ...
-#12 4.358 Unpacking fonts-dejavu-core (2.37-8) ...
-#12 4.430 Selecting previously unselected package fontconfig-config.
-#12 4.432 Preparing to unpack .../08-fontconfig-config_2.15.0-2.3_amd64.deb ...
-#12 4.432 Unpacking fontconfig-config (2.15.0-2.3) ...
-#12 4.451 Selecting previously unselected package libfontconfig1:amd64.
-#12 4.453 Preparing to unpack .../09-libfontconfig1_2.15.0-2.3_amd64.deb ...
-#12 4.454 Unpacking libfontconfig1:amd64 (2.15.0-2.3) ...
-#12 4.470 Selecting previously unselected package fontconfig.
-#12 4.472 Preparing to unpack .../10-fontconfig_2.15.0-2.3_amd64.deb ...
-#12 4.472 Unpacking fontconfig (2.15.0-2.3) ...
-#12 4.561 Setting up libexpat1:amd64 (2.9.0-1~deb13u1) ...
-#12 5.041 Setting up libbrotli1:amd64 (1.1.0-2+deb13u1) ...
-#12 5.050 Setting up fonts-dejavu-mono (2.37-8) ...
-#12 5.071 Setting up libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
-#12 5.072 Setting up fonts-dejavu-core (2.37-8) ...
-#12 5.092 Setting up openssl (3.5.10-1~deb13u1) ...
-#12 5.096 Setting up fontconfig-config (2.15.0-2.3) ...
-#12 5.146 debconf: unable to initialize frontend: Dialog
-#12 5.146 debconf: (TERM is not set, so the dialog frontend is not usable.)
-#12 5.146 debconf: falling back to frontend: Readline
-#12 5.147 debconf: unable to initialize frontend: Readline
-#12 5.147 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
-#12 5.147 debconf: falling back to frontend: Teletype
-#12 5.151 debconf: unable to initialize frontend: Teletype
-#12 5.151 debconf: (This frontend requires a controlling tty.)
-#12 5.151 debconf: falling back to frontend: Noninteractive
-#12 5.176 Setting up ca-certificates (20250419+deb13u1) ...
-#12 5.228 debconf: unable to initialize frontend: Dialog
-#12 5.228 debconf: (TERM is not set, so the dialog frontend is not usable.)
-#12 5.228 debconf: falling back to frontend: Readline
-#12 5.228 debconf: unable to initialize frontend: Readline
-#12 5.228 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
-#12 5.228 debconf: falling back to frontend: Teletype
-#12 5.232 debconf: unable to initialize frontend: Teletype
-#12 5.232 debconf: (This frontend requires a controlling tty.)
-#12 5.232 debconf: falling back to frontend: Noninteractive
-#12 5.602 Updating certificates in /etc/ssl/certs...
-#12 6.089 148 added, 0 removed; done.
-#12 6.102 Setting up libfreetype6:amd64 (2.13.3+dfsg-1+deb13u2) ...
-#12 6.103 Setting up libfontconfig1:amd64 (2.15.0-2.3) ...
-#12 6.105 Setting up fontconfig (2.15.0-2.3) ...
-#12 6.108 Regenerating fonts cache... done.
-#12 8.385 Processing triggers for libc-bin (2.41-12+deb13u6) ...
-#12 8.786 Processing triggers for ca-certificates (20250419+deb13u1) ...
-#12 8.790 Updating certificates in /etc/ssl/certs...
-#12 9.270 0 added, 0 removed; done.
-#12 9.270 Running hooks in /etc/ca-certificates/update.d...
-#12 9.272 done.
+#12 5.051 Selecting previously unselected package fonts-dejavu-core.
+#12 5.055 Preparing to unpack .../07-fonts-dejavu-core_2.37-8_all.deb ...
+#12 5.075 Unpacking fonts-dejavu-core (2.37-8) ...
+#12 5.143 Selecting previously unselected package fontconfig-config.
+#12 5.145 Preparing to unpack .../08-fontconfig-config_2.15.0-2.3_amd64.deb ...
+#12 5.147 Unpacking fontconfig-config (2.15.0-2.3) ...
+#12 5.184 Selecting previously unselected package libfontconfig1:amd64.
+#12 5.188 Preparing to unpack .../09-libfontconfig1_2.15.0-2.3_amd64.deb ...
+#12 5.188 Unpacking libfontconfig1:amd64 (2.15.0-2.3) ...
+#12 5.213 Selecting previously unselected package fontconfig.
+#12 5.215 Preparing to unpack .../10-fontconfig_2.15.0-2.3_amd64.deb ...
+#12 5.216 Unpacking fontconfig (2.15.0-2.3) ...
+#12 5.248 Setting up libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#12 5.250 Setting up libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#12 5.253 Setting up fonts-dejavu-mono (2.37-8) ...
+#12 5.259 Setting up libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
+#12 5.261 Setting up fonts-dejavu-core (2.37-8) ...
+#12 5.288 Setting up openssl (3.5.10-1~deb13u1) ...
+#12 5.292 Setting up fontconfig-config (2.15.0-2.3) ...
+#12 5.384 debconf: unable to initialize frontend: Dialog
+#12 5.384 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#12 5.384 debconf: falling back to frontend: Readline
+#12 5.384 debconf: unable to initialize frontend: Readline
+#12 5.384 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
+#12 5.384 debconf: falling back to frontend: Teletype
+#12 5.390 debconf: unable to initialize frontend: Teletype
+#12 5.390 debconf: (This frontend requires a controlling tty.)
+#12 5.390 debconf: falling back to frontend: Noninteractive
+#12 5.431 Setting up ca-certificates (20250419+deb13u1) ...
+#12 5.534 debconf: unable to initialize frontend: Dialog
+#12 5.535 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#12 5.535 debconf: falling back to frontend: Readline
+#12 5.535 debconf: unable to initialize frontend: Readline
+#12 5.535 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
+#12 5.535 debconf: falling back to frontend: Teletype
+#12 5.541 debconf: unable to initialize frontend: Teletype
+#12 5.541 debconf: (This frontend requires a controlling tty.)
+#12 5.541 debconf: falling back to frontend: Noninteractive
+#12 6.107 Updating certificates in /etc/ssl/certs...
+#12 6.948 148 added, 0 removed; done.
+#12 7.004 Setting up libfreetype6:amd64 (2.13.3+dfsg-1+deb13u2) ...
+#12 7.011 Setting up libfontconfig1:amd64 (2.15.0-2.3) ...
+#12 7.016 Setting up fontconfig (2.15.0-2.3) ...
+#12 7.021 Regenerating fonts cache... 
 #12 ...
 
-#9 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
-#9 extracting sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 4.4s done
-#9 DONE 16.1s
+#10 [build 1/7] FROM ghcr.io/graalvm/native-image-community:25@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0
+#10 extracting sha256:48f4ae07290befbdefed85a36a1b0876b76090a6dccf6497283e774a369e9e84 8.2s done
+#10 DONE 10.8s
 
 #13 [build 2/7] COPY --from=maven /usr/share/maven /usr/share/maven
-#13 ...
+#13 DONE 2.1s
+
+#14 [build 3/7] WORKDIR /app
+#14 DONE 0.0s
 
 #12 [stage-2 2/5] RUN apt-get update     && apt-get install -y --no-install-recommends ca-certificates zlib1g libfreetype6 fontconfig     && rm -rf /var/lib/apt/lists/*     && groupadd --system sisflow && useradd --system --gid sisflow --create-home sisflow
-#12 DONE 14.8s
+#12 7.021 Regenerating fonts cache... done.
+#12 9.235 Processing triggers for libc-bin (2.41-12+deb13u6) ...
+#12 9.695 Processing triggers for ca-certificates (20250419+deb13u1) ...
+#12 9.789 Updating certificates in /etc/ssl/certs...
+#12 10.30 0 added, 0 removed; done.
+#12 10.30 Running hooks in /etc/ca-certificates/update.d...
+#12 10.30 done.
+#12 DONE 10.5s
 
-#14 [stage-2 3/5] WORKDIR /app
-#14 DONE 4.5s
-
-#13 [build 2/7] COPY --from=maven /usr/share/maven /usr/share/maven
-#13 DONE 6.1s
-
-#15 [build 3/7] WORKDIR /app
+#15 [build 4/7] COPY pom.xml ./
 #15 DONE 0.0s
 
-#16 [build 4/7] COPY pom.xml ./
+#16 [stage-2 3/5] WORKDIR /app
 #16 DONE 0.0s
 
 #17 [build 5/7] RUN /usr/share/maven/bin/mvn -B -q -Pnative dependency:go-offline
-#17 0.184 WARNING: A restricted method in java.lang.System has been called
-#17 0.184 WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/usr/share/maven/lib/jansi-2.4.1.jar)
-#17 0.184 WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
-#17 0.184 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
-#17 0.184 
-#17 0.381 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
-#17 0.381 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava-33.2.1-jre.jar)
-#17 0.381 WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
-#17 0.381 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
-#17 DONE 50.1s
+#17 0.493 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+#17 0.493 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava-33.2.1-jre.jar)
+#17 0.493 WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+#17 0.493 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+#17 DONE 22.4s
 
 #18 [build 6/7] COPY src ./src
 #18 DONE 0.1s
 
 #19 [build 7/7] RUN /usr/share/maven/bin/mvn -B -Pnative -DskipTests package native:compile-no-fork     && mkdir -p /out && cp target/app /out/ && (cp target/*.so /out/ 2>/dev/null || true)
-#19 0.191 WARNING: A restricted method in java.lang.System has been called
-#19 0.191 WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/usr/share/maven/lib/jansi-2.4.1.jar)
-#19 0.191 WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
-#19 0.191 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
-#19 0.191 
-#19 0.387 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
-#19 0.387 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava-33.2.1-jre.jar)
-#19 0.387 WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
-#19 0.387 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
-#19 0.963 [INFO] Scanning for projects...
-#19 1.375 [INFO] 
-#19 1.375 [INFO] ------------------------< com.sisflow:sisflow >-------------------------
-#19 1.375 [INFO] Building sisflow 0.0.1-SNAPSHOT
-#19 1.375 [INFO]   from pom.xml
-#19 1.375 [INFO] --------------------------------[ jar ]---------------------------------
-#19 1.744 [INFO] 
-#19 1.744 [INFO] --- native:0.11.5:add-reachability-metadata (add-reachability-metadata) @ sisflow ---
-#19 1.894 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/graalvm/buildtools/graalvm-reachability-metadata/0.11.5/graalvm-reachability-metadata-0.11.5-repository.zip
-#19 2.264 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/graalvm/buildtools/graalvm-reachability-metadata/0.11.5/graalvm-reachability-metadata-0.11.5-repository.zip (422 kB at 1.1 MB/s)
-#19 2.311 [INFO] Downloaded GraalVM reachability metadata repository from file:/root/.m2/repository/org/graalvm/buildtools/graalvm-reachability-metadata/0.11.5/graalvm-reachability-metadata-0.11.5-repository.zip
-#19 2.391 [INFO] [graalvm reachability metadata repository for ch.qos.logback:logback-classic:1.5.32]: Configuration directory not found. Trying latest version.
-#19 2.392 [INFO] [graalvm reachability metadata repository for ch.qos.logback:logback-classic:1.5.32]: Configuration directory is ch.qos.logback/logback-classic/1.5.7
-#19 2.393 [INFO] [graalvm reachability metadata repository for org.hibernate.orm:hibernate-core:7.2.7.Final]: Configuration directory is org.hibernate.orm/hibernate-core/7.2.0.Final
-#19 2.393 [INFO] [graalvm reachability metadata repository for org.glassfish.jaxb:jaxb-runtime:4.0.6]: Configuration directory is org.glassfish.jaxb/jaxb-runtime/3.0.2
-#19 2.393 [INFO] [graalvm reachability metadata repository for com.zaxxer:HikariCP:7.0.2]: Configuration directory is com.zaxxer/HikariCP/6.0.0
-#19 2.394 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-core:11.14.1]: Configuration directory is org.flywaydb/flyway-core/11.14.1
-#19 2.394 [INFO] [graalvm reachability metadata repository for com.fasterxml.jackson.core:jackson-databind:2.21.2]: Configuration directory not found. Trying latest version.
-#19 2.394 [INFO] [graalvm reachability metadata repository for com.fasterxml.jackson.core:jackson-databind:2.21.2]: Configuration directory is com.fasterxml.jackson.core/jackson-databind/2.15.2
-#19 2.394 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-database-postgresql:11.14.1]: Configuration directory not found. Trying latest version.
-#19 2.395 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-database-postgresql:11.14.1]: Configuration directory is org.flywaydb/flyway-database-postgresql/10.13.0
-#19 2.395 [INFO] [graalvm reachability metadata repository for commons-logging:commons-logging:1.3.6]: Configuration directory not found. Trying latest version.
-#19 2.395 [INFO] [graalvm reachability metadata repository for commons-logging:commons-logging:1.3.6]: Configuration directory is commons-logging/commons-logging/1.2
-#19 2.396 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Configuration directory is org.hibernate.validator/hibernate-validator/7.0.4.Final
-#19 2.396 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Configuration directory not found. Trying latest version.
-#19 2.396 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Latest version not found!
-#19 2.396 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: missing.
-#19 2.396 [INFO] [graalvm reachability metadata repository for org.jboss.logging:jboss-logging:3.6.3.Final]: Configuration directory not found. Trying latest version.
-#19 2.396 [INFO] [graalvm reachability metadata repository for org.jboss.logging:jboss-logging:3.6.3.Final]: Configuration directory is org.jboss.logging/jboss-logging/3.5.0.Final
-#19 2.397 [INFO] [graalvm reachability metadata repository for org.apache.tomcat.embed:tomcat-embed-core:11.0.20]: Configuration directory not found. Trying latest version.
-#19 2.397 [INFO] [graalvm reachability metadata repository for org.apache.tomcat.embed:tomcat-embed-core:11.0.20]: Configuration directory is org.apache.tomcat.embed/tomcat-embed-core/10.0.20
-#19 2.398 [INFO] [graalvm reachability metadata repository for io.netty:netty-common:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 2.398 [INFO] [graalvm reachability metadata repository for io.netty:netty-common:4.2.12.Final]: Configuration directory is io.netty/netty-common/4.1.115.Final
-#19 2.398 [INFO] [graalvm reachability metadata repository for io.netty:netty-handler:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 2.398 [INFO] [graalvm reachability metadata repository for io.netty:netty-handler:4.2.12.Final]: Configuration directory is io.netty/netty-handler/4.1.80.Final
-#19 2.399 [INFO] [graalvm reachability metadata repository for io.netty:netty-buffer:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 2.399 [INFO] [graalvm reachability metadata repository for io.netty:netty-buffer:4.2.12.Final]: Configuration directory is io.netty/netty-buffer/4.1.80.Final
-#19 2.399 [INFO] [graalvm reachability metadata repository for io.netty:netty-transport:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 2.399 [INFO] [graalvm reachability metadata repository for io.netty:netty-transport:4.2.12.Final]: Configuration directory is io.netty/netty-transport/4.1.115.Final
-#19 2.399 [INFO] [graalvm reachability metadata repository for io.netty:netty-resolver-dns:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 2.399 [INFO] [graalvm reachability metadata repository for io.netty:netty-resolver-dns:4.2.12.Final]: Configuration directory is io.netty/netty-resolver-dns/4.1.80.Final
-#19 2.400 [INFO] [graalvm reachability metadata repository for com.github.ben-manes.caffeine:caffeine:3.2.3]: Configuration directory is com.github.ben-manes.caffeine/caffeine/3.1.2
-#19 2.400 [INFO] [graalvm reachability metadata repository for io.jsonwebtoken:jjwt-jackson:0.12.5]: Configuration directory is io.jsonwebtoken/jjwt-jackson/0.12.0
-#19 2.401 [INFO] [graalvm reachability metadata repository for org.postgresql:postgresql:42.7.10]: Configuration directory is org.postgresql/postgresql/42.7.3
-#19 2.410 [INFO] 
-#19 2.410 [INFO] --- resources:3.3.1:resources (default-resources) @ sisflow ---
-#19 2.468 [INFO] Copying 1 resource from src/main/resources to target/classes
-#19 2.481 [INFO] Copying 28 resources from src/main/resources to target/classes
-#19 2.485 [INFO] 
-#19 2.485 [INFO] --- compiler:3.14.1:compile (default-compile) @ sisflow ---
-#19 2.576 [INFO] Recompiling the module because of changed source code.
-#19 2.584 [INFO] Compiling 339 source files with javac [debug parameters release 17] to target/classes
-#19 9.687 [WARNING] /app/src/main/java/io/snortexware/sisflow/config/RabbitMessagingConfig.java:[14,20] org.springframework.amqp.support.converter.Jackson2JsonMessageConverter in org.springframework.amqp.support.converter has been deprecated and marked for removal
-#19 9.687 [WARNING] /app/src/main/java/io/snortexware/sisflow/config/RedisCacheConfig.java:[53,9] org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer in org.springframework.data.redis.serializer has been deprecated and marked for removal
-#19 9.687 [WARNING] /app/src/main/java/io/snortexware/sisflow/config/RedisCacheConfig.java:[54,21] org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer in org.springframework.data.redis.serializer has been deprecated and marked for removal
-#19 9.687 [INFO] /app/src/main/java/io/snortexware/sisflow/ai/AdoBoardSyncService.java: Some input files use or override a deprecated API.
-#19 9.687 [INFO] /app/src/main/java/io/snortexware/sisflow/ai/AdoBoardSyncService.java: Recompile with -Xlint:deprecation for details.
-#19 9.687 [INFO] 
-#19 9.687 [INFO] --- resources:3.3.1:testResources (default-testResources) @ sisflow ---
-#19 9.693 [INFO] skip non existing resourceDirectory /app/src/test/resources
-#19 9.693 [INFO] 
-#19 9.693 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ sisflow ---
-#19 9.704 [INFO] Recompiling the module because of changed dependency.
-#19 9.704 [INFO] Compiling 22 source files with javac [debug parameters release 17] to target/test-classes
-#19 10.49 [INFO] 
-#19 10.49 [INFO] --- surefire:3.5.5:test (default-test) @ sisflow ---
-#19 10.54 [WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
-#19 10.55 [INFO] Tests are skipped.
-#19 10.55 [INFO] 
-#19 10.55 [INFO] --- spring-boot:4.0.5:process-aot (process-aot) @ sisflow ---
-#19 11.31 
-#19 11.31   .   ____          _            __ _ _
-#19 11.31  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
-#19 11.31 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
-#19 11.31  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
-#19 11.31   '  |____| .__|_| |_|_| |_\__, | / / / /
-#19 11.31  =========|_|==============|___/=/_/_/_/
-#19 11.31 
-#19 11.31  :: Spring Boot ::                (v4.0.5)
-#19 11.31 
-#19 11.35 2026-12-25T01:12:09.644Z  INFO 45 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Starting SisflowApplication using Java 25.0.2 with PID 45 (/app/target/classes started by root in /app)
-#19 11.35 2026-12-25T01:12:09.647Z  INFO 45 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : No active profile set, falling back to 1 default profile: "prod"
-#19 24.65 [INFO] 
-#19 24.65 [INFO] --- jar:3.4.2:jar (default-jar) @ sisflow ---
-#19 24.90 [INFO] Building jar: /app/target/sisflow-0.0.1-SNAPSHOT.jar
-#19 25.06 [INFO] 
-#19 25.07 [INFO] --- spring-boot:4.0.5:repackage (repackage) @ sisflow ---
-#19 25.63 [INFO] Replacing main artifact /app/target/sisflow-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
-#19 25.63 [INFO] The original artifact has been renamed to /app/target/sisflow-0.0.1-SNAPSHOT.jar.original
-#19 25.63 [INFO] 
-#19 25.63 [INFO] --- native:0.11.5:compile-no-fork (default-cli) @ sisflow ---
-#19 25.67 [INFO] Found GraalVM installation from JAVA_HOME variable.
-#19 25.85 [INFO] [graalvm reachability metadata repository for ch.qos.logback:logback-classic:1.5.32]: Configuration directory not found. Trying latest version.
-#19 25.85 [INFO] [graalvm reachability metadata repository for ch.qos.logback:logback-classic:1.5.32]: Configuration directory is ch.qos.logback/logback-classic/1.5.7
-#19 25.86 [INFO] [graalvm reachability metadata repository for org.hibernate.orm:hibernate-core:7.2.7.Final]: Configuration directory is org.hibernate.orm/hibernate-core/7.2.0.Final
-#19 25.86 [INFO] [graalvm reachability metadata repository for org.glassfish.jaxb:jaxb-runtime:4.0.6]: Configuration directory is org.glassfish.jaxb/jaxb-runtime/3.0.2
-#19 25.86 [INFO] [graalvm reachability metadata repository for com.zaxxer:HikariCP:7.0.2]: Configuration directory is com.zaxxer/HikariCP/6.0.0
-#19 25.87 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-core:11.14.1]: Configuration directory is org.flywaydb/flyway-core/11.14.1
-#19 25.87 [INFO] [graalvm reachability metadata repository for com.fasterxml.jackson.core:jackson-databind:2.21.2]: Configuration directory not found. Trying latest version.
-#19 25.87 [INFO] [graalvm reachability metadata repository for com.fasterxml.jackson.core:jackson-databind:2.21.2]: Configuration directory is com.fasterxml.jackson.core/jackson-databind/2.15.2
-#19 25.87 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-database-postgresql:11.14.1]: Configuration directory not found. Trying latest version.
-#19 25.87 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-database-postgresql:11.14.1]: Configuration directory is org.flywaydb/flyway-database-postgresql/10.13.0
-#19 25.87 [INFO] [graalvm reachability metadata repository for commons-logging:commons-logging:1.3.6]: Configuration directory not found. Trying latest version.
-#19 25.87 [INFO] [graalvm reachability metadata repository for commons-logging:commons-logging:1.3.6]: Configuration directory is commons-logging/commons-logging/1.2
-#19 25.88 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Configuration directory is org.hibernate.validator/hibernate-validator/7.0.4.Final
-#19 25.88 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Configuration directory not found. Trying latest version.
-#19 25.88 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Latest version not found!
-#19 25.88 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: missing.
-#19 25.88 [INFO] [graalvm reachability metadata repository for org.jboss.logging:jboss-logging:3.6.3.Final]: Configuration directory not found. Trying latest version.
-#19 25.88 [INFO] [graalvm reachability metadata repository for org.jboss.logging:jboss-logging:3.6.3.Final]: Configuration directory is org.jboss.logging/jboss-logging/3.5.0.Final
-#19 25.88 [INFO] [graalvm reachability metadata repository for org.apache.tomcat.embed:tomcat-embed-core:11.0.20]: Configuration directory not found. Trying latest version.
-#19 25.88 [INFO] [graalvm reachability metadata repository for org.apache.tomcat.embed:tomcat-embed-core:11.0.20]: Configuration directory is org.apache.tomcat.embed/tomcat-embed-core/10.0.20
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-common:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-common:4.2.12.Final]: Configuration directory is io.netty/netty-common/4.1.115.Final
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-handler:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-handler:4.2.12.Final]: Configuration directory is io.netty/netty-handler/4.1.80.Final
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-buffer:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-buffer:4.2.12.Final]: Configuration directory is io.netty/netty-buffer/4.1.80.Final
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-transport:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-transport:4.2.12.Final]: Configuration directory is io.netty/netty-transport/4.1.115.Final
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-resolver-dns:4.2.12.Final]: Configuration directory not found. Trying latest version.
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.netty:netty-resolver-dns:4.2.12.Final]: Configuration directory is io.netty/netty-resolver-dns/4.1.80.Final
-#19 25.89 [INFO] [graalvm reachability metadata repository for com.github.ben-manes.caffeine:caffeine:3.2.3]: Configuration directory is com.github.ben-manes.caffeine/caffeine/3.1.2
-#19 25.89 [INFO] [graalvm reachability metadata repository for io.jsonwebtoken:jjwt-jackson:0.12.5]: Configuration directory is io.jsonwebtoken/jjwt-jackson/0.12.0
-#19 25.90 [INFO] [graalvm reachability metadata repository for org.postgresql:postgresql:42.7.10]: Configuration directory is org.postgresql/postgresql/42.7.3
-#19 25.91 [WARNING] No jdk toolchain configuration found
-#19 25.91 [INFO] Executing: /usr/lib64/graalvm/graalvm-community-java25/bin/native-image -cp /app/target/classes:/root/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/4.0.5/spring-boot-starter-data-jpa-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter/4.0.5/spring-boot-starter-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-logging/4.0.5/spring-boot-starter-logging-4.0.5.jar:/root/.m2/repository/ch/qos/logback/logback-classic/1.5.32/logback-classic-1.5.32.jar:/root/.m2/repository/ch/qos/logback/logback-core/1.5.32/logback-core-1.5.32.jar:/root/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.25.3/log4j-to-slf4j-2.25.3.jar:/root/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/root/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/root/.m2/repository/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0.jar:/root/.m2/repository/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-data-jpa/4.0.5/spring-boot-data-jpa-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-data-commons/4.0.5/spring-boot-data-commons-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-persistence/4.0.5/spring-boot-persistence-4.0.5.jar:/root/.m2/repository/org/springframework/data/spring-data-commons/4.0.4/spring-data-commons-4.0.4.jar:/root/.m2/repository/org/springframework/boot/spring-boot-hibernate/4.0.5/spring-boot-hibernate-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-jpa/4.0.5/spring-boot-jpa-4.0.5.jar:/root/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/root/.m2/repository/org/hibernate/orm/hibernate-core/7.2.7.Final/hibernate-core-7.2.7.Final.jar:/root/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/root/.m2/repository/org/hibernate/models/hibernate-models/1.0.1/hibernate-models-1.0.1.jar:/root/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/root/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/root/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/root/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/root/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/root/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/root/.m2/repository/org/springframework/spring-orm/7.0.6/spring-orm-7.0.6.jar:/root/.m2/repository/org/springframework/data/spring-data-jpa/4.0.4/spring-data-jpa-4.0.4.jar:/root/.m2/repository/org/springframework/spring-tx/7.0.6/spring-tx-7.0.6.jar:/root/.m2/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/root/.m2/repository/org/springframework/spring-aspects/7.0.6/spring-aspects-7.0.6.jar:/root/.m2/repository/org/aspectj/aspectjweaver/1.9.25.1/aspectjweaver-1.9.25.1.jar:/root/.m2/repository/org/springframework/boot/spring-boot-jdbc/4.0.5/spring-boot-jdbc-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-sql/4.0.5/spring-boot-sql-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-transaction/4.0.5/spring-boot-transaction-4.0.5.jar:/root/.m2/repository/org/springframework/spring-jdbc/7.0.6/spring-jdbc-7.0.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/4.0.5/spring-boot-starter-jdbc-4.0.5.jar:/root/.m2/repository/com/zaxxer/HikariCP/7.0.2/HikariCP-7.0.2.jar:/root/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/root/.m2/repository/org/flywaydb/flyway-core/11.14.1/flyway-core-11.14.1.jar:/root/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.21.2/jackson-databind-2.21.2.jar:/root/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar:/root/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.21.2/jackson-core-2.21.2.jar:/root/.m2/repository/org/flywaydb/flyway-database-postgresql/11.14.1/flyway-database-postgresql-11.14.1.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-flyway/4.0.5/spring-boot-starter-flyway-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-flyway/4.0.5/spring-boot-flyway-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-security/4.0.5/spring-boot-starter-security-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-security/4.0.5/spring-boot-security-4.0.5.jar:/root/.m2/repository/org/springframework/security/spring-security-config/7.0.4/spring-security-config-7.0.4.jar:/root/.m2/repository/org/springframework/security/spring-security-core/7.0.4/spring-security-core-7.0.4.jar:/root/.m2/repository/org/springframework/security/spring-security-crypto/7.0.4/spring-security-crypto-7.0.4.jar:/root/.m2/repository/org/springframework/security/spring-security-web/7.0.4/spring-security-web-7.0.4.jar:/root/.m2/repository/org/springframework/spring-expression/7.0.6/spring-expression-7.0.6.jar:/root/.m2/repository/org/springframework/spring-aop/7.0.6/spring-aop-7.0.6.jar:/root/.m2/repository/org/springframework/spring-beans/7.0.6/spring-beans-7.0.6.jar:/root/.m2/repository/org/springframework/spring-core/7.0.6/spring-core-7.0.6.jar:/root/.m2/repository/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-validation/4.0.5/spring-boot-starter-validation-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-validation/4.0.5/spring-boot-validation-4.0.5.jar:/root/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/11.0.20/tomcat-embed-el-11.0.20.jar:/root/.m2/repository/org/hibernate/validator/hibernate-validator/9.0.1.Final/hibernate-validator-9.0.1.Final.jar:/root/.m2/repository/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/root/.m2/repository/org/jboss/logging/jboss-logging/3.6.3.Final/jboss-logging-3.6.3.Final.jar:/root/.m2/repository/com/fasterxml/classmate/1.7.3/classmate-1.7.3.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-webmvc/4.0.5/spring-boot-starter-webmvc-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-jackson/4.0.5/spring-boot-starter-jackson-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-jackson/4.0.5/spring-boot-jackson-4.0.5.jar:/root/.m2/repository/tools/jackson/core/jackson-databind/3.1.0/jackson-databind-3.1.0.jar:/root/.m2/repository/tools/jackson/core/jackson-core/3.1.0/jackson-core-3.1.0.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/4.0.5/spring-boot-starter-tomcat-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat-runtime/4.0.5/spring-boot-starter-tomcat-runtime-4.0.5.jar:/root/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/11.0.20/tomcat-embed-core-11.0.20.jar:/root/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/11.0.20/tomcat-embed-websocket-11.0.20.jar:/root/.m2/repository/org/springframework/boot/spring-boot-tomcat/4.0.5/spring-boot-tomcat-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-http-converter/4.0.5/spring-boot-http-converter-4.0.5.jar:/root/.m2/repository/org/springframework/spring-web/7.0.6/spring-web-7.0.6.jar:/root/.m2/repository/io/micrometer/micrometer-observation/1.16.4/micrometer-observation-1.16.4.jar:/root/.m2/repository/io/micrometer/micrometer-commons/1.16.4/micrometer-commons-1.16.4.jar:/root/.m2/repository/org/springframework/boot/spring-boot-webmvc/4.0.5/spring-boot-webmvc-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-servlet/4.0.5/spring-boot-servlet-4.0.5.jar:/root/.m2/repository/org/springframework/spring-webmvc/7.0.6/spring-webmvc-7.0.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-amqp/4.0.5/spring-boot-starter-amqp-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-amqp/4.0.5/spring-boot-amqp-4.0.5.jar:/root/.m2/repository/org/springframework/spring-messaging/7.0.6/spring-messaging-7.0.6.jar:/root/.m2/repository/org/springframework/amqp/spring-rabbit/4.0.2/spring-rabbit-4.0.2.jar:/root/.m2/repository/org/springframework/amqp/spring-amqp/4.0.2/spring-amqp-4.0.2.jar:/root/.m2/repository/com/rabbitmq/amqp-client/5.27.1/amqp-client-5.27.1.jar:/root/.m2/repository/io/netty/netty-codec/4.2.12.Final/netty-codec-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-compression/4.2.12.Final/netty-codec-compression-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-protobuf/4.2.12.Final/netty-codec-protobuf-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-marshalling/4.2.12.Final/netty-codec-marshalling-4.2.12.Final.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-data-redis/4.0.5/spring-boot-starter-data-redis-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-data-redis/4.0.5/spring-boot-data-redis-4.0.5.jar:/root/.m2/repository/io/lettuce/lettuce-core/6.8.2.RELEASE/lettuce-core-6.8.2.RELEASE.jar:/root/.m2/repository/redis/clients/authentication/redis-authx-core/0.1.1-beta2/redis-authx-core-0.1.1-beta2.jar:/root/.m2/repository/io/netty/netty-common/4.2.12.Final/netty-common-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-handler/4.2.12.Final/netty-handler-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-resolver/4.2.12.Final/netty-resolver-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-buffer/4.2.12.Final/netty-buffer-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.12.Final/netty-transport-native-unix-common-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-base/4.2.12.Final/netty-codec-base-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-transport/4.2.12.Final/netty-transport-4.2.12.Final.jar:/root/.m2/repository/io/projectreactor/reactor-core/3.8.4/reactor-core-3.8.4.jar:/root/.m2/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/root/.m2/repository/io/netty/netty-resolver-dns/4.2.12.Final/netty-resolver-dns-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-dns/4.2.12.Final/netty-codec-dns-4.2.12.Final.jar:/root/.m2/repository/org/springframework/data/spring-data-redis/4.0.4/spring-data-redis-4.0.4.jar:/root/.m2/repository/org/springframework/data/spring-data-keyvalue/4.0.4/spring-data-keyvalue-4.0.4.jar:/root/.m2/repository/org/springframework/spring-oxm/7.0.6/spring-oxm-7.0.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-netty/4.0.5/spring-boot-netty-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-cache/4.0.5/spring-boot-starter-cache-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-cache/4.0.5/spring-boot-cache-4.0.5.jar:/root/.m2/repository/org/springframework/spring-context-support/7.0.6/spring-context-support-7.0.6.jar:/root/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.2.3/caffeine-3.2.3.jar:/root/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/root/.m2/repository/com/google/errorprone/error_prone_annotations/2.43.0/error_prone_annotations-2.43.0.jar:/root/.m2/repository/com/bucket4j/bucket4j-core/8.10.1/bucket4j-core-8.10.1.jar:/root/.m2/repository/io/jsonwebtoken/jjwt-api/0.12.5/jjwt-api-0.12.5.jar:/root/.m2/repository/io/jsonwebtoken/jjwt-impl/0.12.5/jjwt-impl-0.12.5.jar:/root/.m2/repository/io/jsonwebtoken/jjwt-jackson/0.12.5/jjwt-jackson-0.12.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot/4.0.5/spring-boot-4.0.5.jar:/root/.m2/repository/org/springframework/spring-context/7.0.6/spring-context-7.0.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/4.0.5/spring-boot-autoconfigure-4.0.5.jar:/root/.m2/repository/org/postgresql/postgresql/42.7.10/postgresql-42.7.10.jar:/root/.m2/repository/org/checkerframework/checker-qual/3.52.0/checker-qual-3.52.0.jar:/root/.m2/repository/org/projectlombok/lombok/1.18.44/lombok-1.18.44.jar:/root/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/root/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/root/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/root/.m2/repository/org/springframework/boot/spring-boot-web-server/4.0.5/spring-boot-web-server-4.0.5.jar:/root/.m2/repository/org/json/json/20240303/json-20240303.jar:/root/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-ui/3.0.3/springdoc-openapi-starter-webmvc-ui-3.0.3.jar:/root/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-api/3.0.3/springdoc-openapi-starter-webmvc-api-3.0.3.jar:/root/.m2/repository/org/springdoc/springdoc-openapi-starter-common/3.0.3/springdoc-openapi-starter-common-3.0.3.jar:/root/.m2/repository/io/swagger/core/v3/swagger-core-jakarta/2.2.47/swagger-core-jakarta-2.2.47.jar:/root/.m2/repository/org/apache/commons/commons-lang3/3.19.0/commons-lang3-3.19.0.jar:/root/.m2/repository/io/swagger/core/v3/swagger-annotations-jakarta/2.2.47/swagger-annotations-jakarta-2.2.47.jar:/root/.m2/repository/io/swagger/core/v3/swagger-models-jakarta/2.2.47/swagger-models-jakarta-2.2.47.jar:/root/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.21.2/jackson-dataformat-yaml-2.21.2.jar:/root/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.21.2/jackson-datatype-jsr310-2.21.2.jar:/root/.m2/repository/org/webjars/swagger-ui/5.32.2/swagger-ui-5.32.2.jar:/root/.m2/repository/org/webjars/webjars-locator-lite/1.1.3/webjars-locator-lite-1.1.3.jar:/root/.m2/repository/net/coobird/thumbnailator/0.4.20/thumbnailator-0.4.20.jar:/root/.m2/repository/org/sejda/imageio/webp-imageio/0.1.6/webp-imageio-0.1.6.jar:/root/.m2/repository/org/jsoup/jsoup/1.18.3/jsoup-1.18.3.jar:/root/.m2/repository/org/commonmark/commonmark/0.24.0/commonmark-0.24.0.jar:/root/.m2/repository/org/commonmark/commonmark-ext-gfm-tables/0.24.0/commonmark-ext-gfm-tables-0.24.0.jar --no-fallback -o /app/target/app -H:ConfigurationFileDirectories=/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.postgresql/postgresql/42.7.3,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.flywaydb/flyway-core/11.14.1,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.flywaydb/flyway-database-postgresql/10.13.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.hibernate.validator/hibernate-validator/7.0.4.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.hibernate.orm/hibernate-core/7.2.0.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.jboss.logging/jboss-logging/3.5.0.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.fasterxml.jackson.core/jackson-databind/2.15.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-common/4.1.115.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.zaxxer/HikariCP/6.0.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.glassfish.jaxb/jaxb-runtime/3.0.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-resolver-dns/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.apache.tomcat.embed/tomcat-embed-core/10.0.20,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.jsonwebtoken/jjwt-jackson/0.12.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/ch.qos.logback/logback-classic/1.5.7,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-handler/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.github.ben-manes.caffeine/caffeine/3.1.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-transport/4.1.115.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-buffer/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/commons-logging/commons-logging/1.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.postgresql/postgresql/42.7.3,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.flywaydb/flyway-core/11.14.1,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.flywaydb/flyway-database-postgresql/10.13.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.hibernate.validator/hibernate-validator/7.0.4.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.hibernate.orm/hibernate-core/7.2.0.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.jboss.logging/jboss-logging/3.5.0.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.fasterxml.jackson.core/jackson-databind/2.15.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-common/4.1.115.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.zaxxer/HikariCP/6.0.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.glassfish.jaxb/jaxb-runtime/3.0.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-resolver-dns/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.apache.tomcat.embed/tomcat-embed-core/10.0.20,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.jsonwebtoken/jjwt-jackson/0.12.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/ch.qos.logback/logback-classic/1.5.7,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-handler/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.github.ben-manes.caffeine/caffeine/3.1.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-transport/4.1.115.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-buffer/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/commons-logging/commons-logging/1.2 -march=compatibility --exclude-config \Q/root/.m2/repository/io/netty/netty-common/4.2.12.Final/netty-common-4.2.12.Final.jar\E ^/META-INF/native-image/ --exclude-config \Q/root/.m2/repository/io/netty/netty-handler/4.2.12.Final/netty-handler-4.2.12.Final.jar\E ^/META-INF/native-image/ --exclude-config \Q/root/.m2/repository/io/netty/netty-buffer/4.2.12.Final/netty-buffer-4.2.12.Final.jar\E ^/META-INF/native-image/ --exclude-config \Q/root/.m2/repository/io/netty/netty-transport/4.2.12.Final/netty-transport-4.2.12.Final.jar\E ^/META-INF/native-image/ --exclude-config \Q/root/.m2/repository/io/netty/netty-resolver-dns/4.2.12.Final/netty-resolver-dns-4.2.12.Final.jar\E ^/META-INF/native-image/
-#19 26.13 Warning: The option '-H:IncludeResources=rabbitmq-amqp-client.properties|version.properties' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
-#19 26.13 Warning: The option '-H:ServiceLoaderFeatureExcludeServices=org.hibernate.bytecode.spi.BytecodeProvider' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
-#19 26.13 Warning: Please re-evaluate whether any experimental option is required, and either remove or unlock it. The build output lists all active experimental options, including where they come from and possible alternatives. If you think an experimental option should be considered as stable, please file an issue.
-#19 26.77 Warning: Option 'DynamicProxyConfigurationResources' is deprecated and might be removed in a future release: This can be caused by a proxy-config.json file in your META-INF directory. Consider including proxy configuration in the reflection section of reachability-metadata.md instead.. Please refer to the GraalVM release notes.
-#19 26.77 Warning: Option 'DynamicProxyConfigurationResources' is deprecated and might be removed in a future release: This can be caused by a proxy-config.json file in your META-INF directory. Consider including proxy configuration in the reflection section of reachability-metadata.md instead.. Please refer to the GraalVM release notes.
-#19 26.77 Warning: Option 'DynamicProxyConfigurationResources' is deprecated and might be removed in a future release: This can be caused by a proxy-config.json file in your META-INF directory. Consider including proxy configuration in the reflection section of reachability-metadata.md instead.. Please refer to the GraalVM release notes.
-#19 26.77 Warning: Option 'DynamicProxyConfigurationResources' is deprecated and might be removed in a future release: This can be caused by a proxy-config.json file in your META-INF directory. Consider including proxy configuration in the reflection section of reachability-metadata.md instead.. Please refer to the GraalVM release notes.
-#19 33.38 ========================================================================================================================
-#19 33.38 GraalVM Native Image: Generating 'app' (executable)...
-#19 33.38 ========================================================================================================================
-#19 33.38 For detailed information and explanations on the build output, visit:
-#19 33.38 https://github.com/oracle/graal/blob/master/docs/reference-manual/native-image/BuildOutput.md
-#19 33.38 ------------------------------------------------------------------------------------------------------------------------
-#19 36.19 Warning: "customTargetConstructorClass" is deprecated in serialization-config.json. All serializable classes can be instantiated through any superclass constructor without the use of the flag.
-#19 37.25 [1/8] Initializing...                                                                                   (10.2s @ 0.38GB)
-#19 37.25  Java version: 25.0.2+10, vendor version: GraalVM CE 25.0.2+10.1
-#19 37.25  Graal compiler: optimization level: 2, target machine: compatibility
-#19 37.25  C compiler: gcc (redhat, x86_64, 14.3.1)
-#19 37.25  Garbage collector: Serial GC (max heap size: 80% of RAM)
-#19 37.25  3 user-specific feature(s):
-#19 37.25  - com.oracle.svm.thirdparty.gson.GsonFeature
-#19 37.25  - org.eclipse.angus.activation.nativeimage.AngusActivationFeature
-#19 37.25  - org.springframework.aot.nativex.feature.PreComputeFieldFeature
-#19 37.26 ------------------------------------------------------------------------------------------------------------------------
-#19 37.26  2 experimental option(s) unlocked:
-#19 37.26  - '-H:ServiceLoaderFeatureExcludeServices' (origin(s): 'META-INF/native-image/org.springframework/spring-orm/native-image.properties' in 'file:///root/.m2/repository/org/springframework/spring-orm/7.0.6/spring-orm-7.0.6.jar')
-#19 37.26  - '-H:IncludeResources': Use a resource-config.json in your META-INF/native-image/<groupID>/<artifactID> directory instead. (origin(s): 'META-INF/native-image/com.rabbitmq/amqp-client/native-image.properties' in 'file:///root/.m2/repository/com/rabbitmq/amqp-client/5.27.1/amqp-client-5.27.1.jar')
-#19 37.26 ------------------------------------------------------------------------------------------------------------------------
-#19 37.26 Build resources:
-#19 37.26  - 12.66GB of memory (75.6% of system memory, in container)
-#19 37.26  - 4 thread(s) (100.0% of 4 available processor(s), determined at start)
-#19 56.90 SLF4J(W): No SLF4J providers were found.
-#19 56.91 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
-#19 56.91 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-#19 192.1 [2/8] Performing analysis...  [******]                                                                 (153.8s @ 6.15GB)
-#19 192.3    52,377 types,  81,925 fields, and 279,556 methods found reachable
-#19 192.3    17,964 types,  33,760 fields, and  66,627 methods registered for reflection
-#19 192.3        64 types,      63 fields, and      57 methods registered for JNI access
-#19 192.3         0 downcalls and 0 upcalls registered for foreign access
-#19 192.3         4 native libraries: dl, pthread, rt, z
-#19 227.1 [3/8] Building universe...                                                                              (34.8s @ 6.41GB)
-#19 240.9 [4/8] Parsing methods...      [****]                                                                    (13.8s @ 7.29GB)
-#19 250.8 [5/8] Inlining methods...     [***]                                                                      (8.8s @ 7.73GB)
-#19 392.4 [6/8] Compiling methods...    [************]                                                           (141.6s @ 4.74GB)
-#19 416.5 [7/8] Laying out methods...   [*****]                                                                   (24.1s @ 6.86GB)
-#19 437.4 [8/8] Creating image...       [****]                                                                    (17.1s @ 7.96GB)
-#19 437.4  148.06MB (52.30%) for code area:   202,470 compilation units
-#19 437.4  117.77MB (41.60%) for image heap:  948,562 objects and 646 resources
-#19 437.4   17.27MB ( 6.10%) for other data
-#19 437.4  283.10MB in total image size, 266.34MB in total file size
-#19 437.4 ------------------------------------------------------------------------------------------------------------------------
-#19 437.4 Top 10 origins of code area:                                Top 10 object types in image heap:
-#19 437.4   28.07MB jdk.proxy4                                          37.47MB byte[] for code metadata
-#19 437.4   19.24MB hibernate-core-7.2.7.Final.jar                      15.08MB byte[] for java.lang.String
-#19 437.4   17.69MB java.base                                           10.48MB com.oracle.svm.core.hub.DynamicHubCompanion
-#19 437.4    5.51MB java.desktop                                         8.60MB java.lang.String
-#19 437.4    4.90MB svm.jar (Native Image)                               8.51MB java.lang.Class
-#19 437.4    4.58MB tomcat-embed-core-11.0.20.jar                        6.52MB java.lang.reflect.Method
-#19 437.4    4.09MB java.xml                                             6.25MB byte[] for embedded resources
-#19 437.4    3.24MB lettuce-core-6.8.2.RELEASE.jar                       6.24MB byte[] for reflection metadata
-#19 437.4    3.04MB spring-data-redis-4.0.4.jar                          1.91MB c.o.svm.core.hub.DynamicHub$ReflectionMetadata
-#19 437.4    2.90MB io.snortexware.sisflow.ai                            1.76MB c.oracle.svm.core.reflect.SubstrateMethodAccessor
-#19 437.4   51.59MB for 215 more packages                               14.94MB for 9392 more object types
-#19 437.4 ------------------------------------------------------------------------------------------------------------------------
-#19 437.4 Recommendations:
-#19 437.4  FUTR: Use '--future-defaults=all' to prepare for future releases.
-#19 437.4  AWT:  Use the tracing agent to collect metadata for AWT.
-#19 437.4  HEAP: Set max heap for improved and more predictable memory usage.
-#19 437.4 ------------------------------------------------------------------------------------------------------------------------
-#19 437.4                       53.2s (12.9% of total time) in 2481 GCs | Peak RSS: 9.86GB | CPU load: 3.38
-#19 437.4 ------------------------------------------------------------------------------------------------------------------------
-#19 437.4 Build artifacts:
-#19 437.4  /app/target/app (executable)
-#19 437.4  /app/target/libawt.so (jdk_library)
-#19 437.4  /app/target/libawt_headless.so (jdk_library)
-#19 437.4  /app/target/libawt_xawt.so (jdk_library)
-#19 437.4  /app/target/libfontmanager.so (jdk_library)
-#19 437.4  /app/target/libjava.so (jdk_library_shim)
-#19 437.4  /app/target/libjavajpeg.so (jdk_library)
-#19 437.4  /app/target/libjvm.so (jdk_library_shim)
-#19 437.4  /app/target/liblcms.so (jdk_library)
-#19 437.4  /app/target/libmanagement_ext.so (jdk_library)
-#19 437.4 ========================================================================================================================
-#19 437.4 Finished generating 'app' in 6m 50s.
-#19 438.1 [INFO] ------------------------------------------------------------------------
-#19 438.1 [INFO] BUILD SUCCESS
-#19 438.1 [INFO] ------------------------------------------------------------------------
-#19 438.1 [INFO] Total time:  07:17 min
-#19 438.1 [INFO] Finished at: 2026-12-25T01:19:16Z
-#19 438.1 [INFO] ------------------------------------------------------------------------
-#19 DONE 439.6s
+#19 0.495 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+#19 0.495 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava-33.2.1-jre.jar)
+#19 0.495 WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+#19 0.495 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+#19 1.250 [INFO] Scanning for projects...
+#19 1.797 [INFO] 
+#19 1.797 [INFO] ------------------------< com.sisflow:sisflow >-------------------------
+#19 1.797 [INFO] Building sisflow 0.0.1-SNAPSHOT
+#19 1.797 [INFO]   from pom.xml
+#19 1.798 [INFO] --------------------------------[ jar ]---------------------------------
+#19 2.291 [INFO] 
+#19 2.292 [INFO] --- native:0.11.5:add-reachability-metadata (add-reachability-metadata) @ sisflow ---
+#19 2.481 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/graalvm/buildtools/graalvm-reachability-metadata/0.11.5/graalvm-reachability-metadata-0.11.5-repository.zip
+#19 2.796 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/graalvm/buildtools/graalvm-reachability-metadata/0.11.5/graalvm-reachability-metadata-0.11.5-repository.zip (422 kB at 1.3 MB/s)
+#19 2.811 [INFO] Downloaded GraalVM reachability metadata repository from file:/root/.m2/repository/org/graalvm/buildtools/graalvm-reachability-metadata/0.11.5/graalvm-reachability-metadata-0.11.5-repository.zip
+#19 2.931 [INFO] [graalvm reachability metadata repository for ch.qos.logback:logback-classic:1.5.32]: Configuration directory not found. Trying latest version.
+#19 2.933 [INFO] [graalvm reachability metadata repository for ch.qos.logback:logback-classic:1.5.32]: Configuration directory is ch.qos.logback/logback-classic/1.5.7
+#19 2.934 [INFO] [graalvm reachability metadata repository for org.hibernate.orm:hibernate-core:7.2.7.Final]: Configuration directory is org.hibernate.orm/hibernate-core/7.2.0.Final
+#19 2.934 [INFO] [graalvm reachability metadata repository for org.glassfish.jaxb:jaxb-runtime:4.0.6]: Configuration directory is org.glassfish.jaxb/jaxb-runtime/3.0.2
+#19 2.936 [INFO] [graalvm reachability metadata repository for com.zaxxer:HikariCP:7.0.2]: Configuration directory is com.zaxxer/HikariCP/6.0.0
+#19 2.936 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-core:11.14.1]: Configuration directory is org.flywaydb/flyway-core/11.14.1
+#19 2.937 [INFO] [graalvm reachability metadata repository for com.fasterxml.jackson.core:jackson-databind:2.21.2]: Configuration directory not found. Trying latest version.
+#19 2.937 [INFO] [graalvm reachability metadata repository for com.fasterxml.jackson.core:jackson-databind:2.21.2]: Configuration directory is com.fasterxml.jackson.core/jackson-databind/2.15.2
+#19 2.938 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-database-postgresql:11.14.1]: Configuration directory not found. Trying latest version.
+#19 2.938 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-database-postgresql:11.14.1]: Configuration directory is org.flywaydb/flyway-database-postgresql/10.13.0
+#19 2.939 [INFO] [graalvm reachability metadata repository for commons-logging:commons-logging:1.3.6]: Configuration directory not found. Trying latest version.
+#19 2.939 [INFO] [graalvm reachability metadata repository for commons-logging:commons-logging:1.3.6]: Configuration directory is commons-logging/commons-logging/1.2
+#19 2.940 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Configuration directory is org.hibernate.validator/hibernate-validator/7.0.4.Final
+#19 2.940 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Configuration directory not found. Trying latest version.
+#19 2.940 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Latest version not found!
+#19 2.940 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: missing.
+#19 2.940 [INFO] [graalvm reachability metadata repository for org.jboss.logging:jboss-logging:3.6.3.Final]: Configuration directory not found. Trying latest version.
+#19 2.941 [INFO] [graalvm reachability metadata repository for org.jboss.logging:jboss-logging:3.6.3.Final]: Configuration directory is org.jboss.logging/jboss-logging/3.5.0.Final
+#19 2.942 [INFO] [graalvm reachability metadata repository for org.apache.tomcat.embed:tomcat-embed-core:11.0.20]: Configuration directory not found. Trying latest version.
+#19 2.942 [INFO] [graalvm reachability metadata repository for org.apache.tomcat.embed:tomcat-embed-core:11.0.20]: Configuration directory is org.apache.tomcat.embed/tomcat-embed-core/10.0.20
+#19 2.944 [INFO] [graalvm reachability metadata repository for io.netty:netty-common:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 2.944 [INFO] [graalvm reachability metadata repository for io.netty:netty-common:4.2.12.Final]: Configuration directory is io.netty/netty-common/4.1.115.Final
+#19 2.945 [INFO] [graalvm reachability metadata repository for io.netty:netty-handler:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 2.945 [INFO] [graalvm reachability metadata repository for io.netty:netty-handler:4.2.12.Final]: Configuration directory is io.netty/netty-handler/4.1.80.Final
+#19 2.945 [INFO] [graalvm reachability metadata repository for io.netty:netty-buffer:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 2.945 [INFO] [graalvm reachability metadata repository for io.netty:netty-buffer:4.2.12.Final]: Configuration directory is io.netty/netty-buffer/4.1.80.Final
+#19 2.946 [INFO] [graalvm reachability metadata repository for io.netty:netty-transport:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 2.946 [INFO] [graalvm reachability metadata repository for io.netty:netty-transport:4.2.12.Final]: Configuration directory is io.netty/netty-transport/4.1.115.Final
+#19 2.947 [INFO] [graalvm reachability metadata repository for io.netty:netty-resolver-dns:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 2.947 [INFO] [graalvm reachability metadata repository for io.netty:netty-resolver-dns:4.2.12.Final]: Configuration directory is io.netty/netty-resolver-dns/4.1.80.Final
+#19 2.948 [INFO] [graalvm reachability metadata repository for com.github.ben-manes.caffeine:caffeine:3.2.3]: Configuration directory is com.github.ben-manes.caffeine/caffeine/3.1.2
+#19 2.948 [INFO] [graalvm reachability metadata repository for io.jsonwebtoken:jjwt-jackson:0.12.5]: Configuration directory is io.jsonwebtoken/jjwt-jackson/0.12.0
+#19 2.949 [INFO] [graalvm reachability metadata repository for org.postgresql:postgresql:42.7.10]: Configuration directory is org.postgresql/postgresql/42.7.3
+#19 2.962 [INFO] 
+#19 2.963 [INFO] --- resources:3.3.1:resources (default-resources) @ sisflow ---
+#19 3.039 [INFO] Copying 1 resource from src/main/resources to target/classes
+#19 3.057 [INFO] Copying 29 resources from src/main/resources to target/classes
+#19 3.064 [INFO] 
+#19 3.064 [INFO] --- compiler:3.14.1:compile (default-compile) @ sisflow ---
+#19 3.177 [INFO] Recompiling the module because of changed source code.
+#19 3.196 [INFO] Compiling 339 source files with javac [debug parameters release 17] to target/classes
+#19 12.69 [WARNING] /app/src/main/java/io/snortexware/sisflow/config/RabbitMessagingConfig.java:[14,20] org.springframework.amqp.support.converter.Jackson2JsonMessageConverter in org.springframework.amqp.support.converter has been deprecated and marked for removal
+#19 12.69 [WARNING] /app/src/main/java/io/snortexware/sisflow/config/RedisCacheConfig.java:[53,9] org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer in org.springframework.data.redis.serializer has been deprecated and marked for removal
+#19 12.69 [WARNING] /app/src/main/java/io/snortexware/sisflow/config/RedisCacheConfig.java:[54,21] org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer in org.springframework.data.redis.serializer has been deprecated and marked for removal
+#19 12.69 [INFO] /app/src/main/java/io/snortexware/sisflow/ai/AdoBoardSyncService.java: Some input files use or override a deprecated API.
+#19 12.69 [INFO] /app/src/main/java/io/snortexware/sisflow/ai/AdoBoardSyncService.java: Recompile with -Xlint:deprecation for details.
+#19 12.69 [INFO] 
+#19 12.69 [INFO] --- resources:3.3.1:testResources (default-testResources) @ sisflow ---
+#19 12.70 [INFO] skip non existing resourceDirectory /app/src/test/resources
+#19 12.70 [INFO] 
+#19 12.70 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ sisflow ---
+#19 12.71 [INFO] Recompiling the module because of changed dependency.
+#19 12.71 [INFO] Compiling 22 source files with javac [debug parameters release 17] to target/test-classes
+#19 13.84 [INFO] 
+#19 13.84 [INFO] --- surefire:3.5.5:test (default-test) @ sisflow ---
+#19 13.92 [WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
+#19 13.93 [INFO] Tests are skipped.
+#19 13.93 [INFO] 
+#19 13.93 [INFO] --- spring-boot:4.0.5:process-aot (process-aot) @ sisflow ---
+#19 14.91 
+#19 14.91   .   ____          _            __ _ _
+#19 14.91  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#19 14.91 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#19 14.91  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#19 14.91   '  |____| .__|_| |_|_| |_\__, | / / / /
+#19 14.91  =========|_|==============|___/=/_/_/_/
+#19 14.91 
+#19 14.91  :: Spring Boot ::                (v4.0.5)
+#19 14.91 
+#19 14.98 2026-12-25T01:32:21.621Z  INFO 45 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Starting SisflowApplication using Java 25.0.2 with PID 45 (/app/target/classes started by root in /app)
+#19 14.98 2026-12-25T01:32:21.627Z  INFO 45 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : No active profile set, falling back to 1 default profile: "prod"
+#19 33.01 [INFO] 
+#19 33.01 [INFO] --- jar:3.4.2:jar (default-jar) @ sisflow ---
+#19 33.37 [INFO] Building jar: /app/target/sisflow-0.0.1-SNAPSHOT.jar
+#19 33.56 [INFO] 
+#19 33.56 [INFO] --- spring-boot:4.0.5:repackage (repackage) @ sisflow ---
+#19 34.18 [INFO] Replacing main artifact /app/target/sisflow-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#19 34.18 [INFO] The original artifact has been renamed to /app/target/sisflow-0.0.1-SNAPSHOT.jar.original
+#19 34.18 [INFO] 
+#19 34.18 [INFO] --- native:0.11.5:compile-no-fork (default-cli) @ sisflow ---
+#19 34.23 [INFO] Found GraalVM installation from JAVA_HOME variable.
+#19 34.39 [INFO] [graalvm reachability metadata repository for ch.qos.logback:logback-classic:1.5.32]: Configuration directory not found. Trying latest version.
+#19 34.40 [INFO] [graalvm reachability metadata repository for ch.qos.logback:logback-classic:1.5.32]: Configuration directory is ch.qos.logback/logback-classic/1.5.7
+#19 34.40 [INFO] [graalvm reachability metadata repository for org.hibernate.orm:hibernate-core:7.2.7.Final]: Configuration directory is org.hibernate.orm/hibernate-core/7.2.0.Final
+#19 34.41 [INFO] [graalvm reachability metadata repository for org.glassfish.jaxb:jaxb-runtime:4.0.6]: Configuration directory is org.glassfish.jaxb/jaxb-runtime/3.0.2
+#19 34.41 [INFO] [graalvm reachability metadata repository for com.zaxxer:HikariCP:7.0.2]: Configuration directory is com.zaxxer/HikariCP/6.0.0
+#19 34.41 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-core:11.14.1]: Configuration directory is org.flywaydb/flyway-core/11.14.1
+#19 34.41 [INFO] [graalvm reachability metadata repository for com.fasterxml.jackson.core:jackson-databind:2.21.2]: Configuration directory not found. Trying latest version.
+#19 34.41 [INFO] [graalvm reachability metadata repository for com.fasterxml.jackson.core:jackson-databind:2.21.2]: Configuration directory is com.fasterxml.jackson.core/jackson-databind/2.15.2
+#19 34.41 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-database-postgresql:11.14.1]: Configuration directory not found. Trying latest version.
+#19 34.41 [INFO] [graalvm reachability metadata repository for org.flywaydb:flyway-database-postgresql:11.14.1]: Configuration directory is org.flywaydb/flyway-database-postgresql/10.13.0
+#19 34.42 [INFO] [graalvm reachability metadata repository for commons-logging:commons-logging:1.3.6]: Configuration directory not found. Trying latest version.
+#19 34.42 [INFO] [graalvm reachability metadata repository for commons-logging:commons-logging:1.3.6]: Configuration directory is commons-logging/commons-logging/1.2
+#19 34.42 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Configuration directory is org.hibernate.validator/hibernate-validator/7.0.4.Final
+#19 34.42 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Configuration directory not found. Trying latest version.
+#19 34.42 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: Latest version not found!
+#19 34.42 [INFO] [graalvm reachability metadata repository for org.hibernate.validator:hibernate-validator:9.0.1.Final]: missing.
+#19 34.42 [INFO] [graalvm reachability metadata repository for org.jboss.logging:jboss-logging:3.6.3.Final]: Configuration directory not found. Trying latest version.
+#19 34.42 [INFO] [graalvm reachability metadata repository for org.jboss.logging:jboss-logging:3.6.3.Final]: Configuration directory is org.jboss.logging/jboss-logging/3.5.0.Final
+#19 34.43 [INFO] [graalvm reachability metadata repository for org.apache.tomcat.embed:tomcat-embed-core:11.0.20]: Configuration directory not found. Trying latest version.
+#19 34.43 [INFO] [graalvm reachability metadata repository for org.apache.tomcat.embed:tomcat-embed-core:11.0.20]: Configuration directory is org.apache.tomcat.embed/tomcat-embed-core/10.0.20
+#19 34.43 [INFO] [graalvm reachability metadata repository for io.netty:netty-common:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 34.43 [INFO] [graalvm reachability metadata repository for io.netty:netty-common:4.2.12.Final]: Configuration directory is io.netty/netty-common/4.1.115.Final
+#19 34.43 [INFO] [graalvm reachability metadata repository for io.netty:netty-handler:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 34.43 [INFO] [graalvm reachability metadata repository for io.netty:netty-handler:4.2.12.Final]: Configuration directory is io.netty/netty-handler/4.1.80.Final
+#19 34.43 [INFO] [graalvm reachability metadata repository for io.netty:netty-buffer:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 34.43 [INFO] [graalvm reachability metadata repository for io.netty:netty-buffer:4.2.12.Final]: Configuration directory is io.netty/netty-buffer/4.1.80.Final
+#19 34.44 [INFO] [graalvm reachability metadata repository for io.netty:netty-transport:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 34.44 [INFO] [graalvm reachability metadata repository for io.netty:netty-transport:4.2.12.Final]: Configuration directory is io.netty/netty-transport/4.1.115.Final
+#19 34.44 [INFO] [graalvm reachability metadata repository for io.netty:netty-resolver-dns:4.2.12.Final]: Configuration directory not found. Trying latest version.
+#19 34.44 [INFO] [graalvm reachability metadata repository for io.netty:netty-resolver-dns:4.2.12.Final]: Configuration directory is io.netty/netty-resolver-dns/4.1.80.Final
+#19 34.44 [INFO] [graalvm reachability metadata repository for com.github.ben-manes.caffeine:caffeine:3.2.3]: Configuration directory is com.github.ben-manes.caffeine/caffeine/3.1.2
+#19 34.44 [INFO] [graalvm reachability metadata repository for io.jsonwebtoken:jjwt-jackson:0.12.5]: Configuration directory is io.jsonwebtoken/jjwt-jackson/0.12.0
+#19 34.45 [INFO] [graalvm reachability metadata repository for org.postgresql:postgresql:42.7.10]: Configuration directory is org.postgresql/postgresql/42.7.3
+#19 34.46 [WARNING] No jdk toolchain configuration found
+#19 34.46 [INFO] Executing: /usr/lib64/graalvm/graalvm-community-java25/bin/native-image -cp /app/target/classes:/root/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/4.0.5/spring-boot-starter-data-jpa-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter/4.0.5/spring-boot-starter-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-logging/4.0.5/spring-boot-starter-logging-4.0.5.jar:/root/.m2/repository/ch/qos/logback/logback-classic/1.5.32/logback-classic-1.5.32.jar:/root/.m2/repository/ch/qos/logback/logback-core/1.5.32/logback-core-1.5.32.jar:/root/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.25.3/log4j-to-slf4j-2.25.3.jar:/root/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.3/log4j-api-2.25.3.jar:/root/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/root/.m2/repository/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0.jar:/root/.m2/repository/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-data-jpa/4.0.5/spring-boot-data-jpa-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-data-commons/4.0.5/spring-boot-data-commons-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-persistence/4.0.5/spring-boot-persistence-4.0.5.jar:/root/.m2/repository/org/springframework/data/spring-data-commons/4.0.4/spring-data-commons-4.0.4.jar:/root/.m2/repository/org/springframework/boot/spring-boot-hibernate/4.0.5/spring-boot-hibernate-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-jpa/4.0.5/spring-boot-jpa-4.0.5.jar:/root/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/root/.m2/repository/org/hibernate/orm/hibernate-core/7.2.7.Final/hibernate-core-7.2.7.Final.jar:/root/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/root/.m2/repository/org/hibernate/models/hibernate-models/1.0.1/hibernate-models-1.0.1.jar:/root/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/root/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/root/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/root/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/root/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/root/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/root/.m2/repository/org/springframework/spring-orm/7.0.6/spring-orm-7.0.6.jar:/root/.m2/repository/org/springframework/data/spring-data-jpa/4.0.4/spring-data-jpa-4.0.4.jar:/root/.m2/repository/org/springframework/spring-tx/7.0.6/spring-tx-7.0.6.jar:/root/.m2/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/root/.m2/repository/org/springframework/spring-aspects/7.0.6/spring-aspects-7.0.6.jar:/root/.m2/repository/org/aspectj/aspectjweaver/1.9.25.1/aspectjweaver-1.9.25.1.jar:/root/.m2/repository/org/springframework/boot/spring-boot-jdbc/4.0.5/spring-boot-jdbc-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-sql/4.0.5/spring-boot-sql-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-transaction/4.0.5/spring-boot-transaction-4.0.5.jar:/root/.m2/repository/org/springframework/spring-jdbc/7.0.6/spring-jdbc-7.0.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/4.0.5/spring-boot-starter-jdbc-4.0.5.jar:/root/.m2/repository/com/zaxxer/HikariCP/7.0.2/HikariCP-7.0.2.jar:/root/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/root/.m2/repository/org/flywaydb/flyway-core/11.14.1/flyway-core-11.14.1.jar:/root/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.21.2/jackson-databind-2.21.2.jar:/root/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar:/root/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.21.2/jackson-core-2.21.2.jar:/root/.m2/repository/org/flywaydb/flyway-database-postgresql/11.14.1/flyway-database-postgresql-11.14.1.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-flyway/4.0.5/spring-boot-starter-flyway-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-flyway/4.0.5/spring-boot-flyway-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-security/4.0.5/spring-boot-starter-security-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-security/4.0.5/spring-boot-security-4.0.5.jar:/root/.m2/repository/org/springframework/security/spring-security-config/7.0.4/spring-security-config-7.0.4.jar:/root/.m2/repository/org/springframework/security/spring-security-core/7.0.4/spring-security-core-7.0.4.jar:/root/.m2/repository/org/springframework/security/spring-security-crypto/7.0.4/spring-security-crypto-7.0.4.jar:/root/.m2/repository/org/springframework/security/spring-security-web/7.0.4/spring-security-web-7.0.4.jar:/root/.m2/repository/org/springframework/spring-expression/7.0.6/spring-expression-7.0.6.jar:/root/.m2/repository/org/springframework/spring-aop/7.0.6/spring-aop-7.0.6.jar:/root/.m2/repository/org/springframework/spring-beans/7.0.6/spring-beans-7.0.6.jar:/root/.m2/repository/org/springframework/spring-core/7.0.6/spring-core-7.0.6.jar:/root/.m2/repository/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-validation/4.0.5/spring-boot-starter-validation-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-validation/4.0.5/spring-boot-validation-4.0.5.jar:/root/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/11.0.20/tomcat-embed-el-11.0.20.jar:/root/.m2/repository/org/hibernate/validator/hibernate-validator/9.0.1.Final/hibernate-validator-9.0.1.Final.jar:/root/.m2/repository/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/root/.m2/repository/org/jboss/logging/jboss-logging/3.6.3.Final/jboss-logging-3.6.3.Final.jar:/root/.m2/repository/com/fasterxml/classmate/1.7.3/classmate-1.7.3.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-webmvc/4.0.5/spring-boot-starter-webmvc-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-jackson/4.0.5/spring-boot-starter-jackson-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-jackson/4.0.5/spring-boot-jackson-4.0.5.jar:/root/.m2/repository/tools/jackson/core/jackson-databind/3.1.0/jackson-databind-3.1.0.jar:/root/.m2/repository/tools/jackson/core/jackson-core/3.1.0/jackson-core-3.1.0.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/4.0.5/spring-boot-starter-tomcat-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat-runtime/4.0.5/spring-boot-starter-tomcat-runtime-4.0.5.jar:/root/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/11.0.20/tomcat-embed-core-11.0.20.jar:/root/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/11.0.20/tomcat-embed-websocket-11.0.20.jar:/root/.m2/repository/org/springframework/boot/spring-boot-tomcat/4.0.5/spring-boot-tomcat-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-http-converter/4.0.5/spring-boot-http-converter-4.0.5.jar:/root/.m2/repository/org/springframework/spring-web/7.0.6/spring-web-7.0.6.jar:/root/.m2/repository/io/micrometer/micrometer-observation/1.16.4/micrometer-observation-1.16.4.jar:/root/.m2/repository/io/micrometer/micrometer-commons/1.16.4/micrometer-commons-1.16.4.jar:/root/.m2/repository/org/springframework/boot/spring-boot-webmvc/4.0.5/spring-boot-webmvc-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-servlet/4.0.5/spring-boot-servlet-4.0.5.jar:/root/.m2/repository/org/springframework/spring-webmvc/7.0.6/spring-webmvc-7.0.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-amqp/4.0.5/spring-boot-starter-amqp-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-amqp/4.0.5/spring-boot-amqp-4.0.5.jar:/root/.m2/repository/org/springframework/spring-messaging/7.0.6/spring-messaging-7.0.6.jar:/root/.m2/repository/org/springframework/amqp/spring-rabbit/4.0.2/spring-rabbit-4.0.2.jar:/root/.m2/repository/org/springframework/amqp/spring-amqp/4.0.2/spring-amqp-4.0.2.jar:/root/.m2/repository/com/rabbitmq/amqp-client/5.27.1/amqp-client-5.27.1.jar:/root/.m2/repository/io/netty/netty-codec/4.2.12.Final/netty-codec-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-compression/4.2.12.Final/netty-codec-compression-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-protobuf/4.2.12.Final/netty-codec-protobuf-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-marshalling/4.2.12.Final/netty-codec-marshalling-4.2.12.Final.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-data-redis/4.0.5/spring-boot-starter-data-redis-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-data-redis/4.0.5/spring-boot-data-redis-4.0.5.jar:/root/.m2/repository/io/lettuce/lettuce-core/6.8.2.RELEASE/lettuce-core-6.8.2.RELEASE.jar:/root/.m2/repository/redis/clients/authentication/redis-authx-core/0.1.1-beta2/redis-authx-core-0.1.1-beta2.jar:/root/.m2/repository/io/netty/netty-common/4.2.12.Final/netty-common-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-handler/4.2.12.Final/netty-handler-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-resolver/4.2.12.Final/netty-resolver-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-buffer/4.2.12.Final/netty-buffer-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.12.Final/netty-transport-native-unix-common-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-base/4.2.12.Final/netty-codec-base-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-transport/4.2.12.Final/netty-transport-4.2.12.Final.jar:/root/.m2/repository/io/projectreactor/reactor-core/3.8.4/reactor-core-3.8.4.jar:/root/.m2/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/root/.m2/repository/io/netty/netty-resolver-dns/4.2.12.Final/netty-resolver-dns-4.2.12.Final.jar:/root/.m2/repository/io/netty/netty-codec-dns/4.2.12.Final/netty-codec-dns-4.2.12.Final.jar:/root/.m2/repository/org/springframework/data/spring-data-redis/4.0.4/spring-data-redis-4.0.4.jar:/root/.m2/repository/org/springframework/data/spring-data-keyvalue/4.0.4/spring-data-keyvalue-4.0.4.jar:/root/.m2/repository/org/springframework/spring-oxm/7.0.6/spring-oxm-7.0.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-netty/4.0.5/spring-boot-netty-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-starter-cache/4.0.5/spring-boot-starter-cache-4.0.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot-cache/4.0.5/spring-boot-cache-4.0.5.jar:/root/.m2/repository/org/springframework/spring-context-support/7.0.6/spring-context-support-7.0.6.jar:/root/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.2.3/caffeine-3.2.3.jar:/root/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/root/.m2/repository/com/google/errorprone/error_prone_annotations/2.43.0/error_prone_annotations-2.43.0.jar:/root/.m2/repository/com/bucket4j/bucket4j-core/8.10.1/bucket4j-core-8.10.1.jar:/root/.m2/repository/io/jsonwebtoken/jjwt-api/0.12.5/jjwt-api-0.12.5.jar:/root/.m2/repository/io/jsonwebtoken/jjwt-impl/0.12.5/jjwt-impl-0.12.5.jar:/root/.m2/repository/io/jsonwebtoken/jjwt-jackson/0.12.5/jjwt-jackson-0.12.5.jar:/root/.m2/repository/org/springframework/boot/spring-boot/4.0.5/spring-boot-4.0.5.jar:/root/.m2/repository/org/springframework/spring-context/7.0.6/spring-context-7.0.6.jar:/root/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/4.0.5/spring-boot-autoconfigure-4.0.5.jar:/root/.m2/repository/org/postgresql/postgresql/42.7.10/postgresql-42.7.10.jar:/root/.m2/repository/org/checkerframework/checker-qual/3.52.0/checker-qual-3.52.0.jar:/root/.m2/repository/org/projectlombok/lombok/1.18.44/lombok-1.18.44.jar:/root/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/root/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/root/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/root/.m2/repository/org/springframework/boot/spring-boot-web-server/4.0.5/spring-boot-web-server-4.0.5.jar:/root/.m2/repository/org/json/json/20240303/json-20240303.jar:/root/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-ui/3.0.3/springdoc-openapi-starter-webmvc-ui-3.0.3.jar:/root/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-api/3.0.3/springdoc-openapi-starter-webmvc-api-3.0.3.jar:/root/.m2/repository/org/springdoc/springdoc-openapi-starter-common/3.0.3/springdoc-openapi-starter-common-3.0.3.jar:/root/.m2/repository/io/swagger/core/v3/swagger-core-jakarta/2.2.47/swagger-core-jakarta-2.2.47.jar:/root/.m2/repository/org/apache/commons/commons-lang3/3.19.0/commons-lang3-3.19.0.jar:/root/.m2/repository/io/swagger/core/v3/swagger-annotations-jakarta/2.2.47/swagger-annotations-jakarta-2.2.47.jar:/root/.m2/repository/io/swagger/core/v3/swagger-models-jakarta/2.2.47/swagger-models-jakarta-2.2.47.jar:/root/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.21.2/jackson-dataformat-yaml-2.21.2.jar:/root/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.21.2/jackson-datatype-jsr310-2.21.2.jar:/root/.m2/repository/org/webjars/swagger-ui/5.32.2/swagger-ui-5.32.2.jar:/root/.m2/repository/org/webjars/webjars-locator-lite/1.1.3/webjars-locator-lite-1.1.3.jar:/root/.m2/repository/net/coobird/thumbnailator/0.4.20/thumbnailator-0.4.20.jar:/root/.m2/repository/org/sejda/imageio/webp-imageio/0.1.6/webp-imageio-0.1.6.jar:/root/.m2/repository/org/jsoup/jsoup/1.18.3/jsoup-1.18.3.jar:/root/.m2/repository/org/commonmark/commonmark/0.24.0/commonmark-0.24.0.jar:/root/.m2/repository/org/commonmark/commonmark-ext-gfm-tables/0.24.0/commonmark-ext-gfm-tables-0.24.0.jar --no-fallback -o /app/target/app -H:ConfigurationFileDirectories=/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.flywaydb/flyway-core/11.14.1,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.glassfish.jaxb/jaxb-runtime/3.0.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.hibernate.validator/hibernate-validator/7.0.4.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.zaxxer/HikariCP/6.0.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-buffer/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.hibernate.orm/hibernate-core/7.2.0.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.fasterxml.jackson.core/jackson-databind/2.15.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.jboss.logging/jboss-logging/3.5.0.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.jsonwebtoken/jjwt-jackson/0.12.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-handler/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.apache.tomcat.embed/tomcat-embed-core/10.0.20,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-common/4.1.115.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.github.ben-manes.caffeine/caffeine/3.1.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.postgresql/postgresql/42.7.3,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.flywaydb/flyway-database-postgresql/10.13.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-transport/4.1.115.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/commons-logging/commons-logging/1.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-resolver-dns/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/ch.qos.logback/logback-classic/1.5.7,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.flywaydb/flyway-core/11.14.1,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.glassfish.jaxb/jaxb-runtime/3.0.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.hibernate.validator/hibernate-validator/7.0.4.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.zaxxer/HikariCP/6.0.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-buffer/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.hibernate.orm/hibernate-core/7.2.0.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.fasterxml.jackson.core/jackson-databind/2.15.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.jboss.logging/jboss-logging/3.5.0.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.jsonwebtoken/jjwt-jackson/0.12.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-handler/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.apache.tomcat.embed/tomcat-embed-core/10.0.20,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-common/4.1.115.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/com.github.ben-manes.caffeine/caffeine/3.1.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.postgresql/postgresql/42.7.3,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/org.flywaydb/flyway-database-postgresql/10.13.0,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-transport/4.1.115.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/commons-logging/commons-logging/1.2,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/io.netty/netty-resolver-dns/4.1.80.Final,/app/target/graalvm-reachability-metadata/90d4a3abecd5e86cf86eee36521f49c110b8fafd/ch.qos.logback/logback-classic/1.5.7 -march=compatibility --exclude-config \Q/root/.m2/repository/io/netty/netty-common/4.2.12.Final/netty-common-4.2.12.Final.jar\E ^/META-INF/native-image/ --exclude-config \Q/root/.m2/repository/io/netty/netty-handler/4.2.12.Final/netty-handler-4.2.12.Final.jar\E ^/META-INF/native-image/ --exclude-config \Q/root/.m2/repository/io/netty/netty-buffer/4.2.12.Final/netty-buffer-4.2.12.Final.jar\E ^/META-INF/native-image/ --exclude-config \Q/root/.m2/repository/io/netty/netty-transport/4.2.12.Final/netty-transport-4.2.12.Final.jar\E ^/META-INF/native-image/ --exclude-config \Q/root/.m2/repository/io/netty/netty-resolver-dns/4.2.12.Final/netty-resolver-dns-4.2.12.Final.jar\E ^/META-INF/native-image/
+#19 34.70 Warning: The option '-H:IncludeResources=rabbitmq-amqp-client.properties|version.properties' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+#19 34.70 Warning: The option '-H:ServiceLoaderFeatureExcludeServices=org.hibernate.bytecode.spi.BytecodeProvider' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+#19 34.70 Warning: Please re-evaluate whether any experimental option is required, and either remove or unlock it. The build output lists all active experimental options, including where they come from and possible alternatives. If you think an experimental option should be considered as stable, please file an issue.
+#19 35.37 Warning: Option 'DynamicProxyConfigurationResources' is deprecated and might be removed in a future release: This can be caused by a proxy-config.json file in your META-INF directory. Consider including proxy configuration in the reflection section of reachability-metadata.md instead.. Please refer to the GraalVM release notes.
+#19 35.37 Warning: Option 'DynamicProxyConfigurationResources' is deprecated and might be removed in a future release: This can be caused by a proxy-config.json file in your META-INF directory. Consider including proxy configuration in the reflection section of reachability-metadata.md instead.. Please refer to the GraalVM release notes.
+#19 35.37 Warning: Option 'DynamicProxyConfigurationResources' is deprecated and might be removed in a future release: This can be caused by a proxy-config.json file in your META-INF directory. Consider including proxy configuration in the reflection section of reachability-metadata.md instead.. Please refer to the GraalVM release notes.
+#19 35.37 Warning: Option 'DynamicProxyConfigurationResources' is deprecated and might be removed in a future release: This can be caused by a proxy-config.json file in your META-INF directory. Consider including proxy configuration in the reflection section of reachability-metadata.md instead.. Please refer to the GraalVM release notes.
+#19 43.75 ========================================================================================================================
+#19 43.75 GraalVM Native Image: Generating 'app' (executable)...
+#19 43.75 ========================================================================================================================
+#19 43.75 For detailed information and explanations on the build output, visit:
+#19 43.75 https://github.com/oracle/graal/blob/master/docs/reference-manual/native-image/BuildOutput.md
+#19 43.75 ------------------------------------------------------------------------------------------------------------------------
+#19 47.29 Warning: "customTargetConstructorClass" is deprecated in serialization-config.json. All serializable classes can be instantiated through any superclass constructor without the use of the flag.
+#19 48.76 [1/8] Initializing...                                                                                   (13.0s @ 0.37GB)
+#19 48.76  Java version: 25.0.2+10, vendor version: GraalVM CE 25.0.2+10.1
+#19 48.76  Graal compiler: optimization level: 2, target machine: compatibility
+#19 48.76  C compiler: gcc (redhat, x86_64, 14.3.1)
+#19 48.76  Garbage collector: Serial GC (max heap size: 80% of RAM)
+#19 48.76  3 user-specific feature(s):
+#19 48.77  - com.oracle.svm.thirdparty.gson.GsonFeature
+#19 48.77  - org.eclipse.angus.activation.nativeimage.AngusActivationFeature
+#19 48.77  - org.springframework.aot.nativex.feature.PreComputeFieldFeature
+#19 48.77 ------------------------------------------------------------------------------------------------------------------------
+#19 48.77  2 experimental option(s) unlocked:
+#19 48.77  - '-H:ServiceLoaderFeatureExcludeServices' (origin(s): 'META-INF/native-image/org.springframework/spring-orm/native-image.properties' in 'file:///root/.m2/repository/org/springframework/spring-orm/7.0.6/spring-orm-7.0.6.jar')
+#19 48.77  - '-H:IncludeResources': Use a resource-config.json in your META-INF/native-image/<groupID>/<artifactID> directory instead. (origin(s): 'META-INF/native-image/com.rabbitmq/amqp-client/native-image.properties' in 'file:///root/.m2/repository/com/rabbitmq/amqp-client/5.27.1/amqp-client-5.27.1.jar')
+#19 48.77 ------------------------------------------------------------------------------------------------------------------------
+#19 48.77 Build resources:
+#19 48.77  - 12.77GB of memory (76.2% of system memory, using available memory)
+#19 48.77  - 4 thread(s) (100.0% of 4 available processor(s), determined at start)
+#19 103.7 SLF4J(W): No SLF4J providers were found.
+#19 103.7 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+#19 103.7 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+#19 252.8 [2/8] Performing analysis...  [******]                                                                 (202.5s @ 6.96GB)
+#19 253.0    53,843 types,  82,842 fields, and 283,022 methods found reachable
+#19 253.0    19,989 types,  42,424 fields, and  99,741 methods registered for reflection
+#19 253.0       113 types,     182 fields, and      97 methods registered for JNI access
+#19 253.0         0 downcalls and 0 upcalls registered for foreign access
+#19 253.0         4 native libraries: dl, pthread, rt, z
+#19 300.8 [3/8] Building universe...                                                                              (47.8s @ 6.54GB)
+#19 320.4 [4/8] Parsing methods...      [****]                                                                    (19.4s @ 7.29GB)
+#19 335.1 [5/8] Inlining methods...     [***]                                                                     (13.6s @ 7.94GB)
+#19 534.7 [6/8] Compiling methods...    [**************]                                                         (199.7s @ 4.94GB)
+#19 563.0 [7/8] Laying out methods...   [*****]                                                                   (28.2s @ 7.30GB)
+#19 587.7 [8/8] Creating image...       [****]                                                                    (18.9s @ 8.05GB)
+#19 587.7  149.90MB (51.21%) for code area:   205,246 compilation units
+#19 587.7  125.30MB (42.81%) for image heap:1,003,721 objects and 743 resources
+#19 587.7   17.50MB ( 5.98%) for other data
+#19 587.7  292.71MB in total image size, 275.71MB in total file size
+#19 587.7 ------------------------------------------------------------------------------------------------------------------------
+#19 587.7 Top 10 origins of code area:                                Top 10 object types in image heap:
+#19 587.7   28.41MB jdk.proxy4                                          37.95MB byte[] for code metadata
+#19 587.7   19.25MB hibernate-core-7.2.7.Final.jar                      16.40MB byte[] for java.lang.String
+#19 587.7   17.84MB java.base                                           10.77MB com.oracle.svm.core.hub.DynamicHubCompanion
+#19 587.7    5.61MB java.desktop                                         9.23MB java.lang.String
+#19 587.7    5.00MB svm.jar (Native Image)                               9.03MB byte[] for reflection metadata
+#19 587.7    4.58MB tomcat-embed-core-11.0.20.jar                        8.72MB java.lang.Class
+#19 587.7    4.09MB java.xml                                             7.10MB byte[] for embedded resources
+#19 587.7    3.24MB lettuce-core-6.8.2.RELEASE.jar                       6.69MB java.lang.reflect.Method
+#19 587.7    3.05MB spring-data-redis-4.0.4.jar                          1.98MB c.o.svm.core.hub.DynamicHub$ReflectionMetadata
+#19 587.7    2.90MB io.snortexware.sisflow.ai                            1.80MB c.oracle.svm.core.reflect.SubstrateMethodAccessor
+#19 587.7   52.70MB for 222 more packages                               15.64MB for 9489 more object types
+#19 587.7 ------------------------------------------------------------------------------------------------------------------------
+#19 587.7 Recommendations:
+#19 587.7  FUTR: Use '--future-defaults=all' to prepare for future releases.
+#19 587.7  HEAP: Set max heap for improved and more predictable memory usage.
+#19 587.7 ------------------------------------------------------------------------------------------------------------------------
+#19 587.8                       70.6s (12.8% of total time) in 2989 GCs | Peak RSS: 9.91GB | CPU load: 3.37
+#19 587.8 ------------------------------------------------------------------------------------------------------------------------
+#19 587.8 Build artifacts:
+#19 587.8  /app/target/app (executable)
+#19 587.8  /app/target/libawt.so (jdk_library)
+#19 587.8  /app/target/libawt_headless.so (jdk_library)
+#19 587.8  /app/target/libawt_xawt.so (jdk_library)
+#19 587.8  /app/target/libfontmanager.so (jdk_library)
+#19 587.8  /app/target/libjava.so (jdk_library_shim)
+#19 587.8  /app/target/libjavajpeg.so (jdk_library)
+#19 587.8  /app/target/libjvm.so (jdk_library_shim)
+#19 587.8  /app/target/liblcms.so (jdk_library)
+#19 587.8  /app/target/libmanagement_ext.so (jdk_library)
+#19 587.8 ========================================================================================================================
+#19 587.8 Finished generating 'app' in 9m 11s.
+#19 588.6 [INFO] ------------------------------------------------------------------------
+#19 588.6 [INFO] BUILD SUCCESS
+#19 588.6 [INFO] ------------------------------------------------------------------------
+#19 588.6 [INFO] Total time:  09:47 min
+#19 588.6 [INFO] Finished at: 2026-12-25T01:41:55Z
+#19 588.6 [INFO] ------------------------------------------------------------------------
+#19 DONE 589.2s
 
 #20 [stage-2 4/5] COPY --from=build --chown=sisflow:sisflow /out/ ./
-#20 DONE 1.4s
+#20 DONE 0.5s
 
 #21 [stage-2 5/5] RUN mkdir -p /app/uploads && chown -R sisflow:sisflow /app
-#21 DONE 1.4s
+#21 DONE 0.7s
 
 #22 exporting to oci image format
 #22 exporting layers
-#22 exporting layers 8.4s done
-#22 exporting manifest sha256:d6816f9cd2a2e2fd502695d1fb82bff082c56b7a2cb973f2644da46e6689c393 done
-#22 exporting config sha256:4715882bf9315bf8740c1df968d42ec2ec85459b2bcd3b019400eb45ebba7bf4 done
+#22 exporting layers 9.6s done
+#22 exporting manifest sha256:db3e9d3c88c6c541bf7c4dbabbc8fa8d055abbe85e6d8b9fed1e0527540e0369 done
+#22 exporting config sha256:66dd1f28b77d0b851626d4f232d689346d6c5e2c9cafff89210387c4355151d0 done
 #22 sending tarball
 #22 ...
 
@@ -523,5 +479,5 @@
 #23 DONE 0.0s
 
 #22 exporting to oci image format
-#22 sending tarball 3.7s done
-#22 DONE 12.1s
+#22 sending tarball 2.8s done
+#22 DONE 12.3s
