@@ -1,0 +1,26 @@
+# GraalVM native image (Linux). The JVM image stays available in ./Dockerfile.
+FROM maven:3.9.9-eclipse-temurin-17 AS maven
+
+FROM ghcr.io/graalvm/native-image-community:25 AS build
+COPY --from=maven /usr/share/maven /usr/share/maven
+WORKDIR /app
+COPY pom.xml ./
+RUN /usr/share/maven/bin/mvn -B -q -Pnative dependency:go-offline
+COPY src ./src
+RUN /usr/share/maven/bin/mvn -B -Pnative -DskipTests package native:compile-no-fork \
+    && mkdir -p /out && cp target/app /out/ && (cp target/*.so /out/ 2>/dev/null || true)
+
+FROM debian:trixie-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates zlib1g \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system sisflow && useradd --system --gid sisflow --create-home sisflow
+WORKDIR /app
+COPY --from=build --chown=sisflow:sisflow /out/ ./
+USER sisflow
+# Fewer glibc arenas: less memory held by an idle multi-threaded process.
+ENV MALLOC_ARENA_MAX=2
+EXPOSE 9091
+ENTRYPOINT ["/app/app"]
+# Without a limit the heap may grow to 80% of the machine.
+CMD ["-Xmx256m"]

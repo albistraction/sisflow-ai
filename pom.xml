@@ -178,10 +178,23 @@
 
     <build>
         <plugins>
+            <!-- Only runs with -Pnative (profile inherited from spring-boot-starter-parent). -->
+            <plugin>
+                <groupId>org.graalvm.buildtools</groupId>
+                <artifactId>native-maven-plugin</artifactId>
+                <configuration>
+                    <imageName>app</imageName>
+                    <buildArgs>
+                        <buildArg>-march=compatibility</buildArg>
+                    </buildArgs>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <!-- Native build: keep the same runtime repositories as the JVM instead of generated ones. -->
+                    <jvmArguments>-Dspring.aot.repositories.enabled=false</jvmArguments>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>

@@ -1,0 +1,107 @@
+name: Native images
+# Builds the GraalVM executables, runs the same calls against the JVM and the native stack and compares the answers.
+on:
+  workflow_dispatch:
+  push:
+    branches: [teste/graalvm-native]
+permissions:
+  contents: read
+concurrency: { group: native, cancel-in-progress: true }
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ticket-service, auth-service, notification-service]
+        variant: [jvm, native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        env: { S: "${{ matrix.service }}", V: "${{ matrix.variant }}" }
+        run: |
+          set -o pipefail
+          C=services/$S; [ "$S" = ticket-service ] && C=.
+          F=$C/Dockerfile; [ "$V" = native ] && F=$C/Dockerfile.native
+          mkdir -p out
+          docker buildx build --progress plain --load -t sisflow-$S:$V -f $F $C 2>&1 | tee out/build-$S-$V.log
+          docker save sisflow-$S:$V | zstd -T0 -3 > image.tar.zst
+      - uses: actions/upload-artifact@v4
+        with: { name: "image-${{ matrix.service }}-${{ matrix.variant }}", path: image.tar.zst, retention-days: 1, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "log-build-${{ matrix.service }}-${{ matrix.variant }}", path: out, retention-days: 7 }
+  tests:
+    strategy:
+      fail-fast: false
+      matrix: { path: [., services/auth-service, services/notification-service] }
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_DB: sisflow, POSTGRES_USER: sisflow, POSTGRES_PASSWORD: sisflow }
+        ports: [5432:5432]
+        options: --health-cmd "pg_isready -U sisflow" --health-interval 5s --health-retries 12
+      redis: { image: "redis:8.2", ports: ["6379:6379"] }
+      rabbitmq: { image: "rabbitmq:3.13-alpine", ports: ["5672:5672"] }
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/sisflow
+      SPRING_DATASOURCE_USERNAME: sisflow
+      SPRING_DATASOURCE_PASSWORD: sisflow
+      JWT_SECRET: ci-only-secret-at-least-32-characters-long
+      APP_ENCRYPTION_SECRET: ci-only-encryption-secret-32-bytes
+      SPRING_DATA_REDIS_HOST: localhost
+      SPRING_RABBITMQ_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: maven }
+      - run: mvn --batch-mode verify
+        working-directory: ${{ matrix.path }}
+  run:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [jvm, native]
+        task: [smoke, measure]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "image-*-${{ matrix.variant }}", path: images }
+      - name: Run
+        env: { V: "${{ matrix.variant }}", TASK: "${{ matrix.task }}" }
+        run: |
+          mkdir -p out; for f in images/*/image.tar.zst; do zstd -dc $f | docker load & done; wait
+          python3 -m pip install -q --break-system-packages pillow && python3 -c "from PIL import Image; Image.effect_noise((1600,1200),60).convert('RGB').save('/tmp/sample.jpg')"
+          bash scripts/native/stack.sh $V 2>&1 | tee out/$TASK-$V.stack.log
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+          if [ $TASK = smoke ]; then node scripts/native/smoke.mjs out/smoke-$V.txt 2>&1 | tee out/smoke-$V.summary
+          else bash scripts/native/measure.sh $V out/measure-$V.csv; fi
+      - name: Service logs
+        if: always()
+        run: for c in ticket auth notification; do docker logs $c > out/${{ matrix.task }}-${{ matrix.variant }}.$c.log 2>&1 || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "log-${{ matrix.task }}-${{ matrix.variant }}", path: out, retention-days: 7 }
+  compare:
+    needs: [tests, run]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: log-*, path: /tmp/r, merge-multiple: true }
+      - name: Publish the logs (throwaway data only) on a side branch
+        run: |
+          cd /tmp/r; diff smoke-jvm.txt smoke-native.txt > smoke.diff || true
+          cd "$GITHUB_WORKSPACE"; B=teste/graalvm-native-resultados
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          if git fetch -q origin $B; then git checkout -q -B $B FETCH_HEAD; else git checkout -q --orphan $B; fi
+          git rm -rfq . || true; git clean -fdq; cp -r /tmp/r/. .; git add -A; git commit -qm "Run $GITHUB_RUN_ID" ; git push -q origin $B
+      - run: test -s /tmp/r/smoke-native.txt && test ! -s /tmp/r/smoke.diff

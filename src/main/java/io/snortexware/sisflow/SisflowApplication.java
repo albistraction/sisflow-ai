@@ -1,5 +1,7 @@
 package io.snortexware.sisflow;
 
+import io.snortexware.sisflow.config.NativeRuntimeHints;
+import org.springframework.context.annotation.ImportRuntimeHints;
 import io.snortexware.sisflow.security.JwtAuthFilter;
 import io.snortexware.sisflow.security.SecurityConfig;
 import io.snortexware.sisflow.services.JwtService;
@@ -11,6 +13,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@ImportRuntimeHints(NativeRuntimeHints.class)
 @EnableScheduling
 @EnableCaching
 public class SisflowApplication {

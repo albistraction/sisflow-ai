@@ -1,5 +1,7 @@
 package io.snortexware.sisflow.auth;
 
+import io.snortexware.sisflow.auth.infrastructure.config.NativeRuntimeHints;
+import org.springframework.context.annotation.ImportRuntimeHints;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
