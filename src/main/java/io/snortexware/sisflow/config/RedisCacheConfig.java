@@ -49,9 +49,26 @@ public class RedisCacheConfig implements org.springframework.cache.annotation.Ca
                 .build();
     }
 
+    /**
+     * The cache stores plain JSON, so an entity would come back as a Map and break the caller (ClassCastException).
+     * On the JVM a Hibernate proxy inside the entity usually made the write fail first; a native executable has no such
+     * proxies. Refusing the write keeps one behaviour in both: errorHandler() logs it and the database answers.
+     */
+    static final class EntitySkippingSerializer extends GenericJackson2JsonRedisSerializer {
+        EntitySkippingSerializer(ObjectMapper mapper) { super(mapper); }
+
+        @Override
+        public byte[] serialize(Object value) {
+            if (value != null && org.springframework.core.annotation.AnnotationUtils
+                    .findAnnotation(value.getClass(), jakarta.persistence.Entity.class) != null) {
+                throw new org.springframework.data.redis.serializer.SerializationException("Entities are not cached: " + value.getClass().getSimpleName());
+            }
+            return super.serialize(value);
+        }
+    }
+
     private RedisCacheConfiguration baseConfiguration(Duration ttl) {
-        GenericJackson2JsonRedisSerializer serializer =
-                new GenericJackson2JsonRedisSerializer(objectMapper.copy());
+        GenericJackson2JsonRedisSerializer serializer = new EntitySkippingSerializer(objectMapper.copy());
 
         return RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(ttl)
