@@ -24,4 +24,4 @@ ENV MALLOC_ARENA_MAX=2
 EXPOSE 9090
 ENTRYPOINT ["/app/app"]
 # Without a limit the heap may grow to 80% of the machine.
-CMD ["-Xmx768m"]
+CMD ["-Xmx512m"]

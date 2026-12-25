@@ -29,6 +29,8 @@ public class NativeRuntimeHints implements RuntimeHintsRegistrar {
             "com.fasterxml.jackson.datatype.jdk8.Jdk8Module",
             "com.fasterxml.jackson.datatype.jsr310.JavaTimeModule",
             "com.fasterxml.jackson.module.paramnames.ParameterNamesModule",
+            // Hibernate creates arrays of the id types when it loads several entities at once.
+            "java.util.UUID[]", "java.lang.Long[]", "java.lang.Integer[]", "java.lang.String[]",
 
     };
 

@@ -36,8 +36,9 @@ const m2 = await mail("reset-password?token="); must("reset e-mail", m2);
 await call(A, null, "POST", "/auth/reset-password/confirm", { token: m2?.html.match(/token=([^"]+)/)?.[1], password: "another-password-1" }, "reset confirm");
 must("login after reset", (await login("new@test.local", "another-password-1", "login after reset")).status === 200);
 const otherTenant = cookie(c1, "sisflow_access");
-sql("INSERT INTO users(id,tenant_id,email,password_hash,name,type,role,email_confirmed,created_at) SELECT gen_random_uuid(),tenant_id,'client@test.local',password_hash,'Client','client','client',true,now() FROM users WHERE email='admin@test.local'");
+sql("INSERT INTO users(id,tenant_id,email,password_hash,name,type,role,email_confirmed,created_at) SELECT gen_random_uuid(),tenant_id,'client@test.local',password_hash,'Client','end_user','client',true,now() FROM users WHERE email='admin@test.local'");
 const client = cookie(await login("client@test.local", "test-password-123", "login client"), "sisflow_access");
+must("client login", client); must("other tenant login", otherTenant);
 
 // ── data ──
 const t = (m, p, b, l) => call(T, admin, m, p, b, l);
@@ -74,7 +75,7 @@ await call(N, "bad.token.x", "GET", "/notifications/stream", undefined, "sse bad
 
 // ── a complete task, with the real runner client (agent/src/api.js) ──
 // In production nginx removes the /api prefix the client adds.
-const realFetch = globalThis.fetch; globalThis.fetch = (u, o) => realFetch(typeof u === "string" ? u.replace(":9090/api/", ":9090/") : u, o);
+const realFetch = globalThis.fetch; globalThis.fetch = (u, o) => realFetch(typeof u === "string" ? u.replace(":9090/api/agent/", ":9090/agent/") : u, o);
 const api = createClient({ url: T, token: plain, runnerName: "test-runner" });
 const step = async (l, f) => { try { const r = await f(); rec(`agent ${l}`, "ok", r); return r; } catch (e) { rec(`agent ${l}`, e.status ?? e.message); failures.push(`agent ${l}: ${e.message}`); } };
 await step("me", () => api.me());
@@ -97,15 +98,15 @@ await step("step done", () => api.step(id, 0, "SUCCEEDED", "s"));
 await step("result", () => api.result(id, { summary: "r", agentSessionId: "abc" }));
 must("run completed", (await step("complete", () => api.complete(id, { status: "SUCCEEDED", summary: "ok" })))?.status === "SUCCEEDED");
 await step("commands", () => api.claimCommand(["github.com"])); await step("repos", () => api.repos());
-await step("scan", () => api.scan([{ slug: "o/r", url: "https://github.com/o/r", defaultBranch: "main", provider: "GITHUB", host: "github.com", owner: "o", name: "r" }])).catch(() => {});
+await step("scan", () => api.scan([{ remoteUrl: "https://github.com/o/r.git", defaultBranch: "main" }])).catch(() => {});
 await step("kb write", () => api.kbWrite(proj.id, { path: "docs/a.md", content: "# A\n\n| a | b |\n|---|---|\n| 1 | 2 |\n", title: "A" }));
-await step("kb documents", () => api.kbDocuments(proj.id)); await step("kb search", () => api.kbSearch("A", proj.id));
+await step("kb documents", () => api.kbDocuments(proj.id)); await step("kb search", () => api.kbSearch("docs", proj.id));
 
 // ── every endpoint of the index: GETs twice (second read comes from the Redis cache), as admin, client, other tenant, anonymous;
 //    writes with an empty body ──
 const ids = { projectId: proj.id, customerId: cust.id, systemId: sys.id, ticketId: tk.id, userId: adminId, questionId: q?.id };
 const byPrefix = [["/projects", proj.id], ["/systems", sys.id], ["/customers", cust.id], ["/tickets", tk.id], ["/work-items", tk.id], ["/ai/runs", id], ["/agent/v1/runs", id], ["/ai/workflows", wf.body?.id], ["/agent/v1/workflows", wf.body?.id]];
-const fill = (p) => p.replace(/\{(\w+)\}/g, (_, k) => ids[k] ?? (k === "id" && byPrefix.find(([x]) => p.startsWith(x))?.[1]) ?? "00000000-0000-0000-0000-00000000dead");
+const fill = (p) => p.replace(/\{(\w+)\}/g, (_, k) => ids[k] || (k === "id" && byPrefix.find(([x]) => p.startsWith(x))?.[1]) || "00000000-0000-0000-0000-00000000dead");
 const rows = fs.readFileSync("docs/ai/ENDPOINT_INDEX.md", "utf8").split("\n").map((l) => l.match(/^\| (GET|POST|PUT|PATCH|DELETE) \| `([^`]+)` .*`(src|services\/\w+-service)\//)).filter((m) => m && m[3] === "src").map((m) => [m[1], m[2]]);
 const gets = rows.filter(([m]) => m === "GET"), writes = rows.filter(([m, p]) => m !== "GET" && m !== "DELETE" && !p.includes("redis"));
 for (const [, p] of gets) { const tk2 = p.startsWith("/agent/v1") ? plain : admin; for (const n of [1, 2]) await call(T, tk2, "GET", fill(p), undefined, `GET ${p} admin#${n}`); }

@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         service: [ticket-service, auth-service, notification-service]
-        variant: [jvm, native]
+        variant: [jvm, native, trace]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
         run: |
           set -o pipefail
           C=services/$S; [ "$S" = ticket-service ] && C=.
-          F=$C/Dockerfile; [ "$V" = native ] && F=$C/Dockerfile.native
+          F=$C/Dockerfile; [ "$V" = native ] && F=$C/Dockerfile.native; [ "$V" = trace ] && F=scripts/native/Dockerfile.trace
           mkdir -p out
           docker buildx build --progress plain --load -t sisflow-$S:$V -f $F $C 2>&1 | tee out/build-$S-$V.log
           docker save sisflow-$S:$V | zstd -T0 -3 > image.tar.zst
@@ -57,15 +57,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17", cache: maven }
-      - run: mvn --batch-mode verify
-        working-directory: ${{ matrix.path }}
+      - name: Tests
+        run: |
+          set -o pipefail; mkdir -p out
+          mvn --batch-mode -f ${{ matrix.path }}/pom.xml verify 2>&1 | tee "out/tests-$(basename "$(realpath ${{ matrix.path }})").log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "log-tests-${{ strategy.job-index }}", path: out, retention-days: 7 }
   run:
     needs: build
     strategy:
       fail-fast: false
       matrix:
-        variant: [jvm, native]
+        variant: [jvm, native, trace]
         task: [smoke, measure]
+        exclude: [{ variant: trace, task: measure }]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -84,7 +90,9 @@ jobs:
           else bash scripts/native/measure.sh $V out/measure-$V.csv; fi
       - name: Service logs
         if: always()
-        run: for c in ticket auth notification; do docker logs $c > out/${{ matrix.task }}-${{ matrix.variant }}.$c.log 2>&1 || true; done
+        run: |
+          if [ "${{ matrix.variant }}" = trace ]; then docker stop -t 60 ticket auth notification; for c in ticket auth notification; do docker cp $c:/trace out/trace-$c; done; fi
+          for c in ticket auth notification; do docker logs $c > out/${{ matrix.task }}-${{ matrix.variant }}.$c.log 2>&1 || true; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "log-${{ matrix.task }}-${{ matrix.variant }}", path: out, retention-days: 7 }

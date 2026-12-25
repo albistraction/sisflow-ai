@@ -1,0 +1,9 @@
+# Runs the ahead-of-time processed jar on the JVM under GraalVM's tracing agent; the reflection it sees goes to /trace.
+FROM maven:3.9.9-eclipse-temurin-17 AS maven
+FROM ghcr.io/graalvm/native-image-community:25
+COPY --from=maven /usr/share/maven /usr/share/maven
+WORKDIR /app
+COPY pom.xml ./
+COPY src ./src
+RUN /usr/share/maven/bin/mvn -B -q -Pnative -DskipTests package && cp target/*-SNAPSHOT.jar app.jar && mkdir -p /trace /app/uploads
+ENTRYPOINT ["java", "-agentlib:native-image-agent=config-output-dir=/trace", "-Dspring.aot.enabled=true", "-jar", "app.jar"]
