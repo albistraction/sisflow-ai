@@ -1,0 +1,108 @@
+Unable to find image 'postgres:18-alpine' locally
+18-alpine: Pulling from library/postgres
+d4ce4616af0f: Pulling fs layer
+ad69d16e9605: Pulling fs layer
+a7a378b9e450: Pulling fs layer
+da0a1c98e295: Pulling fs layer
+574c1d5ba9b8: Pulling fs layer
+bc1158b21424: Pulling fs layer
+825740e4b121: Pulling fs layer
+1de743a9c557: Pulling fs layer
+ad69d16e9605: Download complete
+574c1d5ba9b8: Download complete
+a7a378b9e450: Download complete
+da0a1c98e295: Download complete
+bc1158b21424: Download complete
+d4ce4616af0f: Download complete
+825740e4b121: Download complete
+0537327d5682: Download complete
+cf0f29fe9c17: Download complete
+ad69d16e9605: Pull complete
+574c1d5ba9b8: Pull complete
+da0a1c98e295: Pull complete
+bc1158b21424: Pull complete
+1de743a9c557: Download complete
+1de743a9c557: Pull complete
+a7a378b9e450: Pull complete
+d4ce4616af0f: Pull complete
+825740e4b121: Pull complete
+Digest: sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+Status: Downloaded newer image for postgres:18-alpine
+Unable to find image 'redis:8.2' locally
+8.2: Pulling from library/redis
+319c56735db7: Pulling fs layer
+84c4b9d8558b: Pulling fs layer
+4f533ded4139: Pulling fs layer
+d930b0259701: Pulling fs layer
+df2b17a893da: Pulling fs layer
+f164efa5e3b6: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Already exists
+84c4b9d8558b: Download complete
+319c56735db7: Download complete
+df2b17a893da: Download complete
+f164efa5e3b6: Download complete
+ff9331a6d95e: Download complete
+4f533ded4139: Download complete
+d930b0259701: Download complete
+fced0fa6b3da: Download complete
+84c4b9d8558b: Pull complete
+df2b17a893da: Pull complete
+4f533ded4139: Pull complete
+4f4fb700ef54: Pull complete
+319c56735db7: Pull complete
+f164efa5e3b6: Pull complete
+d930b0259701: Pull complete
+Digest: sha256:af882a19a8c1a631440473ac3442aa399d0c3440a8f2634e74f3e8926d8038a8
+Status: Downloaded newer image for redis:8.2
+Unable to find image 'rabbitmq:3.13-management-alpine' locally
+3.13-management-alpine: Pulling from library/rabbitmq
+fe0979840307: Pulling fs layer
+9ab46c560811: Pulling fs layer
+5541f4a1e9a3: Pulling fs layer
+f7900ae6286e: Pulling fs layer
+64a815d19254: Pulling fs layer
+5a8ebb2679b2: Pulling fs layer
+3fdf1da6c087: Pulling fs layer
+3c428bdb4834: Pulling fs layer
+2d35ebdb57d9: Pulling fs layer
+7f4fe0a74327: Pulling fs layer
+3fdf1da6c087: Download complete
+3c428bdb4834: Download complete
+fe0979840307: Download complete
+5541f4a1e9a3: Download complete
+64a815d19254: Download complete
+5a8ebb2679b2: Download complete
+f7900ae6286e: Download complete
+2d35ebdb57d9: Download complete
+7f4fe0a74327: Download complete
+9ab46c560811: Download complete
+63aa2505d58f: Download complete
+1fd50e0483ed: Download complete
+2d35ebdb57d9: Pull complete
+7f4fe0a74327: Pull complete
+fe0979840307: Pull complete
+5541f4a1e9a3: Pull complete
+3fdf1da6c087: Pull complete
+3c428bdb4834: Pull complete
+64a815d19254: Pull complete
+5a8ebb2679b2: Pull complete
+f7900ae6286e: Pull complete
+9ab46c560811: Pull complete
+Digest: sha256:606d8c0d6b3c18d1da9afc53bc7cdb2a8d5486df91b5a9830e9e07626c9ae281
+Status: Downloaded newer image for rabbitmq:3.13-management-alpine
+Unable to find image 'node:22-alpine' locally
+22-alpine: Pulling from library/node
+25ad975b7712: Pulling fs layer
+b010ad9adf5f: Pulling fs layer
+34f7e5454db8: Pulling fs layer
+b010ad9adf5f: Download complete
+34f7e5454db8: Download complete
+73101aabb4ed: Download complete
+25ad975b7712: Download complete
+2ce1bdac2fb3: Download complete
+b010ad9adf5f: Pull complete
+34f7e5454db8: Pull complete
+25ad975b7712: Pull complete
+Digest: sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+Status: Downloaded newer image for node:22-alpine

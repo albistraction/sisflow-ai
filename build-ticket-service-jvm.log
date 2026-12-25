@@ -1,0 +1,122 @@
+#0 building with "builder-11e48950-8c8b-443e-a2ca-e27381822556" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 632B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:17-jre-jammy
+#2 ...
+
+#3 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/eclipse-temurin:17-jdk-jammy
+#4 ...
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:17-jre-jammy
+#2 DONE 0.7s
+
+#4 [internal] load metadata for docker.io/library/eclipse-temurin:17-jdk-jammy
+#4 DONE 0.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 122B done
+#5 DONE 0.0s
+
+#6 [stage-1 1/5] FROM docker.io/library/eclipse-temurin:17-jre-jammy@sha256:5a08413e590b6e5a47435cd77447bd965c76317a627dcc9b8239a43db5bde096
+#6 resolve docker.io/library/eclipse-temurin:17-jre-jammy@sha256:5a08413e590b6e5a47435cd77447bd965c76317a627dcc9b8239a43db5bde096 done
+#6 ...
+
+#7 [internal] load build context
+#7 transferring context: 1.34MB 0.0s done
+#7 DONE 0.0s
+
+#6 [stage-1 1/5] FROM docker.io/library/eclipse-temurin:17-jre-jammy@sha256:5a08413e590b6e5a47435cd77447bd965c76317a627dcc9b8239a43db5bde096
+#6 sha256:f73c2e05602a072ee8d26aa9e10ae1b0ace8d39539c388eb0eec1f27d434872f 2.46kB / 2.46kB 0.1s done
+#6 sha256:e673e7b84c1998ec049f6b60c5827a68f9c7a33da201c493c6a5bf1a9f78c9f8 159B / 159B 0.1s done
+#6 sha256:f39191638c34597979ed01368419e157212e60b70ad4bafb1309c518fd0608a6 13.63MB / 47.63MB 0.2s
+#6 sha256:f39191638c34597979ed01368419e157212e60b70ad4bafb1309c518fd0608a6 47.63MB / 47.63MB 0.3s
+#6 sha256:03a119f84f61b81ba3ff47cb10dfdb2ab15b42d6f0c3c87b9bfa54dae2c5e7d8 16.12MB / 16.12MB 0.2s done
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 19.92MB / 29.88MB 0.2s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 29.88MB / 29.88MB 0.3s
+#6 sha256:f39191638c34597979ed01368419e157212e60b70ad4bafb1309c518fd0608a6 47.63MB / 47.63MB 0.6s done
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 29.88MB / 29.88MB 0.6s done
+#6 extracting sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a
+#6 extracting sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 1.0s done
+#6 extracting sha256:03a119f84f61b81ba3ff47cb10dfdb2ab15b42d6f0c3c87b9bfa54dae2c5e7d8
+#6 extracting sha256:03a119f84f61b81ba3ff47cb10dfdb2ab15b42d6f0c3c87b9bfa54dae2c5e7d8 0.5s done
+#6 extracting sha256:f39191638c34597979ed01368419e157212e60b70ad4bafb1309c518fd0608a6
+#6 extracting sha256:f39191638c34597979ed01368419e157212e60b70ad4bafb1309c518fd0608a6 0.5s done
+#6 DONE 2.6s
+
+#8 [build 1/7] FROM docker.io/library/eclipse-temurin:17-jdk-jammy@sha256:163b4478e9f04b27dfa6e0c598fe27727b7bf79b75acd2638cff9d264c258735
+#8 resolve docker.io/library/eclipse-temurin:17-jdk-jammy@sha256:163b4478e9f04b27dfa6e0c598fe27727b7bf79b75acd2638cff9d264c258735 done
+#8 sha256:c00c74802179c5e079e4e84f8bcd0ac70ef11a0da57cdc40c9a43213c240171d 159B / 159B 0.2s done
+#8 sha256:52269e333c9d21d024546e0c14e19a012ca7f649a47b484c88901e18746349dc 146.12MB / 146.12MB 1.4s done
+#8 sha256:2266a5512cfb0b5fe31fa49ac9040df0a15bd7c1da82551b680de4c01028b718 2.46kB / 2.46kB 0.3s done
+#8 sha256:5238dd84462cc9a375d03b9a6c103d0845468972af348489a798f4424425eb36 20.66MB / 20.66MB 0.6s done
+#8 extracting sha256:5238dd84462cc9a375d03b9a6c103d0845468972af348489a798f4424425eb36 0.5s done
+#8 extracting sha256:52269e333c9d21d024546e0c14e19a012ca7f649a47b484c88901e18746349dc
+#8 ...
+
+#6 [stage-1 1/5] FROM docker.io/library/eclipse-temurin:17-jre-jammy@sha256:5a08413e590b6e5a47435cd77447bd965c76317a627dcc9b8239a43db5bde096
+#6 extracting sha256:e673e7b84c1998ec049f6b60c5827a68f9c7a33da201c493c6a5bf1a9f78c9f8 done
+#6 extracting sha256:f73c2e05602a072ee8d26aa9e10ae1b0ace8d39539c388eb0eec1f27d434872f done
+#6 DONE 2.6s
+
+#9 [stage-1 2/5] RUN groupadd --system sisflow && useradd --system --gid sisflow --create-home sisflow
+#9 ...
+
+#8 [build 1/7] FROM docker.io/library/eclipse-temurin:17-jdk-jammy@sha256:163b4478e9f04b27dfa6e0c598fe27727b7bf79b75acd2638cff9d264c258735
+#8 extracting sha256:52269e333c9d21d024546e0c14e19a012ca7f649a47b484c88901e18746349dc 1.0s done
+#8 DONE 3.1s
+
+#8 [build 1/7] FROM docker.io/library/eclipse-temurin:17-jdk-jammy@sha256:163b4478e9f04b27dfa6e0c598fe27727b7bf79b75acd2638cff9d264c258735
+#8 extracting sha256:c00c74802179c5e079e4e84f8bcd0ac70ef11a0da57cdc40c9a43213c240171d 0.0s done
+#8 extracting sha256:2266a5512cfb0b5fe31fa49ac9040df0a15bd7c1da82551b680de4c01028b718 done
+#8 DONE 3.1s
+
+#10 [build 2/7] WORKDIR /app
+#10 DONE 3.0s
+
+#9 [stage-1 2/5] RUN groupadd --system sisflow && useradd --system --gid sisflow --create-home sisflow
+#9 DONE 3.5s
+
+#11 [build 3/7] COPY .mvn/ .mvn/
+#11 DONE 0.0s
+
+#12 [stage-1 3/5] WORKDIR /app
+#12 DONE 0.0s
+
+#13 [build 4/7] COPY mvnw pom.xml ./
+#13 DONE 0.0s
+
+#14 [build 5/7] RUN chmod +x mvnw && ./mvnw -q dependency:go-offline
+#14 DONE 29.2s
+
+#15 [build 6/7] COPY src ./src
+#15 DONE 0.1s
+
+#16 [build 7/7] RUN ./mvnw -q -DskipTests package
+#16 DONE 9.7s
+
+#17 [stage-1 4/5] COPY --from=build /app/target/sisflow-0.0.1-SNAPSHOT.jar app.jar
+#17 DONE 0.5s
+
+#18 [stage-1 5/5] RUN mkdir -p /app/uploads     && chown -R sisflow:sisflow /app
+#18 DONE 0.5s
+
+#19 exporting to oci image format
+#19 exporting layers
+#19 exporting layers 1.9s done
+#19 exporting manifest sha256:a1d8fe1770af86e20218a15bcb92e09a59ca195247f6d75831ce9a86f63d5db5 done
+#19 exporting config sha256:c878ac9560131f5359817a1eab837c6801913d2b9a0bc2ed4f5c9650cf6b1900 done
+#19 sending tarball
+#19 ...
+
+#20 importing to docker
+#20 DONE 0.0s
+
+#19 exporting to oci image format
+#19 sending tarball 3.5s done
+#19 DONE 5.4s

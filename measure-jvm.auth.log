@@ -1,0 +1,13 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.5)
+
+2026-12-25T01:01:39.562Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : Starting AuthServiceApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by appuser in /app)
+2026-12-25T01:01:39.578Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : No active profile set, falling back to 1 default profile: "prod"
+2026-12-25T01:01:47.618Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : Started AuthServiceApplication in 8.902 seconds (process running for 9.792)

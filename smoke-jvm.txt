@@ -1,0 +1,1170 @@
+login admin 200 {expiresIn:number,status:string}
+CHECK admin login ok
+login wrong 400 {code:string,status:number}
+refresh 200 {expiresIn:number,status:string}
+refresh invalid 401 {code:string,status:number}
+register invalid 400 {code:string,status:number}
+register 200 {status:string,workspaceSlug:string}
+CHECK register ok
+CHECK confirmation e-mail through RabbitMQ and Resend ok
+mail body 0 {from:string,html:string,subject:string,to:[string]}
+confirm-email 200 {expiresIn:number,status:string}
+CHECK confirm e-mail ok
+reset request 204 
+CHECK reset e-mail ok
+reset confirm 204 
+login after reset 200 {expiresIn:number,status:string}
+CHECK login after reset ok
+login client 500 {code:string,status:number}
+POST /customers 201 {address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null}
+CHECK customer ok
+customer invalid cnpj 400 {code:string,status:number}
+POST /systems 201 {createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null}
+CHECK system ok
+POST /projects 201 {color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string}
+CHECK project ok
+POST /tickets 201 {acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}
+CHECK ticket ok
+ticket update 400 {code:string,status:number}
+git account (TLS to GitHub) 201 {createdAt:string,executor:string,hasToken:boolean,host:string,id:string,lastError:string,login:null,name:string,provider:string,verified:boolean}
+workflow 201 {allowedTools:null,branchPattern:string,description:null,githubMcp:boolean,id:string,isDefault:boolean,keyPattern:null,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{name:string,prompt:string,type:string}],systemPrompt:null,updatedAt:string,useWorktree:boolean}
+CHECK workflow ok
+token 201 {plaintext:string,token:{createdAt:string,customerId:null,customerName:null,expiresAt:null,id:string,lastUsedAt:null,lastUsedHost:null,name:string,revokedAt:null,tenantWide:boolean,tokenPrefix:string}}
+CHECK agent token ok
+upload image/png 200 {url:string}
+CHECK upload image/png ok
+CHECK webp written image/png ok
+upload image/jpeg 200 {url:string}
+CHECK upload image/jpeg ok
+CHECK webp written image/jpeg ok
+sse without token 401 {error:string,path:string,status:number,timestamp:string}
+sse bad token 500 {error:string,path:string,status:number,timestamp:string}
+agent me ok {customerId:null,customerName:null,tenantWide:boolean,tokenName:string,userId:string}
+agent hello ok {id:string,maxRuns:number,remoteAccess:{apiServer:null,configString:null,configured:boolean,idServer:null,linkTemplate:null,publicKey:null,relayServer:null,webClientUrl:null}}
+agent claim empty ok null
+run start 201 {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:null,heartbeatAt:null,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:null,resumeFromStep:number,retryOfRunId:null,runnerHost:null,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}
+CHECK run queued ok
+agent claim ok {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,continueWorkspace:boolean,createdAt:string,currentStep:number,errorMessage:null,extraInstructions:null,finishedAt:null,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:null,resumeFromStep:number,retryOfRunId:null,runUrl:string,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,taskContext:string,ticketId:string,title:string,totalSteps:number,workflow:{allowedTools:null,branchPattern:string,githubMcp:boolean,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{name:string,prompt:string,type:string}],systemPrompt:null,useWorktree:boolean},workflowId:string,workflowName:string,workspaceKey:string}
+CHECK run claimed ok
+agent heartbeat ok {approved:boolean,status:string}
+agent step started ok {status:string}
+agent events ok null
+agent ask ok {answer:null,answered:boolean,answeredAt:null,askedAt:string,id:string,question:string,runId:string,stepIndex:number}
+answer 200 {answer:string,answered:boolean,answeredAt:string,askedAt:string,id:string,question:string,runId:string,stepIndex:number}
+agent question ok {answer:string,answered:boolean,answeredAt:string,askedAt:string,id:string,question:string,runId:string,stepIndex:number}
+CHECK answer reached the runner ok
+agent diff ok null
+agent approval ok {status:string}
+approve 200 {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:null,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:null,resumeFromStep:number,retryOfRunId:null,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}
+agent heartbeat approved ok {approved:boolean,status:string}
+agent pr checks ok {status:string}
+agent comment ok null
+agent step done ok {status:string}
+agent result ok null
+agent complete ok {status:string}
+CHECK run completed ok
+agent commands ok null
+agent repos ok []
+agent scan 400 
+agent kb write ok {content:string,docType:null,gitCommit:null,id:string,path:string,pendingExport:boolean,projectId:string,source:string,summary:null,title:string,updatedAt:string,version:number,visibility:string}
+agent kb documents ok [{docType:null,id:string,path:string,pendingExport:boolean,source:string,summary:null,title:string,updatedAt:string,version:number,visibility:string}]
+agent kb search 500 
+GET /agent/v1/me admin#1 200 {customerId:null,customerName:null,tenantWide:boolean,tokenName:string,userId:string}
+GET /agent/v1/me admin#2 200 {customerId:null,customerName:null,tenantWide:boolean,tokenName:string,userId:string}
+GET /agent/v1/runs admin#1 200 [{adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}]
+GET /agent/v1/runs admin#2 200 [{adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}]
+GET /agent/v1/workflows admin#1 200 [{description:string,id:string,isDefault:boolean,name:string}]
+GET /agent/v1/workflows admin#2 200 [{description:string,id:string,isDefault:boolean,name:string}]
+GET /agent/v1/workflows/{id} admin#1 200 {allowedTools:null,branchPattern:string,description:null,githubMcp:boolean,id:string,isDefault:boolean,keyPattern:null,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{name:string,prompt:string,type:string}],systemPrompt:null,updatedAt:string,useWorktree:boolean}
+GET /agent/v1/workflows/{id} admin#2 200 {allowedTools:null,branchPattern:string,description:null,githubMcp:boolean,id:string,isDefault:boolean,keyPattern:null,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{name:string,prompt:string,type:string}],systemPrompt:null,updatedAt:string,useWorktree:boolean}
+GET /agent/v1/ado/connections admin#1 200 []
+GET /agent/v1/ado/connections admin#2 200 []
+GET /agent/v1/ado/connections/{id}/work-items admin#1 404 {code:string,status:number}
+GET /agent/v1/ado/connections/{id}/work-items admin#2 404 {code:string,status:number}
+GET /agent/v1/runs/{id} admin#1 200 {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,continueWorkspace:boolean,createdAt:string,currentStep:number,errorMessage:null,extraInstructions:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runUrl:string,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,taskContext:string,ticketId:string,title:string,totalSteps:number,workflow:{allowedTools:null,branchPattern:string,githubMcp:boolean,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{name:string,prompt:string,type:string}],systemPrompt:null,useWorktree:boolean},workflowId:string,workflowName:string,workspaceKey:string}
+GET /agent/v1/runs/{id} admin#2 200 {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,continueWorkspace:boolean,createdAt:string,currentStep:number,errorMessage:null,extraInstructions:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runUrl:string,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,taskContext:string,ticketId:string,title:string,totalSteps:number,workflow:{allowedTools:null,branchPattern:string,githubMcp:boolean,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{name:string,prompt:string,type:string}],systemPrompt:null,useWorktree:boolean},workflowId:string,workflowName:string,workspaceKey:string}
+GET /agent/v1/repos admin#1 200 []
+GET /agent/v1/repos admin#2 200 []
+GET /agent/v1/runners admin#1 200 [{busyRuns:number,default:boolean,id:string,maxRuns:number,name:string,online:boolean,shared:boolean}]
+GET /agent/v1/runners admin#2 200 [{busyRuns:number,default:boolean,id:string,maxRuns:number,name:string,online:boolean,shared:boolean}]
+GET /agent/v1/remote-access admin#1 200 {apiServer:null,configString:null,configured:boolean,idServer:null,linkTemplate:null,publicKey:null,relayServer:null,webClientUrl:null}
+GET /agent/v1/remote-access admin#2 200 {apiServer:null,configString:null,configured:boolean,idServer:null,linkTemplate:null,publicKey:null,relayServer:null,webClientUrl:null}
+GET /agent/v1/runs/{id}/work-items admin#1 500 {code:string,status:number}
+GET /agent/v1/runs/{id}/work-items admin#2 500 {code:string,status:number}
+GET /agent/v1/runs/{id}/questions/{questionId} admin#1 200 {answer:string,answered:boolean,answeredAt:string,askedAt:string,id:string,question:string,runId:string,stepIndex:number}
+GET /agent/v1/runs/{id}/questions/{questionId} admin#2 200 {answer:string,answered:boolean,answeredAt:string,askedAt:string,id:string,question:string,runId:string,stepIndex:number}
+GET /ai/tokens admin#1 200 [{createdAt:string,customerId:null,customerName:null,expiresAt:null,id:string,lastUsedAt:string,lastUsedHost:null,name:string,revokedAt:null,tenantWide:boolean,tokenPrefix:string}]
+GET /ai/tokens admin#2 200 [{createdAt:string,customerId:null,customerName:null,expiresAt:null,id:string,lastUsedAt:string,lastUsedHost:null,name:string,revokedAt:null,tenantWide:boolean,tokenPrefix:string}]
+GET /ai/ado/connections admin#1 200 []
+GET /ai/ado/connections admin#2 200 []
+GET /ai/ado/items/{ticketId}/fields admin#1 400 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/fields admin#2 400 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/people admin#1 400 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/people admin#2 400 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/states admin#1 400 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/states admin#2 400 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/layout admin#1 400 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/layout admin#2 400 {code:string,status:number}
+GET /ai/ado/connections/{id}/board admin#1 404 {code:string,status:number}
+GET /ai/ado/connections/{id}/board admin#2 404 {code:string,status:number}
+GET /ai/ado/connections/{id}/work-items admin#1 404 {code:string,status:number}
+GET /ai/ado/connections/{id}/work-items admin#2 404 {code:string,status:number}
+GET /ai/git-accounts admin#1 200 [{createdAt:string,executor:string,hasToken:boolean,host:string,id:string,lastError:string,login:null,name:string,provider:string,verified:boolean}]
+GET /ai/git-accounts admin#2 200 [{createdAt:string,executor:string,hasToken:boolean,host:string,id:string,lastError:string,login:null,name:string,provider:string,verified:boolean}]
+GET /ai/runner-commands/{id} admin#1 404 {code:string,status:number}
+GET /ai/runner-commands/{id} admin#2 404 {code:string,status:number}
+GET /ai/repositories admin#1 200 []
+GET /ai/repositories admin#2 200 []
+GET /ai/runs/preview admin#1 200 {customerName:null,defaultRepositoryId:null,message:string,projectId:null,projectName:null,repositories:[]}
+GET /ai/runs/preview admin#2 200 {customerName:null,defaultRepositoryId:null,message:string,projectId:null,projectName:null,repositories:[]}
+GET /ai/workflows admin#1 200 [{allowedTools:null,branchPattern:string,description:null,githubMcp:boolean,id:string,isDefault:boolean,keyPattern:null,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{name:string,prompt:string,type:string}],systemPrompt:null,updatedAt:string,useWorktree:boolean}]
+GET /ai/workflows admin#2 200 [{allowedTools:null,branchPattern:string,description:null,githubMcp:boolean,id:string,isDefault:boolean,keyPattern:null,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{name:string,prompt:string,type:string}],systemPrompt:null,updatedAt:string,useWorktree:boolean}]
+GET /ai/workflows/templates admin#1 200 [{allowedTools:string,description:string,isDefault:boolean,name:string,permissionMode:string,steps:[{continueOnError:boolean,name:string,state:string,type:string}]}]
+GET /ai/workflows/templates admin#2 200 [{allowedTools:string,description:string,isDefault:boolean,name:string,permissionMode:string,steps:[{continueOnError:boolean,name:string,state:string,type:string}]}]
+GET /ai/runs admin#1 200 [{adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}]
+GET /ai/runs admin#2 200 [{adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}]
+GET /ai/runs/{id} admin#1 200 {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}
+GET /ai/runs/{id} admin#2 200 {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}
+GET /ai/runs/{id}/events admin#1 200 [{createdAt:string,id:number,kind:string,level:string,message:string,stepIndex:null}]
+GET /ai/runs/{id}/events admin#2 200 [{createdAt:string,id:number,kind:string,level:string,message:string,stepIndex:null}]
+GET /ai/runners admin#1 200 [{activeRunId:null,activeRunKey:null,activeRunTitle:null,busyRuns:number,customerName:null,gitAccounts:{},hostname:string,id:string,lastSeenAt:string,maxRuns:number,mine:boolean,name:string,online:boolean,os:string,ownerName:string,position:number,rustdeskId:null,shared:boolean,tokenName:string,version:string}]
+GET /ai/runners admin#2 200 [{activeRunId:null,activeRunKey:null,activeRunTitle:null,busyRuns:number,customerName:null,gitAccounts:{},hostname:string,id:string,lastSeenAt:string,maxRuns:number,mine:boolean,name:string,online:boolean,os:string,ownerName:string,position:number,rustdeskId:null,shared:boolean,tokenName:string,version:string}]
+GET /ai/runners/project-defaults admin#1 200 []
+GET /ai/runners/project-defaults admin#2 200 []
+GET /ai/runs/{id}/runner admin#1 200 {activeRunId:null,activeRunKey:null,activeRunTitle:null,busyRuns:number,customerName:null,gitAccounts:{},hostname:string,id:string,lastSeenAt:string,maxRuns:number,mine:boolean,name:string,online:boolean,os:string,ownerName:string,position:number,rustdeskId:null,shared:boolean,tokenName:string,version:string}
+GET /ai/runs/{id}/runner admin#2 200 {activeRunId:null,activeRunKey:null,activeRunTitle:null,busyRuns:number,customerName:null,gitAccounts:{},hostname:string,id:string,lastSeenAt:string,maxRuns:number,mine:boolean,name:string,online:boolean,os:string,ownerName:string,position:number,rustdeskId:null,shared:boolean,tokenName:string,version:string}
+GET /ai/remote-access admin#1 200 {apiServer:null,configString:null,configured:boolean,idServer:null,linkTemplate:null,publicKey:null,relayServer:null,webClientUrl:null}
+GET /ai/remote-access admin#2 200 {apiServer:null,configString:null,configured:boolean,idServer:null,linkTemplate:null,publicKey:null,relayServer:null,webClientUrl:null}
+GET /ai/workspace-commands/{id} admin#1 404 {code:string,status:number}
+GET /ai/workspace-commands/{id} admin#2 404 {code:string,status:number}
+GET /ai/runs/{id}/diff admin#1 200 {capturedAt:string,files:[{path:string,status:string}],patch:string}
+GET /ai/runs/{id}/diff admin#2 200 {capturedAt:string,files:[{path:string,status:string}],patch:string}
+GET /ai/pr-pipelines admin#1 200 [{adoWorkItemId:null,itemKey:string,pipelines:[{name:string,stages:[{name:string,status:string}],status:string}],pullRequestUrl:null,runId:string,status:string,ticketId:string,updatedAt:string}]
+GET /ai/pr-pipelines admin#2 200 [{adoWorkItemId:null,itemKey:string,pipelines:[{name:string,stages:[{name:string,status:string}],status:string}],pullRequestUrl:null,runId:string,status:string,ticketId:string,updatedAt:string}]
+GET /ai/runs/{id}/pr-pipeline admin#1 200 {adoWorkItemId:null,itemKey:string,pipelines:[{name:string,stages:[{name:string,status:string}],status:string}],pullRequestUrl:null,runId:string,status:string,ticketId:string,updatedAt:string}
+GET /ai/runs/{id}/pr-pipeline admin#2 200 {adoWorkItemId:null,itemKey:string,pipelines:[{name:string,stages:[{name:string,status:string}],status:string}],pullRequestUrl:null,runId:string,status:string,ticketId:string,updatedAt:string}
+GET /ai/runs/{id}/questions admin#1 200 [{answer:string,answered:boolean,answeredAt:string,askedAt:string,id:string,question:string,runId:string,stepIndex:number}]
+GET /ai/runs/{id}/questions admin#2 200 [{answer:string,answered:boolean,answeredAt:string,askedAt:string,id:string,question:string,runId:string,stepIndex:number}]
+GET /agent-groups admin#1 200 []
+GET /agent-groups admin#2 200 []
+GET /analytics/overview admin#1 500 {code:string,status:number}
+GET /analytics/overview admin#2 500 {code:string,status:number}
+GET /tickets/{id}/audit admin#1 200 [{action:string,actor:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},createdAt:string,id:string,newValue:string,oldValue:null,ticket:{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}}]
+GET /tickets/{id}/audit admin#2 200 [{action:string,actor:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},createdAt:string,id:string,newValue:string,oldValue:null,ticket:{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}}]
+GET /customers/{customerId}/accesses admin#1 200 []
+GET /customers/{customerId}/accesses admin#2 200 []
+GET /customers admin#1 200 [{address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null}]
+GET /customers admin#2 200 [{address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null}]
+GET /delivery/overview admin#1 500 {code:string,status:number}
+GET /delivery/overview admin#2 500 {code:string,status:number}
+GET /delivery/deployments/{id}/work-items admin#1 200 []
+GET /delivery/deployments/{id}/work-items admin#2 200 []
+GET /github-configurations admin#1 200 []
+GET /github-configurations admin#2 200 []
+GET /github-configurations/{id} admin#1 404 {code:string,status:number}
+GET /github-configurations/{id} admin#2 404 {code:string,status:number}
+GET /github-configurations/project/{projectId} admin#1 404 {code:string,status:number}
+GET /github-configurations/project/{projectId} admin#2 404 {code:string,status:number}
+GET /health admin#1 200 {checks:{database:string,redis:string},status:string}
+GET /health admin#2 200 {checks:{database:string,redis:string},status:string}
+GET /internal/files/download/{token} admin#1 404 {code:string,status:number}
+GET /internal/files/download/{token} admin#2 404 {code:string,status:number}
+GET /jenkins/connections admin#1 200 []
+GET /jenkins/connections admin#2 200 []
+GET /jenkins/connections/{id}/jobs admin#1 404 {code:string,status:number}
+GET /jenkins/connections/{id}/jobs admin#2 404 {code:string,status:number}
+GET /jenkins/pipelines/{id}/runs admin#1 404 {code:string,status:number}
+GET /jenkins/pipelines/{id}/runs admin#2 404 {code:string,status:number}
+GET /jenkins/runs/{id}/log admin#1 404 {code:string,status:number}
+GET /jenkins/runs/{id}/log admin#2 404 {code:string,status:number}
+GET /knowledge-base admin#1 200 []
+GET /knowledge-base admin#2 200 []
+GET /labels admin#1 200 []
+GET /labels admin#2 200 []
+GET / admin#1 500 {code:string,status:number}
+GET / admin#2 500 {code:string,status:number}
+GET /notifications admin#1 200 [{actor:null,body:string,createdAt:string,id:string,linkUrl:string,readAt:null,ticket:{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,hibernateLazyInitializer:{},id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string},title:string,type:string}]
+GET /notifications admin#2 200 [{actor:null,body:string,createdAt:string,id:string,linkUrl:string,readAt:null,ticket:{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,hibernateLazyInitializer:{},id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string},title:string,type:string}]
+GET /notifications/unread-count admin#1 200 {count:number}
+GET /notifications/unread-count admin#2 200 {count:number}
+GET /api/v1/permissions/{permissionId} admin#1 500 {code:string,status:number}
+GET /api/v1/permissions/{permissionId} admin#2 500 {code:string,status:number}
+GET /api/v1/permissions admin#1 500 {code:string,status:number}
+GET /api/v1/permissions admin#2 500 {code:string,status:number}
+GET /api/v1/permissions/category/{category} admin#1 500 {code:string,status:number}
+GET /api/v1/permissions/category/{category} admin#2 500 {code:string,status:number}
+GET /projects admin#1 200 [{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string}]
+GET /projects admin#2 200 [{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string}]
+GET /projects/{id} admin#1 200 {color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string}
+GET /projects/{id} admin#2 200 {color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string}
+GET /projects/system/{systemId} admin#1 200 [{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string}]
+GET /projects/system/{systemId} admin#2 200 [{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string}]
+GET /queries admin#1 200 []
+GET /queries admin#2 200 []
+GET /queries/run admin#1 200 {content:[{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}],empty:boolean,first:boolean,last:boolean,number:number,numberOfElements:number,pageable:{offset:number,pageNumber:number,pageSize:number,paged:boolean,sort:{empty:boolean,sorted:boolean,unsorted:boolean},unpaged:boolean},size:number,sort:{empty:boolean,sorted:boolean,unsorted:boolean},totalElements:number,totalPages:number}
+GET /queries/run admin#2 200 {content:[{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}],empty:boolean,first:boolean,last:boolean,number:number,numberOfElements:number,pageable:{offset:number,pageNumber:number,pageSize:number,paged:boolean,sort:{empty:boolean,sorted:boolean,unsorted:boolean},unpaged:boolean},size:number,sort:{empty:boolean,sorted:boolean,unsorted:boolean},totalElements:number,totalPages:number}
+GET /api/v1/redis/health admin#1 500 {code:string,status:number}
+GET /api/v1/redis/health admin#2 500 {code:string,status:number}
+GET /api/v1/redis/keys admin#1 500 {code:string,status:number}
+GET /api/v1/redis/keys admin#2 500 {code:string,status:number}
+GET /api/v1/redis/value admin#1 500 {code:string,status:number}
+GET /api/v1/redis/value admin#2 500 {code:string,status:number}
+GET /api/v1/audit/events admin#1 500 {code:string,status:number}
+GET /api/v1/audit/events admin#2 500 {code:string,status:number}
+GET /api/v1/roles/{roleId} admin#1 500 {code:string,status:number}
+GET /api/v1/roles/{roleId} admin#2 500 {code:string,status:number}
+GET /api/v1/roles admin#1 500 {code:string,status:number}
+GET /api/v1/roles admin#2 500 {code:string,status:number}
+GET /api/v1/roles/code/{code} admin#1 500 {code:string,status:number}
+GET /api/v1/roles/code/{code} admin#2 500 {code:string,status:number}
+GET /api/v1/roles/{roleId}/permissions admin#1 500 {code:string,status:number}
+GET /api/v1/roles/{roleId}/permissions admin#2 500 {code:string,status:number}
+GET /views admin#1 200 []
+GET /views admin#2 200 []
+GET /integrations admin#1 200 []
+GET /integrations admin#2 200 []
+GET /search admin#1 500 {code:string,status:number}
+GET /search admin#2 500 {code:string,status:number}
+GET /slas admin#1 200 [{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number}]
+GET /slas admin#2 200 [{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number}]
+GET /sprints admin#1 200 []
+GET /sprints admin#2 200 []
+GET /work-items/{ticketId}/subscription admin#1 200 {subscribed:boolean}
+GET /work-items/{ticketId}/subscription admin#2 200 {subscribed:boolean}
+GET /support/queue admin#1 200 [{assignee:null,code:number,created_at:string,customer:string,escalated_at:null,first_response_at:null,id:string,impact:null,priority:string,project:string,resolution_minutes_remaining:number,response_minutes_remaining:number,severity:null,status:string,status_color:string,team:null,title:string,work_item_kind:string}]
+GET /support/queue admin#2 200 [{assignee:null,code:number,created_at:string,customer:string,escalated_at:null,first_response_at:null,id:string,impact:null,priority:string,project:string,resolution_minutes_remaining:number,response_minutes_remaining:number,severity:null,status:string,status_color:string,team:null,title:string,work_item_kind:string}]
+GET /systems admin#1 200 [{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null}]
+GET /systems admin#2 200 [{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null}]
+GET /systems/{id} admin#1 200 {createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null}
+GET /systems/{id} admin#2 200 {createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null}
+GET /systems/customer/{customerId} admin#1 200 [{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null}]
+GET /systems/customer/{customerId} admin#2 200 [{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,id:string,name:string,status:string,updatedAt:string,url:null,version:null}]
+GET /teams admin#1 200 []
+GET /teams admin#2 200 []
+GET /teams/{id}/members admin#1 404 {code:string,status:number}
+GET /teams/{id}/members admin#2 404 {code:string,status:number}
+GET /teams/{id}/projects admin#1 404 {code:string,status:number}
+GET /teams/{id}/projects admin#2 404 {code:string,status:number}
+GET /tenants/branding admin#1 200 {backgroundUrl:null,createdAt:null,domain:null,id:null,logoIconUrl:null,logoUrl:null,name:string,status:string,updatedAt:null}
+GET /tenants/branding admin#2 200 {backgroundUrl:null,createdAt:null,domain:null,id:null,logoIconUrl:null,logoUrl:null,name:string,status:string,updatedAt:null}
+GET /admin/tenants admin#1 200 [{backgroundUrl:null,createdAt:string,domain:string,id:string,logoIconUrl:null,logoUrl:null,name:string,status:string,updatedAt:null}]
+GET /admin/tenants admin#2 200 [{backgroundUrl:null,createdAt:string,domain:string,id:string,logoIconUrl:null,logoUrl:null,name:string,status:string,updatedAt:null}]
+GET /tickets/{ticketId}/attachments admin#1 200 []
+GET /tickets/{ticketId}/attachments admin#2 200 []
+GET /ticket-statuses admin#1 200 [{cardColor:null,category:string,closed:boolean,color:string,default:boolean,icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null}]
+GET /ticket-statuses admin#2 200 [{cardColor:null,category:string,closed:boolean,color:string,default:boolean,icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null}]
+GET /ticket-priorities admin#1 200 [{color:string,id:string,name:string,slaMultiplier:number,sortOrder:number}]
+GET /ticket-priorities admin#2 200 [{color:string,id:string,name:string,slaMultiplier:number,sortOrder:number}]
+GET /ticket-types admin#1 200 [{description:string,icon:string,id:string,name:string}]
+GET /ticket-types admin#2 200 [{description:string,icon:string,id:string,name:string}]
+GET /tickets/check-code admin#1 500 {code:string,status:number}
+GET /tickets/check-code admin#2 500 {code:string,status:number}
+GET /tickets admin#1 200 [{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}]
+GET /tickets admin#2 200 [{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}]
+GET /tickets/{id} admin#1 200 {acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}
+GET /tickets/{id} admin#2 200 {acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}
+GET /tickets/my-queue admin#1 200 []
+GET /tickets/my-queue admin#2 200 []
+GET /tickets/{ticketId}/homologations admin#1 200 []
+GET /tickets/{ticketId}/homologations admin#2 200 []
+GET /tickets/{id}/interactions admin#1 200 [{authorType:string,channel:string,createdAt:string,deliveryStatus:string,editedAt:null,id:string,internal:boolean,message:string,metadata:string,replyTo:null,ticket:{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string},user:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},visibility:string}]
+GET /tickets/{id}/interactions admin#2 200 [{authorType:string,channel:string,createdAt:string,deliveryStatus:string,editedAt:null,id:string,internal:boolean,message:string,metadata:string,replyTo:null,ticket:{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string},user:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},visibility:string}]
+GET /tickets/{id}/knowledge-base admin#1 200 []
+GET /tickets/{id}/knowledge-base admin#2 200 []
+GET /tickets/{id}/time-entries admin#1 200 []
+GET /tickets/{id}/time-entries admin#2 200 []
+GET /timesheet/week admin#1 200 []
+GET /timesheet/week admin#2 200 []
+GET /admin/users admin#1 500 {code:string,status:number}
+GET /admin/users admin#2 500 {code:string,status:number}
+GET /admin/users/roles admin#1 200 [{code:string,createdAt:string,description:string,hierarchyLevel:number,id:string,isActive:boolean,isSystem:boolean,name:string,permissions:[{category:string,code:string,createdAt:string,description:null,id:string,isActive:boolean,isSystem:boolean,name:string,updatedAt:string}],updatedAt:string}]
+GET /admin/users/roles admin#2 200 [{code:string,createdAt:string,description:string,hierarchyLevel:number,id:string,isActive:boolean,isSystem:boolean,name:string,permissions:[{category:string,code:string,createdAt:string,description:null,id:string,isActive:boolean,isSystem:boolean,name:string,updatedAt:string}],updatedAt:string}]
+GET /profile/me admin#1 200 {avatarUrl:null,createdAt:string,id:string,name:string,role:string}
+GET /profile/me admin#2 200 {avatarUrl:null,createdAt:string,id:string,name:string,role:string}
+GET /profile/me/roles admin#1 200 [{code:string,createdAt:string,description:string,hierarchyLevel:number,id:string,isActive:boolean,isSystem:boolean,name:string,permissions:[{category:string,code:string,createdAt:string,description:null,id:string,isActive:boolean,isSystem:boolean,name:string,updatedAt:string}],updatedAt:string}]
+GET /profile/me/roles admin#2 200 [{code:string,createdAt:string,description:string,hierarchyLevel:number,id:string,isActive:boolean,isSystem:boolean,name:string,permissions:[{category:string,code:string,createdAt:string,description:null,id:string,isActive:boolean,isSystem:boolean,name:string,updatedAt:string}],updatedAt:string}]
+GET /profile/customer/{customerId} admin#1 200 []
+GET /profile/customer/{customerId} admin#2 200 []
+GET /api/v1/users/{userId}/roles admin#1 500 {code:string,status:number}
+GET /api/v1/users/{userId}/roles admin#2 500 {code:string,status:number}
+GET /work-items/{id}/children admin#1 200 []
+GET /work-items/{id}/children admin#2 200 []
+GET /work-items/roadmap admin#1 200 [{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}]
+GET /work-items/roadmap admin#2 200 [{acceptanceCriteria:null,archivedAt:null,assignedTo:null,boardOrder:number,cardColor:null,cardIcon:null,categories:[],closedAt:null,code:number,createdAt:string,createdBy:{avatarUrl:null,createdAt:string,hibernateLazyInitializer:{},id:string,name:string,role:string},customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:string,dueDate:string,environmentName:null,escalatedAt:null,estimateMinutes:null,externalAssigneeEmail:null,externalAssigneeName:null,externalConnectionId:null,externalFields:null,externalId:null,externalRelations:null,externalSource:null,externalState:null,externalSyncedAt:null,externalType:null,externalUrl:null,firstResponseAt:null,githubPullRequestUrl:null,group:null,health:string,id:string,impact:null,labels:[],linkedArticles:[],parent:null,priority:string,priorityConfig:null,project:{color:string,createdAt:string,defaultTeam:null,deliveryEnabled:boolean,description:null,githubOwner:null,githubRepository:null,hibernateLazyInitializer:{},icon:string,id:string,name:string,projectKey:string,pullRequestStatus:null,status:string,supportEnabled:boolean,system:{createdAt:string,customer:{address:null,city:null,createdAt:string,document:string,email:null,hibernateLazyInitializer:{},id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null},description:null,hibernateLazyInitializer:{},id:string,name:string,status:string,updatedAt:string,url:null,version:null},updatedAt:string},rank:number,reproductionSteps:null,resolutionSummary:null,severity:null,sla:{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,hibernateLazyInitializer:{},id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number},slaPausedAt:null,slaPausedMinutes:number,sourceBranch:null,sprint:null,startDate:null,status:{cardColor:null,category:string,closed:boolean,color:string,default:boolean,hibernateLazyInitializer:{},icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null},storyPoints:null,system:null,team:null,title:string,type:string,typeConfig:null,updatedAt:null,visibility:string,waitingCustomerAt:null,workItemKind:string}]
+GET /work-items/{ticketId}/relations admin#1 200 []
+GET /work-items/{ticketId}/relations admin#2 200 []
+GET /agent/v1/kb/resolve admin#1 500 {code:string,status:number}
+GET /agent/v1/kb/resolve admin#2 500 {code:string,status:number}
+GET /agent/v1/kb/spaces admin#1 200 [{documentCount:number,gitRoot:string,lastSyncAt:null,lastSyncCommit:null,pendingExport:number,projectId:string,projectKey:string,projectName:string,publicAll:boolean,publicBusinessOnly:boolean,publicEnabled:boolean,publicSchema:boolean,publicSlug:null,publicTitle:null,repositories:[],templateId:string}]
+GET /agent/v1/kb/spaces admin#2 200 [{documentCount:number,gitRoot:string,lastSyncAt:null,lastSyncCommit:null,pendingExport:number,projectId:string,projectKey:string,projectName:string,publicAll:boolean,publicBusinessOnly:boolean,publicEnabled:boolean,publicSchema:boolean,publicSlug:null,publicTitle:null,repositories:[],templateId:string}]
+GET /agent/v1/kb/projects/{projectId}/documents admin#1 200 [{docType:null,id:string,path:string,pendingExport:boolean,source:string,summary:null,title:string,updatedAt:string,version:number,visibility:string}]
+GET /agent/v1/kb/projects/{projectId}/documents admin#2 200 [{docType:null,id:string,path:string,pendingExport:boolean,source:string,summary:null,title:string,updatedAt:string,version:number,visibility:string}]
+GET /agent/v1/kb/projects/{projectId}/document admin#1 500 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/document admin#2 500 {code:string,status:number}
+GET /agent/v1/kb/search admin#1 500 {code:string,status:number}
+GET /agent/v1/kb/search admin#2 500 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/pending admin#1 200 [{content:string,deleted:boolean,path:string,version:number}]
+GET /agent/v1/kb/projects/{projectId}/pending admin#2 200 [{content:string,deleted:boolean,path:string,version:number}]
+GET /agent/v1/kb/projects/{projectId}/schemas admin#1 200 []
+GET /agent/v1/kb/projects/{projectId}/schemas admin#2 200 []
+GET /kb/spaces admin#1 200 [{documentCount:number,gitRoot:string,lastSyncAt:null,lastSyncCommit:null,pendingExport:number,projectId:string,projectKey:string,projectName:string,publicAll:boolean,publicBusinessOnly:boolean,publicEnabled:boolean,publicSchema:boolean,publicSlug:null,publicTitle:null,repositories:[],templateId:string}]
+GET /kb/spaces admin#2 200 [{documentCount:number,gitRoot:string,lastSyncAt:null,lastSyncCommit:null,pendingExport:number,projectId:string,projectKey:string,projectName:string,publicAll:boolean,publicBusinessOnly:boolean,publicEnabled:boolean,publicSchema:boolean,publicSlug:null,publicTitle:null,repositories:[],templateId:string}]
+GET /kb/projects/{projectId} admin#1 200 {documentCount:number,gitRoot:string,lastSyncAt:null,lastSyncCommit:null,pendingExport:number,projectId:string,projectKey:string,projectName:string,publicAll:boolean,publicBusinessOnly:boolean,publicEnabled:boolean,publicSchema:boolean,publicSlug:null,publicTitle:null,repositories:[],templateId:string}
+GET /kb/projects/{projectId} admin#2 200 {documentCount:number,gitRoot:string,lastSyncAt:null,lastSyncCommit:null,pendingExport:number,projectId:string,projectKey:string,projectName:string,publicAll:boolean,publicBusinessOnly:boolean,publicEnabled:boolean,publicSchema:boolean,publicSlug:null,publicTitle:null,repositories:[],templateId:string}
+GET /kb/projects/{projectId}/documents admin#1 200 [{docType:null,id:string,path:string,pendingExport:boolean,source:string,summary:null,title:string,updatedAt:string,version:number,visibility:string}]
+GET /kb/projects/{projectId}/documents admin#2 200 [{docType:null,id:string,path:string,pendingExport:boolean,source:string,summary:null,title:string,updatedAt:string,version:number,visibility:string}]
+GET /kb/projects/{projectId}/documents/{documentId} admin#1 500 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId} admin#2 500 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions admin#1 500 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions admin#2 500 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions/{version} admin#1 500 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions/{version} admin#2 500 {code:string,status:number}
+GET /kb/projects/{projectId}/schemas admin#1 200 []
+GET /kb/projects/{projectId}/schemas admin#2 200 []
+GET /kb/search admin#1 500 {code:string,status:number}
+GET /kb/search admin#2 500 {code:string,status:number}
+GET /public/kb/{slug} admin#1 404 {code:string,status:number}
+GET /public/kb/{slug} admin#2 404 {code:string,status:number}
+GET /public/kb/{slug}/document admin#1 500 {code:string,status:number}
+GET /public/kb/{slug}/document admin#2 500 {code:string,status:number}
+GET /agent/v1/me client 401 {code:string,status:number}
+GET /agent/v1/runs client 401 {code:string,status:number}
+GET /agent/v1/workflows client 401 {code:string,status:number}
+GET /agent/v1/workflows/{id} client 401 {code:string,status:number}
+GET /agent/v1/ado/connections client 401 {code:string,status:number}
+GET /agent/v1/ado/connections/{id}/work-items client 401 {code:string,status:number}
+GET /agent/v1/runs/{id} client 401 {code:string,status:number}
+GET /agent/v1/repos client 401 {code:string,status:number}
+GET /agent/v1/runners client 401 {code:string,status:number}
+GET /agent/v1/remote-access client 401 {code:string,status:number}
+GET /agent/v1/runs/{id}/work-items client 401 {code:string,status:number}
+GET /agent/v1/runs/{id}/questions/{questionId} client 401 {code:string,status:number}
+GET /ai/tokens client 403 {code:string,status:number}
+GET /ai/ado/connections client 403 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/fields client 403 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/people client 403 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/states client 403 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/layout client 403 {code:string,status:number}
+GET /ai/ado/connections/{id}/board client 403 {code:string,status:number}
+GET /ai/ado/connections/{id}/work-items client 403 {code:string,status:number}
+GET /ai/git-accounts client 403 {code:string,status:number}
+GET /ai/runner-commands/{id} client 403 {code:string,status:number}
+GET /ai/repositories client 403 {code:string,status:number}
+GET /ai/runs/preview client 403 {code:string,status:number}
+GET /ai/workflows client 403 {code:string,status:number}
+GET /ai/workflows/templates client 403 {code:string,status:number}
+GET /ai/runs client 403 {code:string,status:number}
+GET /ai/runs/{id} client 403 {code:string,status:number}
+GET /ai/runs/{id}/events client 403 {code:string,status:number}
+GET /ai/runners client 403 {code:string,status:number}
+GET /ai/runners/project-defaults client 403 {code:string,status:number}
+GET /ai/runs/{id}/runner client 403 {code:string,status:number}
+GET /ai/remote-access client 403 {code:string,status:number}
+GET /ai/workspace-commands/{id} client 403 {code:string,status:number}
+GET /ai/runs/{id}/diff client 403 {code:string,status:number}
+GET /ai/pr-pipelines client 403 {code:string,status:number}
+GET /ai/runs/{id}/pr-pipeline client 403 {code:string,status:number}
+GET /ai/runs/{id}/questions client 403 {code:string,status:number}
+GET /agent-groups client 401 {code:string,status:number}
+GET /analytics/overview client 401 {code:string,status:number}
+GET /tickets/{id}/audit client 401 {code:string,status:number}
+GET /customers/{customerId}/accesses client 401 {code:string,status:number}
+GET /customers client 401 {code:string,status:number}
+GET /delivery/overview client 403 {code:string,status:number}
+GET /delivery/deployments/{id}/work-items client 403 {code:string,status:number}
+GET /github-configurations client 401 {code:string,status:number}
+GET /github-configurations/{id} client 401 {code:string,status:number}
+GET /github-configurations/project/{projectId} client 401 {code:string,status:number}
+GET /health client 200 {checks:{database:string,redis:string},status:string}
+GET /internal/files/download/{token} client 404 {code:string,status:number}
+GET /jenkins/connections client 403 {code:string,status:number}
+GET /jenkins/connections/{id}/jobs client 403 {code:string,status:number}
+GET /jenkins/pipelines/{id}/runs client 403 {code:string,status:number}
+GET /jenkins/runs/{id}/log client 403 {code:string,status:number}
+GET /knowledge-base client 401 {code:string,status:number}
+GET /labels client 401 {code:string,status:number}
+GET / client 401 {code:string,status:number}
+GET /notifications client 401 {code:string,status:number}
+GET /notifications/unread-count client 401 {code:string,status:number}
+GET /api/v1/permissions/{permissionId} client 401 {code:string,status:number}
+GET /api/v1/permissions client 401 {code:string,status:number}
+GET /api/v1/permissions/category/{category} client 401 {code:string,status:number}
+GET /projects client 401 {code:string,status:number}
+GET /projects/{id} client 401 {code:string,status:number}
+GET /projects/system/{systemId} client 401 {code:string,status:number}
+GET /queries client 401 {code:string,status:number}
+GET /queries/run client 401 {code:string,status:number}
+GET /api/v1/redis/health client 401 {code:string,status:number}
+GET /api/v1/redis/keys client 401 {code:string,status:number}
+GET /api/v1/redis/value client 401 {code:string,status:number}
+GET /api/v1/audit/events client 401 {code:string,status:number}
+GET /api/v1/roles/{roleId} client 401 {code:string,status:number}
+GET /api/v1/roles client 401 {code:string,status:number}
+GET /api/v1/roles/code/{code} client 401 {code:string,status:number}
+GET /api/v1/roles/{roleId}/permissions client 401 {code:string,status:number}
+GET /views client 401 {code:string,status:number}
+GET /integrations client 403 {code:string,status:number}
+GET /search client 401 {code:string,status:number}
+GET /slas client 401 {code:string,status:number}
+GET /sprints client 401 {code:string,status:number}
+GET /work-items/{ticketId}/subscription client 401 {code:string,status:number}
+GET /support/queue client 403 {code:string,status:number}
+GET /systems client 401 {code:string,status:number}
+GET /systems/{id} client 401 {code:string,status:number}
+GET /systems/customer/{customerId} client 401 {code:string,status:number}
+GET /teams client 401 {code:string,status:number}
+GET /teams/{id}/members client 401 {code:string,status:number}
+GET /teams/{id}/projects client 401 {code:string,status:number}
+GET /tenants/branding client 200 {backgroundUrl:null,createdAt:null,domain:null,id:null,logoIconUrl:null,logoUrl:null,name:string,status:string,updatedAt:null}
+GET /admin/tenants client 401 {code:string,status:number}
+GET /tickets/{ticketId}/attachments client 401 {code:string,status:number}
+GET /ticket-statuses client 401 {code:string,status:number}
+GET /ticket-priorities client 401 {code:string,status:number}
+GET /ticket-types client 401 {code:string,status:number}
+GET /tickets/check-code client 401 {code:string,status:number}
+GET /tickets client 401 {code:string,status:number}
+GET /tickets/{id} client 401 {code:string,status:number}
+GET /tickets/my-queue client 401 {code:string,status:number}
+GET /tickets/{ticketId}/homologations client 401 {code:string,status:number}
+GET /tickets/{id}/interactions client 401 {code:string,status:number}
+GET /tickets/{id}/knowledge-base client 401 {code:string,status:number}
+GET /tickets/{id}/time-entries client 401 {code:string,status:number}
+GET /timesheet/week client 401 {code:string,status:number}
+GET /admin/users client 401 {code:string,status:number}
+GET /admin/users/roles client 401 {code:string,status:number}
+GET /profile/me client 401 {code:string,status:number}
+GET /profile/me/roles client 401 {code:string,status:number}
+GET /profile/customer/{customerId} client 401 {code:string,status:number}
+GET /api/v1/users/{userId}/roles client 401 {code:string,status:number}
+GET /work-items/{id}/children client 401 {code:string,status:number}
+GET /work-items/roadmap client 401 {code:string,status:number}
+GET /work-items/{ticketId}/relations client 401 {code:string,status:number}
+GET /agent/v1/kb/resolve client 401 {code:string,status:number}
+GET /agent/v1/kb/spaces client 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/documents client 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/document client 401 {code:string,status:number}
+GET /agent/v1/kb/search client 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/pending client 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/schemas client 401 {code:string,status:number}
+GET /kb/spaces client 403 {code:string,status:number}
+GET /kb/projects/{projectId} client 403 {code:string,status:number}
+GET /kb/projects/{projectId}/documents client 403 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId} client 403 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions client 403 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions/{version} client 403 {code:string,status:number}
+GET /kb/projects/{projectId}/schemas client 403 {code:string,status:number}
+GET /kb/search client 403 {code:string,status:number}
+GET /public/kb/{slug} client 404 {code:string,status:number}
+GET /public/kb/{slug}/document client 500 {code:string,status:number}
+GET /agent/v1/me otherTenant 401 {code:string,status:number}
+GET /agent/v1/runs otherTenant 401 {code:string,status:number}
+GET /agent/v1/workflows otherTenant 401 {code:string,status:number}
+GET /agent/v1/workflows/{id} otherTenant 401 {code:string,status:number}
+GET /agent/v1/ado/connections otherTenant 401 {code:string,status:number}
+GET /agent/v1/ado/connections/{id}/work-items otherTenant 401 {code:string,status:number}
+GET /agent/v1/runs/{id} otherTenant 401 {code:string,status:number}
+GET /agent/v1/repos otherTenant 401 {code:string,status:number}
+GET /agent/v1/runners otherTenant 401 {code:string,status:number}
+GET /agent/v1/remote-access otherTenant 401 {code:string,status:number}
+GET /agent/v1/runs/{id}/work-items otherTenant 401 {code:string,status:number}
+GET /agent/v1/runs/{id}/questions/{questionId} otherTenant 401 {code:string,status:number}
+GET /ai/tokens otherTenant 200 []
+GET /ai/ado/connections otherTenant 200 []
+GET /ai/ado/items/{ticketId}/fields otherTenant 404 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/people otherTenant 404 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/states otherTenant 404 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/layout otherTenant 404 {code:string,status:number}
+GET /ai/ado/connections/{id}/board otherTenant 404 {code:string,status:number}
+GET /ai/ado/connections/{id}/work-items otherTenant 404 {code:string,status:number}
+GET /ai/git-accounts otherTenant 200 []
+GET /ai/runner-commands/{id} otherTenant 404 {code:string,status:number}
+GET /ai/repositories otherTenant 200 []
+GET /ai/runs/preview otherTenant 200 {customerName:null,defaultRepositoryId:null,message:string,projectId:null,projectName:null,repositories:[]}
+GET /ai/workflows otherTenant 200 [{allowedTools:string,branchPattern:string,description:string,githubMcp:boolean,id:string,isDefault:boolean,keyPattern:null,mcpServers:null,model:null,name:string,permissionMode:string,sisflowMcp:boolean,steps:[{continueOnError:boolean,name:string,state:string,type:string}],systemPrompt:null,updatedAt:string,useWorktree:boolean}]
+GET /ai/workflows/templates otherTenant 200 [{allowedTools:string,description:string,isDefault:boolean,name:string,permissionMode:string,steps:[{continueOnError:boolean,name:string,state:string,type:string}]}]
+GET /ai/runs otherTenant 200 []
+GET /ai/runs/{id} otherTenant 404 {code:string,status:number}
+GET /ai/runs/{id}/events otherTenant 404 {code:string,status:number}
+GET /ai/runners otherTenant 200 []
+GET /ai/runners/project-defaults otherTenant 200 []
+GET /ai/runs/{id}/runner otherTenant 404 {code:string,status:number}
+GET /ai/remote-access otherTenant 200 {apiServer:null,configString:null,configured:boolean,idServer:null,linkTemplate:null,publicKey:null,relayServer:null,webClientUrl:null}
+GET /ai/workspace-commands/{id} otherTenant 404 {code:string,status:number}
+GET /ai/runs/{id}/diff otherTenant 404 {code:string,status:number}
+GET /ai/pr-pipelines otherTenant 200 []
+GET /ai/runs/{id}/pr-pipeline otherTenant 404 {code:string,status:number}
+GET /ai/runs/{id}/questions otherTenant 404 {code:string,status:number}
+GET /agent-groups otherTenant 200 []
+GET /analytics/overview otherTenant 500 {code:string,status:number}
+GET /tickets/{id}/audit otherTenant 404 {code:string,status:number}
+GET /customers/{customerId}/accesses otherTenant 404 {code:string,status:number}
+GET /customers otherTenant 200 [{address:null,city:null,createdAt:string,document:string,email:null,id:string,logoUrl:null,name:string,notes:null,phone:null,state:null,status:string,tradeName:null}]
+GET /delivery/overview otherTenant 500 {code:string,status:number}
+GET /delivery/deployments/{id}/work-items otherTenant 200 []
+GET /github-configurations otherTenant 200 []
+GET /github-configurations/{id} otherTenant 404 {code:string,status:number}
+GET /github-configurations/project/{projectId} otherTenant 404 {code:string,status:number}
+GET /health otherTenant 200 {checks:{database:string,redis:string},status:string}
+GET /internal/files/download/{token} otherTenant 404 {code:string,status:number}
+GET /jenkins/connections otherTenant 200 []
+GET /jenkins/connections/{id}/jobs otherTenant 404 {code:string,status:number}
+GET /jenkins/pipelines/{id}/runs otherTenant 404 {code:string,status:number}
+GET /jenkins/runs/{id}/log otherTenant 404 {code:string,status:number}
+GET /knowledge-base otherTenant 200 []
+GET /labels otherTenant 200 []
+GET / otherTenant 500 {code:string,status:number}
+GET /notifications otherTenant 200 []
+GET /notifications/unread-count otherTenant 200 {count:number}
+GET /api/v1/permissions/{permissionId} otherTenant 500 {code:string,status:number}
+GET /api/v1/permissions otherTenant 500 {code:string,status:number}
+GET /api/v1/permissions/category/{category} otherTenant 500 {code:string,status:number}
+GET /projects otherTenant 200 []
+GET /projects/{id} otherTenant 404 {code:string,status:number}
+GET /projects/system/{systemId} otherTenant 404 {code:string,status:number}
+GET /queries otherTenant 200 []
+GET /queries/run otherTenant 200 {content:[],empty:boolean,first:boolean,last:boolean,number:number,numberOfElements:number,pageable:{offset:number,pageNumber:number,pageSize:number,paged:boolean,sort:{empty:boolean,sorted:boolean,unsorted:boolean},unpaged:boolean},size:number,sort:{empty:boolean,sorted:boolean,unsorted:boolean},totalElements:number,totalPages:number}
+GET /api/v1/redis/health otherTenant 500 {code:string,status:number}
+GET /api/v1/redis/keys otherTenant 500 {code:string,status:number}
+GET /api/v1/redis/value otherTenant 500 {code:string,status:number}
+GET /api/v1/audit/events otherTenant 500 {code:string,status:number}
+GET /api/v1/roles/{roleId} otherTenant 500 {code:string,status:number}
+GET /api/v1/roles otherTenant 500 {code:string,status:number}
+GET /api/v1/roles/code/{code} otherTenant 500 {code:string,status:number}
+GET /api/v1/roles/{roleId}/permissions otherTenant 500 {code:string,status:number}
+GET /views otherTenant 200 []
+GET /integrations otherTenant 200 []
+GET /search otherTenant 500 {code:string,status:number}
+GET /slas otherTenant 200 [{autoEscalatePercent:number,businessHoursOnly:boolean,firstResponseMinutes:number,id:string,name:string,priorityRules:string,resolutionMinutes:number,resolutionTimeHours:number,responseTimeHours:number}]
+GET /sprints otherTenant 200 []
+GET /work-items/{ticketId}/subscription otherTenant 404 {code:string,status:number}
+GET /support/queue otherTenant 200 []
+GET /systems otherTenant 200 []
+GET /systems/{id} otherTenant 404 {code:string,status:number}
+GET /systems/customer/{customerId} otherTenant 404 {code:string,status:number}
+GET /teams otherTenant 200 []
+GET /teams/{id}/members otherTenant 404 {code:string,status:number}
+GET /teams/{id}/projects otherTenant 404 {code:string,status:number}
+GET /tenants/branding otherTenant 200 {backgroundUrl:null,createdAt:null,domain:null,id:null,logoIconUrl:null,logoUrl:null,name:string,status:string,updatedAt:null}
+GET /admin/tenants otherTenant 200 [{backgroundUrl:null,createdAt:string,domain:string,id:string,logoIconUrl:null,logoUrl:null,name:string,status:string,updatedAt:null}]
+GET /tickets/{ticketId}/attachments otherTenant 404 {code:string,status:number}
+GET /ticket-statuses otherTenant 200 [{cardColor:null,category:string,closed:boolean,color:string,default:boolean,icon:null,id:string,name:string,pauseSla:boolean,sortOrder:number,team:null,wipLimit:null}]
+GET /ticket-priorities otherTenant 200 [{color:string,id:string,name:string,slaMultiplier:number,sortOrder:number}]
+GET /ticket-types otherTenant 200 [{description:string,icon:string,id:string,name:string}]
+GET /tickets/check-code otherTenant 500 {code:string,status:number}
+GET /tickets otherTenant 200 []
+GET /tickets/{id} otherTenant 404 {code:string,status:number}
+GET /tickets/my-queue otherTenant 200 []
+GET /tickets/{ticketId}/homologations otherTenant 404 {code:string,status:number}
+GET /tickets/{id}/interactions otherTenant 404 {code:string,status:number}
+GET /tickets/{id}/knowledge-base otherTenant 404 {code:string,status:number}
+GET /tickets/{id}/time-entries otherTenant 404 {code:string,status:number}
+GET /timesheet/week otherTenant 200 []
+GET /admin/users otherTenant 200 [{avatarUrl:null,createdAt:string,email:string,highestRoleLevel:number,id:string,name:string,roles:[{code:string,hierarchyLevel:number,id:string,name:string}]}]
+GET /admin/users/roles otherTenant 200 [{code:string,createdAt:string,description:string,hierarchyLevel:number,id:string,isActive:boolean,isSystem:boolean,name:string,permissions:[{category:string,code:string,createdAt:string,description:null,id:string,isActive:boolean,isSystem:boolean,name:string,updatedAt:string}],updatedAt:string}]
+GET /profile/me otherTenant 200 {avatarUrl:null,createdAt:string,id:string,name:string,role:string}
+GET /profile/me/roles otherTenant 200 [{code:string,createdAt:string,description:string,hierarchyLevel:number,id:string,isActive:boolean,isSystem:boolean,name:string,permissions:[{category:string,code:string,createdAt:string,description:null,id:string,isActive:boolean,isSystem:boolean,name:string,updatedAt:string}],updatedAt:string}]
+GET /profile/customer/{customerId} otherTenant 404 {code:string,status:number}
+GET /api/v1/users/{userId}/roles otherTenant 500 {code:string,status:number}
+GET /work-items/{id}/children otherTenant 404 {code:string,status:number}
+GET /work-items/roadmap otherTenant 200 []
+GET /work-items/{ticketId}/relations otherTenant 404 {code:string,status:number}
+GET /agent/v1/kb/resolve otherTenant 401 {code:string,status:number}
+GET /agent/v1/kb/spaces otherTenant 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/documents otherTenant 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/document otherTenant 401 {code:string,status:number}
+GET /agent/v1/kb/search otherTenant 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/pending otherTenant 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/schemas otherTenant 401 {code:string,status:number}
+GET /kb/spaces otherTenant 200 []
+GET /kb/projects/{projectId} otherTenant 404 {code:string,status:number}
+GET /kb/projects/{projectId}/documents otherTenant 404 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId} otherTenant 500 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions otherTenant 500 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions/{version} otherTenant 500 {code:string,status:number}
+GET /kb/projects/{projectId}/schemas otherTenant 404 {code:string,status:number}
+GET /kb/search otherTenant 500 {code:string,status:number}
+GET /public/kb/{slug} otherTenant 404 {code:string,status:number}
+GET /public/kb/{slug}/document otherTenant 500 {code:string,status:number}
+GET /agent/v1/me anonymous 401 {code:string,status:number}
+GET /agent/v1/runs anonymous 401 {code:string,status:number}
+GET /agent/v1/workflows anonymous 401 {code:string,status:number}
+GET /agent/v1/workflows/{id} anonymous 401 {code:string,status:number}
+GET /agent/v1/ado/connections anonymous 401 {code:string,status:number}
+GET /agent/v1/ado/connections/{id}/work-items anonymous 401 {code:string,status:number}
+GET /agent/v1/runs/{id} anonymous 401 {code:string,status:number}
+GET /agent/v1/repos anonymous 401 {code:string,status:number}
+GET /agent/v1/runners anonymous 401 {code:string,status:number}
+GET /agent/v1/remote-access anonymous 401 {code:string,status:number}
+GET /agent/v1/runs/{id}/work-items anonymous 401 {code:string,status:number}
+GET /agent/v1/runs/{id}/questions/{questionId} anonymous 401 {code:string,status:number}
+GET /ai/tokens anonymous 403 {code:string,status:number}
+GET /ai/ado/connections anonymous 403 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/fields anonymous 403 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/people anonymous 403 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/states anonymous 403 {code:string,status:number}
+GET /ai/ado/items/{ticketId}/layout anonymous 403 {code:string,status:number}
+GET /ai/ado/connections/{id}/board anonymous 403 {code:string,status:number}
+GET /ai/ado/connections/{id}/work-items anonymous 403 {code:string,status:number}
+GET /ai/git-accounts anonymous 403 {code:string,status:number}
+GET /ai/runner-commands/{id} anonymous 403 {code:string,status:number}
+GET /ai/repositories anonymous 403 {code:string,status:number}
+GET /ai/runs/preview anonymous 403 {code:string,status:number}
+GET /ai/workflows anonymous 403 {code:string,status:number}
+GET /ai/workflows/templates anonymous 403 {code:string,status:number}
+GET /ai/runs anonymous 403 {code:string,status:number}
+GET /ai/runs/{id} anonymous 403 {code:string,status:number}
+GET /ai/runs/{id}/events anonymous 403 {code:string,status:number}
+GET /ai/runners anonymous 403 {code:string,status:number}
+GET /ai/runners/project-defaults anonymous 403 {code:string,status:number}
+GET /ai/runs/{id}/runner anonymous 403 {code:string,status:number}
+GET /ai/remote-access anonymous 403 {code:string,status:number}
+GET /ai/workspace-commands/{id} anonymous 403 {code:string,status:number}
+GET /ai/runs/{id}/diff anonymous 403 {code:string,status:number}
+GET /ai/pr-pipelines anonymous 403 {code:string,status:number}
+GET /ai/runs/{id}/pr-pipeline anonymous 403 {code:string,status:number}
+GET /ai/runs/{id}/questions anonymous 403 {code:string,status:number}
+GET /agent-groups anonymous 401 {code:string,status:number}
+GET /analytics/overview anonymous 401 {code:string,status:number}
+GET /tickets/{id}/audit anonymous 401 {code:string,status:number}
+GET /customers/{customerId}/accesses anonymous 401 {code:string,status:number}
+GET /customers anonymous 401 {code:string,status:number}
+GET /delivery/overview anonymous 403 {code:string,status:number}
+GET /delivery/deployments/{id}/work-items anonymous 403 {code:string,status:number}
+GET /github-configurations anonymous 401 {code:string,status:number}
+GET /github-configurations/{id} anonymous 401 {code:string,status:number}
+GET /github-configurations/project/{projectId} anonymous 401 {code:string,status:number}
+GET /health anonymous 200 {checks:{database:string,redis:string},status:string}
+GET /internal/files/download/{token} anonymous 404 {code:string,status:number}
+GET /jenkins/connections anonymous 403 {code:string,status:number}
+GET /jenkins/connections/{id}/jobs anonymous 403 {code:string,status:number}
+GET /jenkins/pipelines/{id}/runs anonymous 403 {code:string,status:number}
+GET /jenkins/runs/{id}/log anonymous 403 {code:string,status:number}
+GET /knowledge-base anonymous 401 {code:string,status:number}
+GET /labels anonymous 401 {code:string,status:number}
+GET / anonymous 401 {code:string,status:number}
+GET /notifications anonymous 401 {code:string,status:number}
+GET /notifications/unread-count anonymous 401 {code:string,status:number}
+GET /api/v1/permissions/{permissionId} anonymous 401 {code:string,status:number}
+GET /api/v1/permissions anonymous 401 {code:string,status:number}
+GET /api/v1/permissions/category/{category} anonymous 401 {code:string,status:number}
+GET /projects anonymous 401 {code:string,status:number}
+GET /projects/{id} anonymous 401 {code:string,status:number}
+GET /projects/system/{systemId} anonymous 401 {code:string,status:number}
+GET /queries anonymous 401 {code:string,status:number}
+GET /queries/run anonymous 401 {code:string,status:number}
+GET /api/v1/redis/health anonymous 401 {code:string,status:number}
+GET /api/v1/redis/keys anonymous 401 {code:string,status:number}
+GET /api/v1/redis/value anonymous 401 {code:string,status:number}
+GET /api/v1/audit/events anonymous 401 {code:string,status:number}
+GET /api/v1/roles/{roleId} anonymous 401 {code:string,status:number}
+GET /api/v1/roles anonymous 401 {code:string,status:number}
+GET /api/v1/roles/code/{code} anonymous 401 {code:string,status:number}
+GET /api/v1/roles/{roleId}/permissions anonymous 401 {code:string,status:number}
+GET /views anonymous 401 {code:string,status:number}
+GET /integrations anonymous 403 {code:string,status:number}
+GET /search anonymous 401 {code:string,status:number}
+GET /slas anonymous 401 {code:string,status:number}
+GET /sprints anonymous 401 {code:string,status:number}
+GET /work-items/{ticketId}/subscription anonymous 401 {code:string,status:number}
+GET /support/queue anonymous 403 {code:string,status:number}
+GET /systems anonymous 401 {code:string,status:number}
+GET /systems/{id} anonymous 401 {code:string,status:number}
+GET /systems/customer/{customerId} anonymous 401 {code:string,status:number}
+GET /teams anonymous 401 {code:string,status:number}
+GET /teams/{id}/members anonymous 401 {code:string,status:number}
+GET /teams/{id}/projects anonymous 401 {code:string,status:number}
+GET /tenants/branding anonymous 200 {backgroundUrl:null,createdAt:null,domain:null,id:null,logoIconUrl:null,logoUrl:null,name:string,status:string,updatedAt:null}
+GET /admin/tenants anonymous 401 {code:string,status:number}
+GET /tickets/{ticketId}/attachments anonymous 401 {code:string,status:number}
+GET /ticket-statuses anonymous 401 {code:string,status:number}
+GET /ticket-priorities anonymous 401 {code:string,status:number}
+GET /ticket-types anonymous 401 {code:string,status:number}
+GET /tickets/check-code anonymous 401 {code:string,status:number}
+GET /tickets anonymous 401 {code:string,status:number}
+GET /tickets/{id} anonymous 401 {code:string,status:number}
+GET /tickets/my-queue anonymous 401 {code:string,status:number}
+GET /tickets/{ticketId}/homologations anonymous 401 {code:string,status:number}
+GET /tickets/{id}/interactions anonymous 401 {code:string,status:number}
+GET /tickets/{id}/knowledge-base anonymous 401 {code:string,status:number}
+GET /tickets/{id}/time-entries anonymous 401 {code:string,status:number}
+GET /timesheet/week anonymous 401 {code:string,status:number}
+GET /admin/users anonymous 401 {code:string,status:number}
+GET /admin/users/roles anonymous 401 {code:string,status:number}
+GET /profile/me anonymous 401 {code:string,status:number}
+GET /profile/me/roles anonymous 401 {code:string,status:number}
+GET /profile/customer/{customerId} anonymous 401 {code:string,status:number}
+GET /api/v1/users/{userId}/roles anonymous 401 {code:string,status:number}
+GET /work-items/{id}/children anonymous 401 {code:string,status:number}
+GET /work-items/roadmap anonymous 401 {code:string,status:number}
+GET /work-items/{ticketId}/relations anonymous 401 {code:string,status:number}
+GET /agent/v1/kb/resolve anonymous 401 {code:string,status:number}
+GET /agent/v1/kb/spaces anonymous 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/documents anonymous 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/document anonymous 401 {code:string,status:number}
+GET /agent/v1/kb/search anonymous 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/pending anonymous 401 {code:string,status:number}
+GET /agent/v1/kb/projects/{projectId}/schemas anonymous 401 {code:string,status:number}
+GET /kb/spaces anonymous 403 {code:string,status:number}
+GET /kb/projects/{projectId} anonymous 403 {code:string,status:number}
+GET /kb/projects/{projectId}/documents anonymous 403 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId} anonymous 403 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions anonymous 403 {code:string,status:number}
+GET /kb/projects/{projectId}/documents/{documentId}/versions/{version} anonymous 403 {code:string,status:number}
+GET /kb/projects/{projectId}/schemas anonymous 403 {code:string,status:number}
+GET /kb/search anonymous 403 {code:string,status:number}
+GET /public/kb/{slug} anonymous 404 {code:string,status:number}
+GET /public/kb/{slug}/document anonymous 500 {code:string,status:number}
+POST /agent/v1/runs/claim {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/claim {} client 401 {code:string,status:number}
+POST /agent/v1/runs/claim {} admin 204 
+POST /agent/v1/runs {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs {} client 401 {code:string,status:number}
+POST /agent/v1/runs {} admin 400 {code:string,status:number}
+POST /agent/v1/workflows {} anonymous 401 {code:string,status:number}
+POST /agent/v1/workflows {} client 401 {code:string,status:number}
+POST /agent/v1/workflows {} admin 400 {code:string,status:number}
+PUT /agent/v1/workflows/{id} {} anonymous 401 {code:string,status:number}
+PUT /agent/v1/workflows/{id} {} client 401 {code:string,status:number}
+PUT /agent/v1/workflows/{id} {} admin 400 {code:string,status:number}
+POST /agent/v1/repos/scan {} anonymous 401 {code:string,status:number}
+POST /agent/v1/repos/scan {} client 401 {code:string,status:number}
+POST /agent/v1/repos/scan {} admin 400 {code:string,status:number}
+POST /agent/v1/commands/claim {} anonymous 401 {code:string,status:number}
+POST /agent/v1/commands/claim {} client 401 {code:string,status:number}
+POST /agent/v1/commands/claim {} admin 204 
+POST /agent/v1/runner/hello {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runner/hello {} client 401 {code:string,status:number}
+POST /agent/v1/runner/hello {} admin 400 {code:string,status:number}
+POST /agent/v1/runs/{id}/diff {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/diff {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/diff {} admin 204 
+POST /agent/v1/commands/{id}/result {} anonymous 401 {code:string,status:number}
+POST /agent/v1/commands/{id}/result {} client 401 {code:string,status:number}
+POST /agent/v1/commands/{id}/result {} admin 400 {code:string,status:number}
+POST /agent/v1/runs/{id}/heartbeat {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/heartbeat {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/heartbeat {} admin 200 {approved:boolean,status:string}
+POST /agent/v1/runs/{id}/events {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/events {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/events {} admin 400 {code:string,status:number}
+POST /agent/v1/runs/{id}/steps/{index} {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/steps/{index} {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/steps/{index} {} admin 500 {code:string,status:number}
+POST /agent/v1/runs/{id}/approval {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/approval {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/approval {} admin 409 {code:string,status:number}
+POST /agent/v1/runs/{id}/comment {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/comment {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/comment {} admin 400 {code:string,status:number}
+POST /agent/v1/runs/{id}/state {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/state {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/state {} admin 400 {code:string,status:number}
+POST /agent/v1/runs/{id}/pull-request {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/pull-request {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/pull-request {} admin 400 {code:string,status:number}
+POST /agent/v1/runs/{id}/result {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/result {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/result {} admin 409 {code:string,status:number}
+POST /agent/v1/runs/{id}/pr-checks {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/pr-checks {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/pr-checks {} admin 200 {status:string}
+POST /agent/v1/runs/{id}/questions {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/questions {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/questions {} admin 400 {code:string,status:number}
+POST /agent/v1/runs/{id}/complete {} anonymous 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/complete {} client 401 {code:string,status:number}
+POST /agent/v1/runs/{id}/complete {} admin 400 {code:string,status:number}
+POST /agent/v1/tickets {} anonymous 401 {code:string,status:number}
+POST /agent/v1/tickets {} client 401 {code:string,status:number}
+POST /agent/v1/tickets {} admin 400 {code:string,status:number}
+POST /ai/tokens {} anonymous 403 {code:string,status:number}
+POST /ai/tokens {} client 403 {code:string,status:number}
+POST /ai/tokens {} admin 400 {code:string,status:number}
+POST /ai/ado/connections {} anonymous 403 {code:string,status:number}
+POST /ai/ado/connections {} client 403 {code:string,status:number}
+POST /ai/ado/connections {} admin 400 {code:string,status:number}
+PUT /ai/ado/connections/{id} {} anonymous 403 {code:string,status:number}
+PUT /ai/ado/connections/{id} {} client 403 {code:string,status:number}
+PUT /ai/ado/connections/{id} {} admin 400 {code:string,status:number}
+POST /ai/ado/connections/{id}/test {} anonymous 403 {code:string,status:number}
+POST /ai/ado/connections/{id}/test {} client 403 {code:string,status:number}
+POST /ai/ado/connections/{id}/test {} admin 404 {code:string,status:number}
+PATCH /ai/ado/items/{ticketId} {} anonymous 403 {code:string,status:number}
+PATCH /ai/ado/items/{ticketId} {} client 403 {code:string,status:number}
+PATCH /ai/ado/items/{ticketId} {} admin 400 {code:string,status:number}
+POST /ai/ado/items/{ticketId}/move {} anonymous 403 {code:string,status:number}
+POST /ai/ado/items/{ticketId}/move {} client 403 {code:string,status:number}
+POST /ai/ado/items/{ticketId}/move {} admin 400 {code:string,status:number}
+POST /ai/ado/discover {} anonymous 403 {code:string,status:number}
+POST /ai/ado/discover {} client 403 {code:string,status:number}
+POST /ai/ado/discover {} admin 400 {code:string,status:number}
+PUT /ai/ado/connections/{id}/board {} anonymous 403 {code:string,status:number}
+PUT /ai/ado/connections/{id}/board {} client 403 {code:string,status:number}
+PUT /ai/ado/connections/{id}/board {} admin 400 {code:string,status:number}
+POST /ai/ado/connections/{id}/sync {} anonymous 403 {code:string,status:number}
+POST /ai/ado/connections/{id}/sync {} client 403 {code:string,status:number}
+POST /ai/ado/connections/{id}/sync {} admin 404 {code:string,status:number}
+POST /ai/git-accounts {} anonymous 403 {code:string,status:number}
+POST /ai/git-accounts {} client 403 {code:string,status:number}
+POST /ai/git-accounts {} admin 400 {code:string,status:number}
+PUT /ai/git-accounts/{id} {} anonymous 403 {code:string,status:number}
+PUT /ai/git-accounts/{id} {} client 403 {code:string,status:number}
+PUT /ai/git-accounts/{id} {} admin 400 {code:string,status:number}
+POST /ai/git-accounts/{id}/test {} anonymous 403 {code:string,status:number}
+POST /ai/git-accounts/{id}/test {} client 403 {code:string,status:number}
+POST /ai/git-accounts/{id}/test {} admin 404 {code:string,status:number}
+POST /ai/git-accounts/{id}/remote-repos {} anonymous 403 {code:string,status:number}
+POST /ai/git-accounts/{id}/remote-repos {} client 403 {code:string,status:number}
+POST /ai/git-accounts/{id}/remote-repos {} admin 404 {code:string,status:number}
+POST /ai/git-accounts/{id}/remote-repos/create {} anonymous 403 {code:string,status:number}
+POST /ai/git-accounts/{id}/remote-repos/create {} client 403 {code:string,status:number}
+POST /ai/git-accounts/{id}/remote-repos/create {} admin 400 {code:string,status:number}
+POST /ai/ado/connections/{id}/remote-repos {} anonymous 403 {code:string,status:number}
+POST /ai/ado/connections/{id}/remote-repos {} client 403 {code:string,status:number}
+POST /ai/ado/connections/{id}/remote-repos {} admin 404 {code:string,status:number}
+POST /ai/ado/connections/{id}/remote-repos/create {} anonymous 403 {code:string,status:number}
+POST /ai/ado/connections/{id}/remote-repos/create {} client 403 {code:string,status:number}
+POST /ai/ado/connections/{id}/remote-repos/create {} admin 400 {code:string,status:number}
+POST /ai/repositories {} anonymous 403 {code:string,status:number}
+POST /ai/repositories {} client 403 {code:string,status:number}
+POST /ai/repositories {} admin 400 {code:string,status:number}
+PUT /ai/repositories/{id} {} anonymous 403 {code:string,status:number}
+PUT /ai/repositories/{id} {} client 403 {code:string,status:number}
+PUT /ai/repositories/{id} {} admin 404 {code:string,status:number}
+POST /ai/workflows {} anonymous 403 {code:string,status:number}
+POST /ai/workflows {} client 403 {code:string,status:number}
+POST /ai/workflows {} admin 400 {code:string,status:number}
+PUT /ai/workflows/{id} {} anonymous 403 {code:string,status:number}
+PUT /ai/workflows/{id} {} client 403 {code:string,status:number}
+PUT /ai/workflows/{id} {} admin 400 {code:string,status:number}
+POST /ai/workflows/{id}/default {} anonymous 403 {code:string,status:number}
+POST /ai/workflows/{id}/default {} client 403 {code:string,status:number}
+POST /ai/workflows/{id}/default {} admin 204 
+POST /ai/runs {} anonymous 403 {code:string,status:number}
+POST /ai/runs {} client 403 {code:string,status:number}
+POST /ai/runs {} admin 400 {code:string,status:number}
+POST /ai/runs/{id}/cancel {} anonymous 403 {code:string,status:number}
+POST /ai/runs/{id}/cancel {} client 403 {code:string,status:number}
+POST /ai/runs/{id}/cancel {} admin 200 {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:string,heartbeatAt:string,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:string,resumeFromStep:number,retryOfRunId:null,runnerHost:string,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}
+POST /ai/runs/{id}/approve {} anonymous 403 {code:string,status:number}
+POST /ai/runs/{id}/approve {} client 403 {code:string,status:number}
+POST /ai/runs/{id}/approve {} admin 409 {code:string,status:number}
+POST /ai/runs/{id}/retry {} anonymous 403 {code:string,status:number}
+POST /ai/runs/{id}/retry {} client 403 {code:string,status:number}
+POST /ai/runs/{id}/retry {} admin 201 {adoConnectionId:null,adoWorkItemId:null,allowFallback:boolean,baseBranch:null,branchName:string,createdAt:string,currentStep:number,errorMessage:null,finishedAt:null,heartbeatAt:null,id:string,itemKey:string,pullRequestUrl:null,repository:null,repositoryId:null,resultSummary:null,resumeFromStep:number,retryOfRunId:string,runnerHost:null,source:string,sourceUrl:string,status:string,stepNames:[string],targetRunnerId:string,targetRunnerName:string,ticketId:string,title:string,totalSteps:number,workflowId:string,workflowName:string}
+PUT /ai/runners/{id}/git-accounts {} anonymous 403 {code:string,status:number}
+PUT /ai/runners/{id}/git-accounts {} client 403 {code:string,status:number}
+PUT /ai/runners/{id}/git-accounts {} admin 400 {code:string,status:number}
+PUT /ai/runners/{id}/max-runs {} anonymous 403 {code:string,status:number}
+PUT /ai/runners/{id}/max-runs {} client 403 {code:string,status:number}
+PUT /ai/runners/{id}/max-runs {} admin 500 {code:string,status:number}
+PUT /ai/runners/project-defaults/{projectId} {} anonymous 403 {code:string,status:number}
+PUT /ai/runners/project-defaults/{projectId} {} client 403 {code:string,status:number}
+PUT /ai/runners/project-defaults/{projectId} {} admin 200 []
+PUT /ai/runners/order {} anonymous 403 {code:string,status:number}
+PUT /ai/runners/order {} client 403 {code:string,status:number}
+PUT /ai/runners/order {} admin 400 {code:string,status:number}
+PUT /ai/remote-access {} anonymous 403 {code:string,status:number}
+PUT /ai/remote-access {} client 403 {code:string,status:number}
+PUT /ai/remote-access {} admin 200 {apiServer:null,configString:null,configured:boolean,idServer:null,linkTemplate:null,publicKey:null,relayServer:null,webClientUrl:null}
+POST /ai/runners/{id}/screen {} anonymous 403 {code:string,status:number}
+POST /ai/runners/{id}/screen {} client 403 {code:string,status:number}
+POST /ai/runners/{id}/screen {} admin 400 {code:string,status:number}
+POST /ai/runs/{id}/workspace/{op} {} anonymous 403 {code:string,status:number}
+POST /ai/runs/{id}/workspace/{op} {} client 403 {code:string,status:number}
+POST /ai/runs/{id}/workspace/{op} {} admin 400 {code:string,status:number}
+POST /ai/runs/{id}/followup {} anonymous 403 {code:string,status:number}
+POST /ai/runs/{id}/followup {} client 403 {code:string,status:number}
+POST /ai/runs/{id}/followup {} admin 400 {code:string,status:number}
+POST /ai/runs/{id}/pr-pipeline/refresh {} anonymous 403 {code:string,status:number}
+POST /ai/runs/{id}/pr-pipeline/refresh {} client 403 {code:string,status:number}
+POST /ai/runs/{id}/pr-pipeline/refresh {} admin 400 {code:string,status:number}
+POST /ai/runs/{id}/questions/{questionId}/answer {} anonymous 403 {code:string,status:number}
+POST /ai/runs/{id}/questions/{questionId}/answer {} client 403 {code:string,status:number}
+POST /ai/runs/{id}/questions/{questionId}/answer {} admin 400 {code:string,status:number}
+POST /agent-groups {} anonymous 401 {code:string,status:number}
+POST /agent-groups {} client 401 {code:string,status:number}
+POST /agent-groups {} admin 400 {code:string,status:number}
+PUT /agent-groups/{id} {} anonymous 401 {code:string,status:number}
+PUT /agent-groups/{id} {} client 401 {code:string,status:number}
+PUT /agent-groups/{id} {} admin 400 {code:string,status:number}
+POST /agent-groups/{id}/members {} anonymous 401 {code:string,status:number}
+POST /agent-groups/{id}/members {} client 401 {code:string,status:number}
+POST /agent-groups/{id}/members {} admin 400 {code:string,status:number}
+PUT /board/items/{id}/move {} anonymous 401 {code:string,status:number}
+PUT /board/items/{id}/move {} client 401 {code:string,status:number}
+PUT /board/items/{id}/move {} admin 400 {code:string,status:number}
+POST /customers/{customerId}/accesses {} anonymous 401 {code:string,status:number}
+POST /customers/{customerId}/accesses {} client 401 {code:string,status:number}
+POST /customers/{customerId}/accesses {} admin 400 {code:string,status:number}
+POST /customers {} anonymous 401 {code:string,status:number}
+POST /customers {} client 401 {code:string,status:number}
+POST /customers {} admin 400 {code:string,status:number}
+PUT /customers/{id} {} anonymous 401 {code:string,status:number}
+PUT /customers/{id} {} client 401 {code:string,status:number}
+PUT /customers/{id} {} admin 400 {code:string,status:number}
+POST /delivery/environments {} anonymous 403 {code:string,status:number}
+POST /delivery/environments {} client 403 {code:string,status:number}
+POST /delivery/environments {} admin 400 {code:string,status:number}
+POST /delivery/pipelines {} anonymous 403 {code:string,status:number}
+POST /delivery/pipelines {} client 403 {code:string,status:number}
+POST /delivery/pipelines {} admin 400 {code:string,status:number}
+POST /delivery/deployments {} anonymous 403 {code:string,status:number}
+POST /delivery/deployments {} client 403 {code:string,status:number}
+POST /delivery/deployments {} admin 400 {code:string,status:number}
+PUT /delivery/deployments/{id}/decision {} anonymous 403 {code:string,status:number}
+PUT /delivery/deployments/{id}/decision {} client 403 {code:string,status:number}
+PUT /delivery/deployments/{id}/decision {} admin 400 {code:string,status:number}
+POST /delivery/deployments/{id}/rollback {} anonymous 403 {code:string,status:number}
+POST /delivery/deployments/{id}/rollback {} client 403 {code:string,status:number}
+POST /delivery/deployments/{id}/rollback {} admin 403 {code:string,status:number}
+POST /files {} anonymous 401 {code:string,status:number}
+POST /files {} client 401 {code:string,status:number}
+POST /files {} admin 500 {code:string,status:number}
+POST /files/download-token {} anonymous 401 {code:string,status:number}
+POST /files/download-token {} client 401 {code:string,status:number}
+POST /files/download-token {} admin 400 {code:string,status:number}
+POST /github-configurations {} anonymous 401 {code:string,status:number}
+POST /github-configurations {} client 401 {code:string,status:number}
+POST /github-configurations {} admin 400 {code:string,status:number}
+PUT /github-configurations/{id} {} anonymous 401 {code:string,status:number}
+PUT /github-configurations/{id} {} client 401 {code:string,status:number}
+PUT /github-configurations/{id} {} admin 404 {code:string,status:number}
+POST /github/webhook {} anonymous 500 {code:string,status:number}
+POST /github/webhook {} client 500 {code:string,status:number}
+POST /github/webhook {} admin 500 {code:string,status:number}
+POST /jenkins/connections {} anonymous 403 {code:string,status:number}
+POST /jenkins/connections {} client 403 {code:string,status:number}
+POST /jenkins/connections {} admin 400 {code:string,status:number}
+POST /jenkins/connections/{id}/test {} anonymous 403 {code:string,status:number}
+POST /jenkins/connections/{id}/test {} client 403 {code:string,status:number}
+POST /jenkins/connections/{id}/test {} admin 404 {code:string,status:number}
+POST /jenkins/connections/{id}/jobs {} anonymous 403 {code:string,status:number}
+POST /jenkins/connections/{id}/jobs {} client 403 {code:string,status:number}
+POST /jenkins/connections/{id}/jobs {} admin 400 {code:string,status:number}
+POST /jenkins/pipelines/{id}/trigger {} anonymous 403 {code:string,status:number}
+POST /jenkins/pipelines/{id}/trigger {} client 403 {code:string,status:number}
+POST /jenkins/pipelines/{id}/trigger {} admin 404 {code:string,status:number}
+POST /jenkins/pipelines/{id}/sync {} anonymous 403 {code:string,status:number}
+POST /jenkins/pipelines/{id}/sync {} client 403 {code:string,status:number}
+POST /jenkins/pipelines/{id}/sync {} admin 404 {code:string,status:number}
+POST /jenkins/webhooks/{connectionId} {} anonymous 500 {code:string,status:number}
+POST /jenkins/webhooks/{connectionId} {} client 500 {code:string,status:number}
+POST /jenkins/webhooks/{connectionId} {} admin 500 {code:string,status:number}
+POST /knowledge-base {} anonymous 401 {code:string,status:number}
+POST /knowledge-base {} client 401 {code:string,status:number}
+POST /knowledge-base {} admin 400 {code:string,status:number}
+PUT /knowledge-base/{id} {} anonymous 401 {code:string,status:number}
+PUT /knowledge-base/{id} {} client 401 {code:string,status:number}
+PUT /knowledge-base/{id} {} admin 400 {code:string,status:number}
+POST /labels {} anonymous 403 {code:string,status:number}
+POST /labels {} client 403 {code:string,status:number}
+POST /labels {} admin 400 {code:string,status:number}
+PUT /labels/{id} {} anonymous 403 {code:string,status:number}
+PUT /labels/{id} {} client 403 {code:string,status:number}
+PUT /labels/{id} {} admin 400 {code:string,status:number}
+PUT /labels/{labelId}/items/{ticketId} {} anonymous 401 {code:string,status:number}
+PUT /labels/{labelId}/items/{ticketId} {} client 401 {code:string,status:number}
+PUT /labels/{labelId}/items/{ticketId} {} admin 500 {code:string,status:number}
+PUT /notifications/{id}/read {} anonymous 401 {code:string,status:number}
+PUT /notifications/{id}/read {} client 401 {code:string,status:number}
+PUT /notifications/{id}/read {} admin 404 {code:string,status:number}
+PUT /notifications/read-all {} anonymous 401 {code:string,status:number}
+PUT /notifications/read-all {} client 401 {code:string,status:number}
+PUT /notifications/read-all {} admin 200 {updated:number}
+POST /api/v1/permissions {} anonymous 401 {code:string,status:number}
+POST /api/v1/permissions {} client 401 {code:string,status:number}
+POST /api/v1/permissions {} admin 500 {code:string,status:number}
+PUT /api/v1/permissions/{permissionId} {} anonymous 401 {code:string,status:number}
+PUT /api/v1/permissions/{permissionId} {} client 401 {code:string,status:number}
+PUT /api/v1/permissions/{permissionId} {} admin 500 {code:string,status:number}
+POST /api/v1/permissions/validate {} anonymous 401 {code:string,status:number}
+POST /api/v1/permissions/validate {} client 401 {code:string,status:number}
+POST /api/v1/permissions/validate {} admin 500 {code:string,status:number}
+POST /projects {} anonymous 401 {code:string,status:number}
+POST /projects {} client 401 {code:string,status:number}
+POST /projects {} admin 400 {code:string,status:number}
+PUT /projects/{id} {} anonymous 401 {code:string,status:number}
+PUT /projects/{id} {} client 401 {code:string,status:number}
+PUT /projects/{id} {} admin 400 {code:string,status:number}
+POST /queries {} anonymous 401 {code:string,status:number}
+POST /queries {} client 401 {code:string,status:number}
+POST /queries {} admin 400 {code:string,status:number}
+POST /api/v1/roles {} anonymous 401 {code:string,status:number}
+POST /api/v1/roles {} client 401 {code:string,status:number}
+POST /api/v1/roles {} admin 500 {code:string,status:number}
+PUT /api/v1/roles/{roleId} {} anonymous 401 {code:string,status:number}
+PUT /api/v1/roles/{roleId} {} client 401 {code:string,status:number}
+PUT /api/v1/roles/{roleId} {} admin 500 {code:string,status:number}
+POST /api/v1/roles/{roleId}/permissions/{permissionId} {} anonymous 401 {code:string,status:number}
+POST /api/v1/roles/{roleId}/permissions/{permissionId} {} client 401 {code:string,status:number}
+POST /api/v1/roles/{roleId}/permissions/{permissionId} {} admin 500 {code:string,status:number}
+POST /views {} anonymous 401 {code:string,status:number}
+POST /views {} client 401 {code:string,status:number}
+POST /views {} admin 400 {code:string,status:number}
+POST /integrations {} anonymous 403 {code:string,status:number}
+POST /integrations {} client 403 {code:string,status:number}
+POST /integrations {} admin 400 {code:string,status:number}
+POST /integrations/webhooks/{provider}/{integrationId} {} anonymous 500 {code:string,status:number}
+POST /integrations/webhooks/{provider}/{integrationId} {} client 500 {code:string,status:number}
+POST /integrations/webhooks/{provider}/{integrationId} {} admin 500 {code:string,status:number}
+POST /slas {} anonymous 401 {code:string,status:number}
+POST /slas {} client 401 {code:string,status:number}
+POST /slas {} admin 400 {code:string,status:number}
+PUT /slas/{id} {} anonymous 401 {code:string,status:number}
+PUT /slas/{id} {} client 401 {code:string,status:number}
+PUT /slas/{id} {} admin 400 {code:string,status:number}
+POST /sprints {} anonymous 403 {code:string,status:number}
+POST /sprints {} client 403 {code:string,status:number}
+POST /sprints {} admin 400 {code:string,status:number}
+PUT /sprints/{id}/state {} anonymous 403 {code:string,status:number}
+PUT /sprints/{id}/state {} client 403 {code:string,status:number}
+PUT /sprints/{id}/state {} admin 404 {code:string,status:number}
+PUT /work-items/{ticketId}/subscription {} anonymous 401 {code:string,status:number}
+PUT /work-items/{ticketId}/subscription {} client 401 {code:string,status:number}
+PUT /work-items/{ticketId}/subscription {} admin 204 
+POST /support/items/{id}/reply {} anonymous 403 {code:string,status:number}
+POST /support/items/{id}/reply {} client 403 {code:string,status:number}
+POST /support/items/{id}/reply {} admin 404 {code:string,status:number}
+POST /support/items/{id}/notes {} anonymous 403 {code:string,status:number}
+POST /support/items/{id}/notes {} client 403 {code:string,status:number}
+POST /support/items/{id}/notes {} admin 404 {code:string,status:number}
+PUT /support/items/{id}/claim {} anonymous 403 {code:string,status:number}
+PUT /support/items/{id}/claim {} client 403 {code:string,status:number}
+PUT /support/items/{id}/claim {} admin 404 {code:string,status:number}
+PUT /support/items/{id}/escalate {} anonymous 403 {code:string,status:number}
+PUT /support/items/{id}/escalate {} client 403 {code:string,status:number}
+PUT /support/items/{id}/escalate {} admin 404 {code:string,status:number}
+PUT /support/items/{id}/resolve {} anonymous 403 {code:string,status:number}
+PUT /support/items/{id}/resolve {} client 403 {code:string,status:number}
+PUT /support/items/{id}/resolve {} admin 404 {code:string,status:number}
+POST /systems {} anonymous 401 {code:string,status:number}
+POST /systems {} client 401 {code:string,status:number}
+POST /systems {} admin 400 {code:string,status:number}
+PUT /systems/{id} {} anonymous 401 {code:string,status:number}
+PUT /systems/{id} {} client 401 {code:string,status:number}
+PUT /systems/{id} {} admin 400 {code:string,status:number}
+POST /teams {} anonymous 403 {code:string,status:number}
+POST /teams {} client 403 {code:string,status:number}
+POST /teams {} admin 400 {code:string,status:number}
+PUT /teams/{id} {} anonymous 403 {code:string,status:number}
+PUT /teams/{id} {} client 403 {code:string,status:number}
+PUT /teams/{id} {} admin 400 {code:string,status:number}
+PUT /teams/{id}/members {} anonymous 403 {code:string,status:number}
+PUT /teams/{id}/members {} client 403 {code:string,status:number}
+PUT /teams/{id}/members {} admin 429 {code:string,status:number}
+PUT /teams/{id}/projects/{projectId} {} anonymous 403 {code:string,status:number}
+PUT /teams/{id}/projects/{projectId} {} client 403 {code:string,status:number}
+PUT /teams/{id}/projects/{projectId} {} admin 429 {code:string,status:number}
+PATCH /tenants/me {} anonymous 401 {code:string,status:number}
+PATCH /tenants/me {} client 401 {code:string,status:number}
+PATCH /tenants/me {} admin 429 {code:string,status:number}
+POST /tickets/{ticketId}/attachments {} anonymous 401 {code:string,status:number}
+POST /tickets/{ticketId}/attachments {} client 401 {code:string,status:number}
+POST /tickets/{ticketId}/attachments {} admin 429 {code:string,status:number}
+POST /ticket-statuses {} anonymous 401 {code:string,status:number}
+POST /ticket-statuses {} client 401 {code:string,status:number}
+POST /ticket-statuses {} admin 429 {code:string,status:number}
+PUT /ticket-statuses/{id} {} anonymous 401 {code:string,status:number}
+PUT /ticket-statuses/{id} {} client 401 {code:string,status:number}
+PUT /ticket-statuses/{id} {} admin 429 {code:string,status:number}
+POST /ticket-priorities {} anonymous 401 {code:string,status:number}
+POST /ticket-priorities {} client 401 {code:string,status:number}
+POST /ticket-priorities {} admin 429 {code:string,status:number}
+PUT /ticket-priorities/{id} {} anonymous 401 {code:string,status:number}
+PUT /ticket-priorities/{id} {} client 401 {code:string,status:number}
+PUT /ticket-priorities/{id} {} admin 429 {code:string,status:number}
+POST /ticket-types {} anonymous 401 {code:string,status:number}
+POST /ticket-types {} client 401 {code:string,status:number}
+POST /ticket-types {} admin 429 {code:string,status:number}
+PUT /ticket-types/{id} {} anonymous 401 {code:string,status:number}
+PUT /ticket-types/{id} {} client 401 {code:string,status:number}
+PUT /ticket-types/{id} {} admin 429 {code:string,status:number}
+POST /tickets {} anonymous 401 {code:string,status:number}
+POST /tickets {} client 401 {code:string,status:number}
+POST /tickets {} admin 429 {code:string,status:number}
+PUT /tickets/{id} {} anonymous 401 {code:string,status:number}
+PUT /tickets/{id} {} client 401 {code:string,status:number}
+PUT /tickets/{id} {} admin 429 {code:string,status:number}
+POST /tickets/{id}/transfer {} anonymous 401 {code:string,status:number}
+POST /tickets/{id}/transfer {} client 401 {code:string,status:number}
+POST /tickets/{id}/transfer {} admin 429 {code:string,status:number}
+POST /tickets/{ticketId}/homologations {} anonymous 401 {code:string,status:number}
+POST /tickets/{ticketId}/homologations {} client 401 {code:string,status:number}
+POST /tickets/{ticketId}/homologations {} admin 429 {code:string,status:number}
+PUT /tickets/{ticketId}/homologations/{id}/decision {} anonymous 401 {code:string,status:number}
+PUT /tickets/{ticketId}/homologations/{id}/decision {} client 401 {code:string,status:number}
+PUT /tickets/{ticketId}/homologations/{id}/decision {} admin 429 {code:string,status:number}
+POST /tickets/{id}/interactions {} anonymous 401 {code:string,status:number}
+POST /tickets/{id}/interactions {} client 401 {code:string,status:number}
+POST /tickets/{id}/interactions {} admin 429 {code:string,status:number}
+POST /tickets/{id}/knowledge-base/{articleId} {} anonymous 401 {code:string,status:number}
+POST /tickets/{id}/knowledge-base/{articleId} {} client 401 {code:string,status:number}
+POST /tickets/{id}/knowledge-base/{articleId} {} admin 429 {code:string,status:number}
+POST /tickets/{id}/time-entries {} anonymous 401 {code:string,status:number}
+POST /tickets/{id}/time-entries {} client 401 {code:string,status:number}
+POST /tickets/{id}/time-entries {} admin 429 {code:string,status:number}
+POST /timesheet {} anonymous 401 {code:string,status:number}
+POST /timesheet {} client 401 {code:string,status:number}
+POST /timesheet {} admin 429 {code:string,status:number}
+PUT /timesheet/{id} {} anonymous 401 {code:string,status:number}
+PUT /timesheet/{id} {} client 401 {code:string,status:number}
+PUT /timesheet/{id} {} admin 429 {code:string,status:number}
+POST /admin/users {} anonymous 401 {code:string,status:number}
+POST /admin/users {} client 401 {code:string,status:number}
+POST /admin/users {} admin 429 {code:string,status:number}
+POST /admin/users/{userId}/roles/{roleId} {} anonymous 401 {code:string,status:number}
+POST /admin/users/{userId}/roles/{roleId} {} client 401 {code:string,status:number}
+POST /admin/users/{userId}/roles/{roleId} {} admin 429 {code:string,status:number}
+PUT /admin/users/{userId} {} anonymous 401 {code:string,status:number}
+PUT /admin/users/{userId} {} client 401 {code:string,status:number}
+PUT /admin/users/{userId} {} admin 429 {code:string,status:number}
+POST /admin/users/{userId}/reset-password {} anonymous 401 {code:string,status:number}
+POST /admin/users/{userId}/reset-password {} client 401 {code:string,status:number}
+POST /admin/users/{userId}/reset-password {} admin 429 {code:string,status:number}
+POST /profile/sync {} anonymous 401 {code:string,status:number}
+POST /profile/sync {} client 401 {code:string,status:number}
+POST /profile/sync {} admin 429 {code:string,status:number}
+POST /profile/customer/{customerId} {} anonymous 401 {code:string,status:number}
+POST /profile/customer/{customerId} {} client 401 {code:string,status:number}
+POST /profile/customer/{customerId} {} admin 429 {code:string,status:number}
+PUT /profile/me {} anonymous 401 {code:string,status:number}
+PUT /profile/me {} client 401 {code:string,status:number}
+PUT /profile/me {} admin 429 {code:string,status:number}
+PUT /profile/{userId} {} anonymous 401 {code:string,status:number}
+PUT /profile/{userId} {} client 401 {code:string,status:number}
+PUT /profile/{userId} {} admin 429 {code:string,status:number}
+POST /api/v1/users/{userId}/roles/{roleId} {} anonymous 401 {code:string,status:number}
+POST /api/v1/users/{userId}/roles/{roleId} {} client 401 {code:string,status:number}
+POST /api/v1/users/{userId}/roles/{roleId} {} admin 429 {code:string,status:number}
+PATCH /work-items/{id} {} anonymous 401 {code:string,status:number}
+PATCH /work-items/{id} {} client 401 {code:string,status:number}
+PATCH /work-items/{id} {} admin 429 {code:string,status:number}
+POST /work-items/{ticketId}/relations {} anonymous 401 {code:string,status:number}
+POST /work-items/{ticketId}/relations {} client 401 {code:string,status:number}
+POST /work-items/{ticketId}/relations {} admin 429 {code:string,status:number}
+PUT /agent/v1/kb/projects/{projectId}/document {} anonymous 401 {code:string,status:number}
+PUT /agent/v1/kb/projects/{projectId}/document {} client 401 {code:string,status:number}
+PUT /agent/v1/kb/projects/{projectId}/document {} admin 429 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/sync {} anonymous 401 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/sync {} client 401 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/sync {} admin 429 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/pending/ack {} anonymous 401 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/pending/ack {} client 401 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/pending/ack {} admin 429 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/schemas {} anonymous 401 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/schemas {} client 401 {code:string,status:number}
+POST /agent/v1/kb/projects/{projectId}/schemas {} admin 429 {code:string,status:number}
+PUT /kb/projects/{projectId}/settings {} anonymous 403 {code:string,status:number}
+PUT /kb/projects/{projectId}/settings {} client 403 {code:string,status:number}
+PUT /kb/projects/{projectId}/settings {} admin 429 {code:string,status:number}
+PUT /kb/projects/{projectId}/documents {} anonymous 403 {code:string,status:number}
+PUT /kb/projects/{projectId}/documents {} client 403 {code:string,status:number}
+PUT /kb/projects/{projectId}/documents {} admin 429 {code:string,status:number}
+POST /kb/workflows/install {} anonymous 403 {code:string,status:number}
+POST /kb/workflows/install {} client 403 {code:string,status:number}
+POST /kb/workflows/install {} admin 429 {code:string,status:number}
+CHECK anonymous is refused ok
+CHECK sse connected ok
+CHECK sse notification ok
+CHECK sse heartbeat ok
