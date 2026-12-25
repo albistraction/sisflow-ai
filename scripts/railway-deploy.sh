@@ -126,6 +126,14 @@ deploy() {
   local svc=$1 path=$2
   if [ -n "$ONLY" ] && [ "$ONLY" != "$svc" ]; then return; fi
   info "Enviando $svc ($path)…"
+  # The Java services run as native executables. Railway reads ./Dockerfile here (it ignored dockerfilePath of
+  # railway.json), so a temporary copy is sent with Dockerfile.native in its place. JVM=1 sends the JVM image.
+  if [ -z "${JVM:-}" ] && [ -f "$path/Dockerfile.native" ]; then
+    local tmp; tmp=$(mktemp -d)
+    cp -r "$path/pom.xml" "$path/src" "$tmp/"; cp "$path/Dockerfile.native" "$tmp/Dockerfile"
+    railway up "$tmp" --path-as-root --service "$svc" --detach -m "deploy $svc (native)"
+    rm -rf "$tmp"; return
+  fi
   if [ "$path" = "." ]; then railway up --service "$svc" --detach -m "deploy $svc"
   else railway up "$path" --path-as-root --service "$svc" --detach -m "deploy $svc"; fi
 }

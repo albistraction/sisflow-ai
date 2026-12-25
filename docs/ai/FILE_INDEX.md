@@ -4,7 +4,6 @@
 
 | File | Purpose |
 |---|---|
-| `frontend/src/App.css` | Project source or configuration file. |
 | `frontend/src/App.tsx` | Project source or configuration file. |
 | `frontend/src/components/ai/DiffView.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ai/MachinePicker.tsx` | Reusable product component or application shell. |
@@ -24,6 +23,7 @@
 | `frontend/src/components/GlobalSearch.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/kb/KbMarkdownView.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/kb/ProjectKnowledgeBase.tsx` | Reusable product component or application shell. |
+| `frontend/src/components/landing/PlayDemo.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/Logo.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/MarkdownEditor.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/NavLink.tsx` | Reusable product component or application shell. |
@@ -34,8 +34,8 @@
 | `frontend/src/components/RoleManagement.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ThemeToggle.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/ui/accordion.tsx` | Reusable UI primitive; keep business logic out. |
-| `frontend/src/components/ui/alert-dialog.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/alert.tsx` | Reusable UI primitive; keep business logic out. |
+| `frontend/src/components/ui/alert-dialog.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/aspect-ratio.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/avatar.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/badge.tsx` | Reusable UI primitive; keep business logic out. |
@@ -54,8 +54,8 @@
 | `frontend/src/components/ui/dropdown-menu.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/form.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/hover-card.tsx` | Reusable UI primitive; keep business logic out. |
-| `frontend/src/components/ui/input-otp.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/input.tsx` | Reusable UI primitive; keep business logic out. |
+| `frontend/src/components/ui/input-otp.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/label.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/menubar.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/navigation-menu.tsx` | Reusable UI primitive; keep business logic out. |
@@ -78,8 +78,8 @@
 | `frontend/src/components/ui/textarea.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/toast.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/toaster.tsx` | Reusable UI primitive; keep business logic out. |
-| `frontend/src/components/ui/toggle-group.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/toggle.tsx` | Reusable UI primitive; keep business logic out. |
+| `frontend/src/components/ui/toggle-group.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/tooltip.tsx` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/ui/use-toast.ts` | Reusable UI primitive; keep business logic out. |
 | `frontend/src/components/UserRoleAssignment.tsx` | Reusable product component or application shell. |
@@ -92,10 +92,10 @@
 | `frontend/src/components/workitems/WorkItemForm.tsx` | Reusable product component or application shell. |
 | `frontend/src/components/workitems/workItemMeta.tsx` | Reusable product component or application shell. |
 | `frontend/src/hooks/use-mobile.tsx` | Reusable React state/permission hook. |
-| `frontend/src/hooks/use-ticket-statuses.ts` | Reusable React state/permission hook. |
-| `frontend/src/hooks/use-toast.ts` | Reusable React state/permission hook. |
 | `frontend/src/hooks/usePermission.ts` | Reusable React state/permission hook. |
 | `frontend/src/hooks/useRole.ts` | Reusable React state/permission hook. |
+| `frontend/src/hooks/use-ticket-statuses.ts` | Reusable React state/permission hook. |
+| `frontend/src/hooks/use-toast.ts` | Reusable React state/permission hook. |
 | `frontend/src/index.css` | Project source or configuration file. |
 | `frontend/src/lib/ai.ts` | Frontend infrastructure, API contracts, or utilities. |
 | `frontend/src/lib/api.ts` | Frontend infrastructure, API contracts, or utilities. |
@@ -168,6 +168,7 @@
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/domain/model/Tenant.java` | Project source or configuration file. |
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/domain/model/UserAccount.java` | Project source or configuration file. |
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/domain/model/UserRole.java` | Project source or configuration file. |
+| `services/auth-service/src/main/java/io/snortexware/sisflow/auth/infrastructure/config/NativeRuntimeHints.java` | Runtime wiring and infrastructure configuration. |
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/infrastructure/config/SecurityConfig.java` | Runtime wiring and infrastructure configuration. |
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/infrastructure/messaging/AuthEmailNotificationMessage.java` | Project source or configuration file. |
 | `services/auth-service/src/main/java/io/snortexware/sisflow/auth/infrastructure/messaging/RabbitMessagingConfig.java` | Project source or configuration file. |
@@ -199,6 +200,7 @@
 | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/domain/model/TicketNotification.java` | Project source or configuration file. |
 | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/domain/model/TicketNotificationType.java` | Project source or configuration file. |
 | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/infrastructure/config/CorsConfig.java` | Runtime wiring and infrastructure configuration. |
+| `services/notification-service/src/main/java/io/snortexware/sisflow/notification/infrastructure/config/NativeRuntimeHints.java` | Runtime wiring and infrastructure configuration. |
 | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/infrastructure/config/RabbitMessagingConfig.java` | Runtime wiring and infrastructure configuration. |
 | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/infrastructure/email/ResendEmailGateway.java` | Project source or configuration file. |
 | `services/notification-service/src/main/java/io/snortexware/sisflow/notification/infrastructure/messaging/AuthEmailNotificationListener.java` | Project source or configuration file. |
@@ -267,6 +269,8 @@
 | `src/main/java/io/snortexware/sisflow/ai/WorkflowDefinition.java` | Project source or configuration file. |
 | `src/main/java/io/snortexware/sisflow/config/BootstrapAdminInitializer.java` | Runtime wiring and infrastructure configuration. |
 | `src/main/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfig.java` | Runtime wiring and infrastructure configuration. |
+| `src/main/java/io/snortexware/sisflow/config/NativeFlywayConfig.java` | Runtime wiring and infrastructure configuration. |
+| `src/main/java/io/snortexware/sisflow/config/NativeRuntimeHints.java` | Runtime wiring and infrastructure configuration. |
 | `src/main/java/io/snortexware/sisflow/config/OpenApiConfig.java` | Runtime wiring and infrastructure configuration. |
 | `src/main/java/io/snortexware/sisflow/config/RabbitMessagingConfig.java` | Runtime wiring and infrastructure configuration. |
 | `src/main/java/io/snortexware/sisflow/config/RedisCacheConfig.java` | Runtime wiring and infrastructure configuration. |
@@ -561,7 +565,9 @@
 | `src/test/java/io/snortexware/sisflow/ai/RunnerDispatchTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/RunnerGitAccountServiceTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/ai/TaskContextServiceTest.java` | Project source or configuration file. |
+| `src/test/java/io/snortexware/sisflow/config/EntitySkippingSerializerTest.java` | Runtime wiring and infrastructure configuration. |
 | `src/test/java/io/snortexware/sisflow/config/Jackson2TreeBridgeConfigTest.java` | Runtime wiring and infrastructure configuration. |
+| `src/test/java/io/snortexware/sisflow/config/NativeFlywayConfigTest.java` | Runtime wiring and infrastructure configuration. |
 | `src/test/java/io/snortexware/sisflow/kb/KbMarkdownTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/kb/KbSchemaDocsTest.java` | Project source or configuration file. |
 | `src/test/java/io/snortexware/sisflow/kb/KbServiceTest.java` | Project source or configuration file. |
@@ -572,4 +578,4 @@
 | `src/test/java/io/snortexware/sisflow/services/TicketInteractionServiceAdoTest.java` | Application/domain service: authorization and business invariants. |
 | `src/test/java/io/snortexware/sisflow/SisflowApplicationTests.java` | Project source or configuration file. |
 
-Total indexed source files: **567**.
+Total indexed source files: **573**.
