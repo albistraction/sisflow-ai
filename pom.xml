@@ -252,4 +252,31 @@
         </plugins>
     </build>
 
+    <profiles>
+        <!-- Added to the parent's profile of the same name. -->
+        <profile>
+            <id>native</id>
+            <build>
+                <plugins>
+                    <!-- Lazy associations without run-time proxies, which a native executable cannot generate. -->
+                    <plugin>
+                        <groupId>org.hibernate.orm</groupId>
+                        <artifactId>hibernate-maven-plugin</artifactId>
+                        <version>${hibernate.version}</version>
+                        <executions>
+                            <execution>
+                                <id>enhance</id>
+                                <goals>
+                                    <goal>enhance</goal>
+                                </goals>
+                                <configuration>
+                                    <enableLazyInitialization>true</enableLazyInitialization>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
