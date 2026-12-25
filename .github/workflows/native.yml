@@ -106,7 +106,10 @@ jobs:
         with: { pattern: log-*, path: /tmp/r, merge-multiple: true }
       - name: Publish the logs (throwaway data only) on a side branch
         run: |
-          cd /tmp/r; diff smoke-jvm.txt smoke-native.txt > smoke.diff || true
+          cd /tmp/r
+          # The JVM leaks an empty marker of Hibernate proxies into the JSON; everything else must be identical.
+          n() { sed -E "s/,?hibernateLazyInitializer:\{\}//g; s/\{,/{/g" "$1"; }
+          diff <(n smoke-jvm.txt) <(n smoke-native.txt) > smoke.diff || true
           cd "$GITHUB_WORKSPACE"; B=teste/graalvm-native-resultados
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           if git fetch -q origin $B; then git checkout -q -B $B FETCH_HEAD; else git checkout -q --orphan $B; fi
