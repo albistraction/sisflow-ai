@@ -1,4 +1,4 @@
 service,variant,idle_mb,after_load_mb,start_ms,image_mb
-ticket,native,213,214,3932,115
-auth,native,97,110,591,96
-notification,native,45,46,293,63
+ticket,native,188,195,3330,114
+auth,native,98,100,553,96
+notification,native,45,46,308,63

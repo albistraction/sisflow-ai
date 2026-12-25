@@ -9,10 +9,10 @@ Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/w/trust.p12 -Djavax.net
 
  :: Spring Boot ::                (v4.0.5)
 
-2026-12-25T02:30:01.091Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Starting NotificationServiceApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by appuser in /app)
-2026-12-25T02:30:01.099Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : No active profile set, falling back to 1 default profile: "default"
-2026-12-25T02:30:04.796Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Started NotificationServiceApplication in 4.433 seconds (process running for 5.31)
-2026-12-25T02:30:14.539Z ERROR 1 --- [notification-service] [nio-9092-exec-5] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: io.jsonwebtoken.MalformedJwtException: Malformed protected header JSON: Unable to deserialize: Unrecognized token 'm': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+2026-12-25T16:56:42.157Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Starting NotificationServiceApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by appuser in /app)
+2026-12-25T16:56:42.170Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-25T16:56:45.499Z  INFO 1 --- [notification-service] [           main] i.s.s.n.NotificationServiceApplication   : Started NotificationServiceApplication in 3.985 seconds (process running for 4.734)
+2026-12-25T16:56:54.840Z ERROR 1 --- [notification-service] [nio-9092-exec-6] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: io.jsonwebtoken.MalformedJwtException: Malformed protected header JSON: Unable to deserialize: Unrecognized token 'm': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
  at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]] with root cause
 
 com.fasterxml.jackson.core.JsonParseException: Unrecognized token 'm': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')

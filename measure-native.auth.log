@@ -8,6 +8,6 @@
 
  :: Spring Boot ::                (v4.0.5)
 
-2026-12-25T02:29:58.560Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : Starting AOT-processed AuthServiceApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
-2026-12-25T02:29:58.560Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : No active profile set, falling back to 1 default profile: "prod"
-2026-12-25T02:29:58.972Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : Started AuthServiceApplication in 0.432 seconds (process running for 0.441)
+2026-12-25T16:56:12.185Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : Starting AOT-processed AuthServiceApplication using Java 25.0.2 with PID 1 (/app/app started by sisflow in /app)
+2026-12-25T16:56:12.185Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : No active profile set, falling back to 1 default profile: "prod"
+2026-12-25T16:56:12.511Z  INFO 1 --- [auth-service] [           main] i.s.sisflow.auth.AuthServiceApplication  : Started AuthServiceApplication in 0.342 seconds (process running for 0.351)

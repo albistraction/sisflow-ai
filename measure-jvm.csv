@@ -1,4 +1,4 @@
 service,variant,idle_mb,after_load_mb,start_ms,image_mb
-ticket,jvm,920,935,11543,233
-auth,jvm,478,496,6822,217
-notification,jvm,248,252,2801,143
+ticket,jvm,783,795,18718,233
+auth,jvm,434,443,11117,217
+notification,jvm,243,250,4404,143

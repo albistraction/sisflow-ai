@@ -8,16 +8,16 @@
 
  :: Spring Boot ::                (v4.0.5)
 
-2026-12-25T02:29:51.768Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Starting SisflowApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by sisflow in /app)
-2026-12-25T02:29:51.775Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : No active profile set, falling back to 1 default profile: "prod"
-2026-12-25T02:29:54.394Z  WARN 1 --- [sisflow] [           main] o.f.core.internal.command.DbMigrate      : outOfOrder mode is active. Migration of schema "public" may not be reproducible.
-2026-12-25T02:30:00.898Z  WARN 1 --- [sisflow] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2026-12-25T02:30:00.973Z  WARN 1 --- [sisflow] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+2026-12-25T16:56:03.454Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Starting SisflowApplication v0.0.1-SNAPSHOT using Java 17.0.21.1 with PID 1 (/app/app.jar started by sisflow in /app)
+2026-12-25T16:56:03.459Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : No active profile set, falling back to 1 default profile: "prod"
+2026-12-25T16:56:07.658Z  WARN 1 --- [sisflow] [           main] o.f.core.internal.command.DbMigrate      : outOfOrder mode is active. Migration of schema "public" may not be reproducible.
+2026-12-25T16:56:17.321Z  WARN 1 --- [sisflow] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-25T16:56:17.474Z  WARN 1 --- [sisflow] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
 
-Using generated security password: 3113a535-572b-4114-9d9b-317433f7d1d8
+Using generated security password: ad5d403a-d8af-4444-995e-97dfa9205f36
 
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 
-2026-12-25T02:30:01.627Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Started SisflowApplication in 10.242 seconds (process running for 10.652)
-2026-12-25T02:30:01.662Z  INFO 1 --- [sisflow] [           main] i.s.s.config.BootstrapAdminInitializer   : Bootstrap admin admin@test.local attached to new workspace "SisFlow"
-2026-12-25T02:30:01.664Z  INFO 1 --- [sisflow] [           main] i.s.s.config.BootstrapAdminInitializer   : Bootstrap admin e-mail marked as confirmed: admin@test.local
+2026-12-25T16:56:18.573Z  INFO 1 --- [sisflow] [           main] i.s.sisflow.SisflowApplication           : Started SisflowApplication in 15.773 seconds (process running for 16.487)
+2026-12-25T16:56:18.608Z  INFO 1 --- [sisflow] [           main] i.s.s.config.BootstrapAdminInitializer   : Bootstrap admin admin@test.local attached to new workspace "SisFlow"
+2026-12-25T16:56:18.610Z  INFO 1 --- [sisflow] [           main] i.s.s.config.BootstrapAdminInitializer   : Bootstrap admin e-mail marked as confirmed: admin@test.local

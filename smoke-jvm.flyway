@@ -1,0 +1,29 @@
+001|init|SQL|V001__init.sql|543523792|t
+002|stored files|SQL|V002__stored_files.sql|-1084991151|t
+003|tenant branding|SQL|V003__tenant_branding.sql|548546240|t
+004|ticket code race fix|SQL|V004__ticket_code_race_fix.sql|1543410222|t
+005|login attempts|SQL|V005__login_attempts.sql|640343143|t
+006|tenant colors|SQL|V006__tenant_colors.sql|-1322039593|t
+007|remove tenant colors|SQL|V007__remove_tenant_colors.sql|-129514155|t
+008|add tenant logo icon|SQL|V008__add_tenant_logo_icon.sql|-603053432|t
+009|planning collaboration timesheets|SQL|V009__planning_collaboration_timesheets.sql|1709643675|t
+010|team delivery support customization|SQL|V010__team_delivery_support_customization.sql|-776875753|t
+011|jenkins delivery integration|SQL|V011__jenkins_delivery_integration.sql|1416608837|t
+027|seed bootstrap admin|JDBC|db.migration.V027__seed_bootstrap_admin||t
+028|ai pipeline|SQL|V028__ai_pipeline.sql|1890104978|t
+029|align schema with entities|SQL|V029__align_schema_with_entities.sql|-1889398078|t
+030|ai repositories git accounts|SQL|V030__ai_repositories_git_accounts.sql|421005405|t
+031|ai run resume|SQL|V031__ai_run_resume.sql|-2105061342|t
+032|ai remote workspace|SQL|V032__ai_remote_workspace.sql|-1395013495|t
+033|ado board sync|SQL|V033__ado_board_sync.sql|870456219|t
+034|ado fields relations|SQL|V034__ado_fields_relations.sql|-41763177|t
+035|ado board definition|SQL|V035__ado_board_definition.sql|1562824977|t
+036|ai pr pipeline questions notifications|SQL|V036__ai_pr_pipeline_questions_notifications.sql|408213753|t
+037|workflow key pattern|SQL|V037__workflow_key_pattern.sql|-501859924|t
+038|workflow sisflow mcp|SQL|V038__workflow_sisflow_mcp.sql|1627170741|t
+039|git account per runner|SQL|V039__git_account_per_runner.sql|-1364706055|t
+040|workflow use worktree|SQL|V040__workflow_use_worktree.sql|-1577912723|t
+041|project knowledge base|SQL|V041__project_knowledge_base.sql|190580172|t
+042|kb public all|SQL|V042__kb_public_all.sql|-145252002|t
+043|runner dispatch|SQL|V043__runner_dispatch.sql|-1405007314|t
+044|runner project defaults|SQL|V044__runner_project_defaults.sql|755365705|t
