@@ -17,8 +17,11 @@ C=(--network sf -e JWT_SECRET=test-only-secret-at-least-32-characters-long -e CO
 D=(-e SPRING_DATASOURCE_URL=jdbc:postgresql://pg:5432/sisflow -e SPRING_DATASOURCE_USERNAME=sisflow -e SPRING_DATASOURCE_PASSWORD=sisflow -e SPRING_DATA_REDIS_HOST=redis)
 T="-Djavax.net.ssl.trustStore=/w/trust.p12 -Djavax.net.ssl.trustStorePassword=changeit"
 wait_up() { for i in $(seq 90); do curl -fsS "localhost:$2/health" >/dev/null 2>&1 && return; sleep 1; done; echo "$1 did not start"; docker logs "$1" 2>&1 | tail -80; return 1; }
-docker run -d --name ticket "${C[@]}" "${D[@]}" -p 9090:9090 -e APP_ENCRYPTION_SECRET=test-only-encryption-secret-32-bytes -e APP_BASE_URL=http://localhost:9090 \
-  -e BOOTSTRAP_ADMIN_EMAIL=admin@test.local -e BOOTSTRAP_ADMIN_PASSWORD=test-password-123 -e FILE_UPLOAD_BASE_DIR=/app/uploads sisflow-ticket-service:$V >/dev/null
+ticket() { docker run -d --name ticket "${C[@]}" "${D[@]}" -p 9090:9090 -e APP_ENCRYPTION_SECRET=test-only-encryption-secret-32-bytes -e APP_BASE_URL=http://localhost:9090 \
+  -e BOOTSTRAP_ADMIN_EMAIL=admin@test.local -e BOOTSTRAP_ADMIN_PASSWORD=test-password-123 -e FILE_UPLOAD_BASE_DIR=/app/uploads sisflow-ticket-service:$1 >/dev/null; }
+# UPGRADE=1: the JVM version creates the database first, as in production, and $V then starts on it.
+if [ -n "${UPGRADE:-}" ]; then ticket jvm; wait_up ticket 9090; docker rm -f ticket >/dev/null; echo "database migrated by the JVM version"; fi
+ticket $V
 wait_up ticket 9090 || FAILED=1
 docker run -d --name auth "${C[@]}" "${D[@]}" -p 9091:9091 sisflow-auth-service:$V >/dev/null
 if [ "$V" = native ]; then A=(-Xmx128m $T); E=(); else A=(); E=(-e "JAVA_TOOL_OPTIONS=$T"); fi
